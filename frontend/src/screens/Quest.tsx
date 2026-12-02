@@ -123,7 +123,7 @@ export default function Quest({ onStart, onGo }: { onStart: (lessonId: string, k
             <span className={'dot' + (quest.review.done ? ' done' : '')} aria-hidden>{quest.review.done ? '✓' : ''}</span>
             <div className="grow">
               <div>Révisions du jour · {quest.review.due} à revoir</div>
-              <div className="time">≈ {reviewMin} min · +15 XP{quest.review.done ? ' · fait' : ' · à faire en premier : c\'est ce qui fait retenir'}</div>
+              <div className="time">≈ {Math.max(1, Math.ceil(quest.review.due * REVIEW_S / 60))} min · +15 XP{quest.review.done ? ' · fait' : ' · à faire en premier : c\'est ce qui fait retenir'}</div>
             </div>
             {onGo && quest.review.due > 0 && <button className="btn ghost" onClick={() => onGo('Révisions', due > 0 ? 'qcm' : 'cartes')}>Réviser</button>}
           </div>

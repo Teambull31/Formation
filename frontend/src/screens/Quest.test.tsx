@@ -104,4 +104,5 @@ test('séance : un gros tas de révisions est plafonné à 15 avant la leçon', 
   render(<Quest onStart={() => {}} onGo={onGo} />)
   fireEvent.click(await screen.findByText(/Ma séance du jour · 15 révisions \(≈ 8 min\) puis ci4/))
   expect(onGo).toHaveBeenCalledWith('Révisions', 'cartes', true) // aucune question due : les cartes d'abord
+  expect(screen.getByText(/≈ 24 min · \+15 XP/)).toBeTruthy() // la ligne Révisions donne la durée de tout le tas
 })
