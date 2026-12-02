@@ -10,6 +10,7 @@ from app.interview import norm
 from app.review import INTERVALS
 
 NEW_PER_DAY = 10
+DAY_LOAD = 20  # cartes dues + nouvelles au plus par jour : un retard ne se rattrape pas en ajoutant encore des cartes
 MASTERED = "9999-12-31"
 CODE = re.compile(r"```.*?```", re.S)
 BOLD = re.compile(r"\*\*([^*\n]+)\*\*")
@@ -120,10 +121,12 @@ def session(db: sqlite3.Connection, studied: list[Card], today: date, per_day: i
     by_id = {c.id: c for c in studied}
     due = sorted((c for c in studied if c.id in rows and rows[c.id][1] <= today.isoformat()), key=lambda c: rows[c.id][1])
     intro_today = db.execute("SELECT COUNT(*) FROM cards WHERE intro = ?", (today.isoformat(),)).fetchone()[0]
-    fresh = [c for c in studied if c.id not in rows][: max(0, per_day - intro_today)]
+    unseen = [c for c in studied if c.id not in rows]
+    room = max(0, per_day - intro_today)
+    fresh = unseen[: min(room, max(0, DAY_LOAD - len(due)))]
     boxes = [0] * (len(INTERVALS) + 1)
     for cid, (box, _) in rows.items():
         if cid in by_id and 0 <= box <= len(INTERVALS):
             boxes[box] += 1
     return {"cards": [{**c.__dict__, "box": rows[c.id][0] if c.id in rows else None} for c in due + fresh],
-            "boxes": boxes, "total": len(studied), "unseen": sum(1 for c in studied if c.id not in rows), "per_day": per_day}
+            "boxes": boxes, "total": len(studied), "unseen": sum(1 for c in studied if c.id not in rows), "per_day": per_day, "held": min(room, len(unseen)) - len(fresh)}

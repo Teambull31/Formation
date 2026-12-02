@@ -78,6 +78,7 @@ export default function Cards({ onOpen, onContinue, limit }: { onOpen: (lessonId
         </select>
       </label>
       <p className="stat">{data.total} cartes dans les leçons terminées · {data.unseen} jamais vues · {data.boxes[data.boxes.length - 1] ?? 0} maîtrisées</p>
+      {!!data.held && <p className="note">{data.held} nouvelle(s) carte(s) en attente : d'abord celles à revoir, pour que la journée reste courte.</p>}
       {data.total === 0 && <p className="card">Terminez une leçon : ses pièges et ses termes clés deviennent des cartes.</p>}
       {data.total > 0 && !c && (
         <div className="card" role="status">

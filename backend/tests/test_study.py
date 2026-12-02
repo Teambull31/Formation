@@ -84,6 +84,15 @@ def _done(tmp_path, *steps):
     db.close()
 
 
+def test_new_cards_held_back_while_due_cards_pile_up(db):
+    old = [cardlib.Card(f"o-{i}", "x1", "piege", "f", "b") for i in range(cardlib.DAY_LOAD - 3)]
+    for c in old:
+        cardlib.record_card(db, c.id, False, date(2026, 11, 20))  # boîte 0 : toutes dues le 21
+    new = [cardlib.Card(f"n-{i}", "x1", "piege", "f", "b") for i in range(10)]
+    s = cardlib.session(db, old + new, TODAY)
+    assert len(s["cards"]) == cardlib.DAY_LOAD and s["held"] == 7  # 3 nouvelles seulement, 7 en attente
+
+
 def test_cards_api_only_for_studied_lessons(client, tmp_path):
     assert client.get("/api/cards").json()["cards"] == []
     _done(tmp_path, ("lesson", "l1"))

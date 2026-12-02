@@ -112,7 +112,7 @@ export const checkTp =(tpId: string) =>
 export const realTp = (tpId: string) =>
   call<{ passed: boolean; output: string }>('POST', `/api/tp/${encodeURIComponent(tpId)}/real`)
 export interface Card { id: string; lesson_id: string; kind: 'piege' | 'terme' | 'panne'; front: string; back: string; box: number | null; choices?: string[] | null }
-export interface Cards { cards: Card[]; boxes: number[]; total: number; unseen: number; per_day?: number }
+export interface Cards { cards: Card[]; boxes: number[]; total: number; unseen: number; per_day?: number; held?: number }
 export const getCards = () => call<Cards>('GET', '/api/cards')
 export const answerCard = (id: string, known: boolean) =>
   call<{ box: number; due: string; mastered: boolean }>('POST', `/api/cards/${encodeURIComponent(id)}`, { known })

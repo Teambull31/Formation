@@ -85,3 +85,9 @@ test('carte à trou : 3 propositions, la réponse choisie décide « su » ou «
   fireEvent.click(screen.getByText('Suivant →'))
   await waitFor(() => expect(api.answerCard).toHaveBeenCalledWith('a', false))
 })
+
+test('signale les nouvelles cartes retenues quand le retard s\'accumule', async () => {
+  vi.mocked(api.getCards).mockResolvedValue({ cards: [card('a', 'Q', 'R')], boxes: [0, 0, 0, 0, 0, 0], total: 30, unseen: 12, held: 7 })
+  render(<Cards onOpen={() => {}} />)
+  expect(await screen.findByText(/7 nouvelle\(s\) carte\(s\) en attente/)).toBeTruthy()
+})
