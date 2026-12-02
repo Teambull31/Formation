@@ -4,7 +4,7 @@ import { correction, optClass } from '../qcm'
 import Confidence, { sureWrongNote } from './Confidence'
 
 // Leitner boxes: a wrong answer sends a question to box 1, right answers climb up to mastery.
-export default function Review({ onOpen, onContinue }: { onOpen: (lessonId: string, focus?: string) => void; onContinue?: () => void }) {
+export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonId: string, focus?: string) => void; onContinue?: () => void; limit?: number }) {
   const [data, setData] = useState<Reviews | null>(null)
   const [err, setErr] = useState('')
   const [i, setI] = useState(0)
@@ -15,7 +15,7 @@ export default function Review({ onOpen, onContinue }: { onOpen: (lessonId: stri
   const [tries, setTries] = useState(0) // bump to reload
   const [sure, setSure] = useState<boolean | null>(null)
   const [early, setEarly] = useState(false) // « questions d'avance » choisies quand rien n'est dû
-  const qs = data ? (data.questions.length ? data.questions : early ? data.ahead ?? [] : []) : []
+  const qs = (data ? (data.questions.length ? data.questions : early ? data.ahead ?? [] : []) : []).slice(0, limit)
   const q = qs[i]
   const pick = (c: number) => {
     setBusy(true)

@@ -90,3 +90,10 @@ test('rien de dû : 3 questions d\'avance, réponse au clavier (2) puis Entrée'
   // Entrée est ignorée tant que la réponse est en cours d'envoi : on réessaie jusqu'à ce qu'elle passe
   await waitFor(() => { fireEvent.keyDown(window, { key: 'Enter' }); expect(screen.getByText('Séance terminée')).toBeTruthy() })
 })
+
+test('en séance, au plus `limit` questions avant de continuer', async () => {
+  const q = (id: string) => ({ id, text: `Question ${id}`, options: ['a', 'b'], box: 0 })
+  vi.mocked(api.getReviews).mockResolvedValue({ due: ['1', '2', '3'], questions: [q('1'), q('2'), q('3')], boxes: [], intervals: [] })
+  render(<Review onOpen={() => {}} limit={2} />)
+  expect(await screen.findByText(/question 1 \/ 2/)).toBeTruthy()
+})

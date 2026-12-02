@@ -5,7 +5,10 @@ import Onboarding from './Onboarding'
 import { announceRest, getPushKey, getQuest, getReviews, getTeam, rebasePlan, setTopic, type Quest as Q, type Step, type StepKind, type Suggestion, type Team } from '../api'
 import TodayRecap from './TodayRecap'
 
-export type Go = (tab: 'Révisions' | 'Écoute' | 'Équipe' | 'Boss', sub?: 'qcm' | 'cartes' | 'examen' | 'entretien') => void
+export type Go = (tab: 'Révisions' | 'Écoute' | 'Équipe' | 'Boss', sub?: 'qcm' | 'cartes' | 'examen' | 'entretien', session?: boolean) => void
+// séance : 10 questions + 5 cartes au plus avant la leçon ; un tas de 47 révisions ne doit plus barrer la route du cours
+export const SESSION_QCM = 10
+export const SESSION_CARDS = 5
 
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 const LABEL: Record<string, string> = { lesson: 'Leçon', qcm: 'QCM', tp: 'TP', bonus: 'Bonus' }
@@ -63,9 +66,10 @@ export default function Quest({ onStart, onGo }: { onStart: (lessonId: string, k
   const nextStep = quest?.steps.find((s) => !s.done)
   const reviewFirst = !!(quest?.review && quest.review.due > 0 && !quest.review.done)
   // durée du premier bloc seulement (≈ 30 s par révision) : s'engager sur 8 minutes, pas sur 38 ; la séance enchaîne ensuite seule
-  const reviewMin = quest?.review ? Math.max(1, Math.ceil(quest.review.due * REVIEW_S / 60)) : 0
+  const reviewN = quest?.review ? (nextStep ? Math.min(quest.review.due, SESSION_QCM + SESSION_CARDS) : quest.review.due) : 0
+  const reviewMin = Math.max(1, Math.ceil(reviewN * REVIEW_S / 60))
   const startSession = () => {
-    if (reviewFirst && onGo) onGo('Révisions', due > 0 ? 'qcm' : 'cartes')
+    if (reviewFirst && onGo) onGo('Révisions', due > 0 ? 'qcm' : 'cartes', !!nextStep)
     else if (nextStep) onStart(nextStep.lesson_id, nextStep.kind, false)
   }
 
@@ -87,7 +91,7 @@ export default function Quest({ onStart, onGo }: { onStart: (lessonId: string, k
       {quest && (reviewFirst || nextStep) && (
         <button className="btn term" style={{ fontSize: 18, minHeight: 56 }} onClick={startSession}>
           ▶ Ma séance du jour · {reviewFirst
-            ? `${quest.review!.due} révisions (≈ ${reviewMin} min)${nextStep ? ` puis ${nextStep.lesson_id}` : ''}`
+            ? `${reviewN} révisions (≈ ${reviewMin} min)${nextStep ? ` puis ${nextStep.lesson_id}` : ''}`
             : `${LABEL[nextStep!.kind]} ${nextStep!.lesson_id} (≈ ${nextStep!.minutes} min)`}
         </button>
       )}
