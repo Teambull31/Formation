@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 vi.mock('../api', async (orig) => {
   const real = await orig<typeof import('../api')>()
-  return { ...real, getReviews: vi.fn(), answerQcm: vi.fn() }
+  return { ...real, getReviews: vi.fn(), answerQcm: vi.fn(), explainQcm: vi.fn(() => Promise.resolve({ explanation: '' })) }
 })
 import * as api from '../api'
 import Review from './Review'
@@ -96,4 +96,16 @@ test('en séance, au plus `limit` questions avant de continuer', async () => {
   vi.mocked(api.getReviews).mockResolvedValue({ due: ['1', '2', '3'], questions: [q('1'), q('2'), q('3')], boxes: [], intervals: [] })
   render(<Review onOpen={() => {}} limit={2} />)
   expect(await screen.findByText(/question 1 \/ 2/)).toBeTruthy()
+})
+
+test('erreur : correction tout de suite, explication du modèle quand elle arrive', async () => {
+  vi.mocked(api.answerQcm).mockResolvedValue({ correct: false, explanation: 'Écrite.', remedial_lesson_id: null, answer: 'touch' })
+  let done: (v: { explanation: string }) => void = () => {}
+  vi.mocked(api.explainQcm).mockReturnValue(new Promise((r) => { done = r }))
+  render(<Review onOpen={() => {}} />)
+  fireEvent.click(await screen.findByText('ls'))
+  expect(await screen.findByText(/Raté\. Bonne réponse : touch\. Écrite\./)).toBeTruthy()
+  done({ explanation: 'ls liste, il ne crée rien.' })
+  expect(await screen.findByText(/ls liste, il ne crée rien\./)).toBeTruthy()
+  expect(api.explainQcm).toHaveBeenCalledWith('q1', 0)
 })

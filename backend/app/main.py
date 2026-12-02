@@ -568,13 +568,22 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         return {
             "correct": correct,
             "sure_wrong": bool(body.confident) and not correct,  # erreur sûre de soi : revient aujourd'hui
-            "explanation": q.explain if correct else llm.explain_error(q, body.chosen),
+            # explication écrite tout de suite ; celle du modèle (plusieurs secondes) via /api/qcm/explain
+            "explanation": q.explain,
             "remedial_lesson_id": None if correct else q.remedial_lesson_id,
             # après une erreur : la leçon d'origine et la bonne réponse, pour rouvrir la page qui l'explique
             "lesson_id": None if correct else next((les.id for _, m in modules() for les in m.lessons
                                                     if any(x.id == q.id for x in les.qcm)), None),
             "answer": None if correct else q.options[q.answer],
         }
+
+    @app.post("/api/qcm/explain")
+    def qcm_explain(body: AnswerIn):
+        """Après une erreur : pourquoi CE choix est faux, par le modèle local (repli : l'explication écrite)."""
+        q = find_question(body.question_id)
+        if not 0 <= body.chosen < len(q.options):
+            raise HTTPException(400, "Choix hors des options")
+        return {"explanation": llm.explain_error(q, body.chosen)}
 
     @app.get("/api/reviews")
     def reviews(db=Depends(get_db)):

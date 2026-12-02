@@ -57,6 +57,16 @@ def test_wrong_answer_returns_explanation_and_remedial(client):
     assert client.get("/api/reviews").status_code == 200
 
 
+def test_wrong_answer_does_not_wait_for_the_model_then_explain_on_demand(client, monkeypatch):
+    from app import llm
+    calls = []
+    monkeypatch.setattr(llm, "explain_error", lambda q, chosen: calls.append(chosen) or "Parce que le modèle.")
+    r = client.post("/api/qcm/answer", json={"question_id": "q1", "chosen": 0}).json()
+    assert r["correct"] is False and calls == []  # juste/faux affiché sans attendre le modèle
+    assert client.post("/api/qcm/explain", json={"question_id": "q1", "chosen": 0}).json() == {"explanation": "Parce que le modèle."}
+    assert client.post("/api/qcm/explain", json={"question_id": "q1", "chosen": 9}).status_code == 400
+
+
 def test_reviews_lists_due_questions_and_box_counts(client, monkeypatch):
     from datetime import date, timedelta
 

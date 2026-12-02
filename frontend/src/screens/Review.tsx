@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { answerQcm, getReviews, type QcmResult, type Reviews } from '../api'
-import { correction, optClass } from '../qcm'
+import { correction, explainLater, optClass } from '../qcm'
 import Confidence, { sureWrongNote } from './Confidence'
 
 // Leitner boxes: a wrong answer sends a question to box 1, right answers climb up to mastery.
@@ -20,7 +20,10 @@ export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonI
   const pick = (c: number) => {
     setBusy(true)
     answerQcm(q.id, c, sure)
-      .then((r) => { setRes({ chosen: c, r }); setAerr(''); if (r.correct) setRight((n) => n + 1) })
+      .then((r) => {
+        setRes({ chosen: c, r }); setAerr(''); if (r.correct) setRight((n) => n + 1)
+        explainLater(q.id, c, r, (r2) => setRes((x) => (x?.r === r ? { chosen: c, r: r2 } : x)))
+      })
       .catch((e: Error) => setAerr(e.message || 'Erreur'))
       .finally(() => setBusy(false))
   }

@@ -82,6 +82,8 @@ export interface Fiche { id: string; title: string; body_md: string }
 export const getFiche = (id: string) => call<Fiche>('GET', `/api/fiche/${encodeURIComponent(id)}`)
 export const getLesson =(id: string) => call<Lesson>('GET', `/api/lesson/${encodeURIComponent(id)}`)
 export const audioUrl = (id: string) => `/api/audio/${encodeURIComponent(id)}.mp3`
+export const explainQcm = (question_id: string, chosen: number) =>
+  call<{ explanation: string }>('POST', '/api/qcm/explain', { question_id, chosen })
 export const answerQcm = (question_id: string, chosen: number, confident: boolean | null = null) =>
   call<QcmResult>('POST', '/api/qcm/answer', { question_id, chosen, confident })
 export interface ReviewQuestion { id: string; text: string; options: string[]; box: number }

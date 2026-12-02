@@ -10,7 +10,7 @@ import { download, ficheHtml } from '../fiche'
 import Feynman from './Feynman'
 import Keys from './Keys'
 import Recall from './Recall'
-import { correction, optClass } from '../qcm'
+import { correction, explainLater, optClass } from '../qcm'
 import Confidence, { sureWrongNote } from './Confidence'
 // xterm (~300 ko) chargé seulement quand un TP ouvre le terminal : l'appli démarre plus vite sur téléphone
 const Terminal = lazy(() => import('./Terminal'))
@@ -41,7 +41,10 @@ function Qcm({ q, onOpen, onAnswered }: { q: L['qcm'][number]; onOpen: (id: stri
   const [err, setErr] = useState('')
   const [sure, setSure] = useState<boolean | null>(null)
   const pick = (i: number) =>
-    answerQcm(q.id, i, sure).then((r) => { setRes({ chosen: i, r }); setErr(''); onAnswered() }).catch((e: Error) => setErr(e.message))
+    answerQcm(q.id, i, sure).then((r) => {
+      setRes({ chosen: i, r }); setErr(''); onAnswered()
+      explainLater(q.id, i, r, (r2) => setRes((x) => (x?.r === r ? { chosen: i, r: r2 } : x)))
+    }).catch((e: Error) => setErr(e.message))
   return (
     <div className="card">
       <p>{q.text}</p>
