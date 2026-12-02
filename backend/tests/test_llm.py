@@ -104,6 +104,10 @@ def test_explain_error_uses_ollama(q):
     assert explain_error(q, 0, post=fake("Parce que.")) == "Parce que."
 
 
+def test_explain_error_drops_markdown(q):
+    assert explain_error(q, 0, post=fake("La réponse est **fausse**.\n- `tag` déplacé")) == "La réponse est fausse. tag déplacé"
+
+
 def test_explain_error_fallback(q):
     assert explain_error(q, 0, post=raises(httpx.ConnectError)) == q.explain
 

@@ -5,6 +5,7 @@ import time
 
 import httpx
 
+from app.audio import strip_markdown
 from app.content import Question, Tp
 
 URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
@@ -65,11 +66,13 @@ def explain_error(q: Question, chosen: int, *, post=httpx.post) -> str:
         options = "\n".join(f"{i}. {o}" for i, o in enumerate(q.options))
         prompt = (
             "Tu es un tuteur Linux/DevOps. Explique en français, en quelques phrases courtes, "
-            "pourquoi la réponse choisie est fausse (ou confirme qu'elle est juste).\n\n"
+            "pourquoi la réponse choisie est fausse (ou confirme qu'elle est juste). "
+            "Texte brut sans markdown ; ne recopie pas la bonne réponse, elle est déjà affichée.\n\n"
             f"Question : {q.text}\nOptions :\n{options}\n"
             f"Bonne réponse : {q.options[q.answer]}\nRéponse choisie : {q.options[chosen]}"
         )
-        return _ask(prompt, post) or q.explain
+        # affiché tel quel sous la question : un ** ou un # laissé par le modèle se verrait en brut
+        return " ".join(strip_markdown(_ask(prompt, post)).splitlines()) or q.explain
     except Exception:
         return q.explain
 
