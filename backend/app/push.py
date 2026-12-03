@@ -98,12 +98,14 @@ def reminder_due(db: sqlite3.Connection, today: date) -> bool:
                           (day, day)).fetchone()
 
 
+SESSION_REVIEWS = 15  # = SESSION_QCM + SESSION_CARDS côté appli
+
 # deux boutons au plus sur Android : l'audio, ou le minimum qui fait compter la journée
 ACTIONS = [{"action": "ecoute", "title": "🎧 Écoute"}, {"action": "mini", "title": "⏱ J'ai 2 min"}]
 
 
 def remind(db: sqlite3.Connection, today: date, streak: int, *, sender=webpush, plan_line: str | None = None,
-           hour: int | None = None, question: str | None = None) -> int:
+           hour: int | None = None, question: str | None = None, next_lesson: str | None = None) -> int:
     """`hour` : heure locale courante ; le timer tourne chaque heure et seul le créneau choisi envoie (None : pas de filtre)."""
     if hour is not None and hour != remind_hour(db):
         return 0
@@ -112,8 +114,12 @@ def remind(db: sqlite3.Connection, today: date, streak: int, *, sender=webpush, 
     day = today.isoformat()
     due = db.execute("SELECT (SELECT COUNT(*) FROM mistakes WHERE due <= ?) + (SELECT COUNT(*) FROM cards WHERE due <= ?)",
                      (day, day)).fetchone()[0]
-    if due:  # un effort chiffré et petit se lance plus facilement qu'un vague « 15 minutes »
+    if due and next_lesson:  # comme le bouton de séance : 15 révisions au plus, puis la leçon (pas un tas de 40)
+        n = min(due, SESSION_REVIEWS)
+        effort = f"{n} révision(s) (≈ {max(1, -(-n // 2))} min) puis la leçon « {next_lesson} »"
+    elif due:  # un effort chiffré et petit se lance plus facilement qu'un vague « 15 minutes »
         effort = f"{due} révision(s) en attente, ≈ {max(1, -(-due // 2))} min"  # ≈ 30 s par révision
+    if due:
         body = f"Ta série de {streak} jours t'attend : {effort}." if streak else f"{effort} : la série démarre."
     else:
         body = f"Ta série de {streak} jours t'attend : 15 minutes suffisent." if streak else "15 minutes aujourd'hui, et la série démarre."

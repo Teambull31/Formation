@@ -213,3 +213,16 @@ def test_reminder_counts_due_reviews(db):
     db.execute("INSERT INTO cards(card_id, box, due, intro) VALUES ('c1', 1, '2026-11-26', '2026-11-20')")
     assert push.remind(db, d, 4, sender=s) == 1
     assert "Ta série de 4 jours t'attend : 3 révision(s) en attente, ≈ 2 min." in sent[0]["body"]
+    db.execute("INSERT INTO mistakes(question_id, box, due) SELECT 'm' || value, 0, '2026-11-26' FROM json_each('[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]')")
+    assert push.remind(db, date(2026, 11, 27), 4, sender=s, next_lesson="Workflows réutilisables") == 1
+    assert "15 révision(s) (≈ 8 min) puis la leçon « Workflows réutilisables »" in sent[1]["body"]
+
+
+def test_next_lesson_follows_module_of_last_lesson_done(db):
+    from types import SimpleNamespace as N
+    from app.notify import next_lesson
+    mods = [N(lessons=[N(id="l1", title="Un"), N(id="l2", title="Deux")]),
+            N(lessons=[N(id="ci1", title="CI 1"), N(id="ci2", title="CI 2"), N(id="ci3", title="CI 3")])]
+    assert next_lesson(db, mods) is None
+    db.execute("INSERT INTO quest_steps VALUES ('2026-11-21', 'lesson', 'ci1', 1), ('2026-11-22', 'lesson', 'ci2', 1)")
+    assert next_lesson(db, mods) == "CI 3"
