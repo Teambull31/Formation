@@ -290,14 +290,13 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
             other?.page === i ? <div className="fb ok" role="status"><p className="tag">Autrement dit</p><p style={{ whiteSpace: 'pre-line' }}>{other.text}</p></div> : (
               <button className="btn ghost" disabled={otherBusy} onClick={() => {
                 setOtherBusy(true)
+                // un seul bouton : la page est aussi notée « pas claire » (revient dans Semaine, signal pour le contenu)
+                markUnclear(les.id, excerpt(md)).then(() => setFlagged(new Set([...flagged, i]))).catch(() => {})
                 rephrase(les.id, md).then((r) => setOther({ page: i, text: r.text }))
                   .catch((e: Error) => setBanner(e.message)).finally(() => setOtherBusy(false))
               }}>{otherBusy ? 'Reformulation…' : 'Pas clair ? Explique autrement'}</button>
             ))}
-          {!whole && i === cur && (flagged.has(i) ? <p className="time">Notée : elle reviendra dans « Semaine ».</p> : (
-            <button className="chip" onClick={() => markUnclear(les.id, excerpt(md))
-              .then(() => setFlagged(new Set([...flagged, i]))).catch((e: Error) => setBanner(e.message))}>👎 Pas clair</button>
-          ))}
+          {!whole && i === cur && flagged.has(i) && <p className="time">Page notée : elle reviendra dans « Semaine ».</p>}
           {!whole && i < last && les.qcm[i] && <p className="tag">Vérifie avant de continuer</p>}
         </div>
       ))}
