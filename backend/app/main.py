@@ -948,8 +948,12 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         done = [r[0] for r in db.execute(
             "SELECT DISTINCT lesson_id FROM quest_steps WHERE day = ? AND done = 1 ORDER BY lesson_id", (today.isoformat(),))]
         n, ok = db.execute("SELECT COUNT(*), COALESCE(SUM(correct), 0) FROM review_log WHERE day = ?", (today.isoformat(),)).fetchone()
-        tomorrow = len(due_reviews(db, today + timedelta(days=1)))
-        return {"lessons": [titles.get(i, i) for i in done], "reviewed": n, "correct": ok, "tomorrow": tomorrow}
+        nxt = (today + timedelta(days=1)).isoformat()
+        tomorrow = len(due_reviews(db, today + timedelta(days=1))) + \
+            db.execute("SELECT COUNT(*) FROM cards WHERE due <= ?", (nxt,)).fetchone()[0]
+        new_cards = db.execute("SELECT COUNT(*) FROM cards WHERE intro = ?", (today.isoformat(),)).fetchone()[0]
+        return {"lessons": [titles.get(i, i) for i in done], "reviewed": n, "correct": ok, "new_cards": new_cards,
+                "tomorrow": tomorrow}
 
     @app.post("/api/unclear")
     def unclear_add(body: UnclearIn, db=Depends(get_db)):

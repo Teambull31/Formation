@@ -194,3 +194,11 @@ def test_real_lab_is_local_only(remote_client):
 def test_shipped_real_scripts_exist(module):
     from pathlib import Path
     assert (Path(__file__).resolve().parents[2] / "content" / "modules" / module / "lessons" / "_real.sh").is_file()
+
+
+def test_today_recap_counts_new_cards_and_cards_due_tomorrow(client, tmp_path):
+    _done(tmp_path, ("lesson", "l1"))
+    card = client.get("/api/cards").json()["cards"][0]
+    client.post(f"/api/cards/{card['id']}", json={"known": False})  # boîte 0 : revient demain
+    r = client.get("/api/today").json()
+    assert r["new_cards"] == 1 and r["tomorrow"] >= 1
