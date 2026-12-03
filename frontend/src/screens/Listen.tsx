@@ -150,10 +150,7 @@ export default function Listen() {
   return (
     <div className="wrap">
       <h2>Écoute</h2>
-      <p className="note">Pour la voiture : les pistes s'enchaînent, la position est retenue, et les boutons suivant/précédent du volant marchent. ⬇ garde la piste sur le téléphone pour les zones sans réseau ; une leçon écoutée jusqu'au bout est validée.
-        Les audios des leçons sont créés à la première écoute (peut prendre une minute).</p>
       {err && <p className="fb">{err}</p>}
-      <Oral />
       {recall > 0 && (
         <div className="card" role="status">
           <strong>Qu'as-tu retenu ? Résume l'épisode en 3 phrases, à voix haute.</strong>
@@ -174,6 +171,13 @@ export default function Listen() {
           ))}
         </div>
       </div>
+      {/* le lecteur d'abord (un toucher sur ▶) ; la révision orale et le mode d'emploi ensuite */}
+      <Oral />
+      <details className="card">
+        <summary>Comment ça marche</summary>
+        <p className="note">Pour la voiture : les pistes s'enchaînent, la position est retenue, et les boutons suivant/précédent du volant marchent. ⬇ garde la piste sur le téléphone pour les zones sans réseau ; une leçon écoutée jusqu'au bout est validée.
+          Les audios des leçons sont créés à la première écoute (peut prendre une minute).</p>
+      </details>
       {offline && route.length > 0 && (
         <div className="card">
           <button className="btn" disabled={!routeMissing.length} onClick={() => download(routeMissing)}>
