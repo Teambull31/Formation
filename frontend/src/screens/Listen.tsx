@@ -37,7 +37,9 @@ export default function Listen() {
       ]
       setTracks(t)
       const i = t.findIndex((x) => x.src === mem.current.src)
-      if (i >= 0) setCur(i)
+      // rien en cours : la révision express du jour, sinon le prochain épisode pas écouté — lecture en un toucher
+      const next = i >= 0 ? i : t[0]?.group === "Aujourd'hui" ? 0 : t.findIndex((x) => x.fresh)
+      if (next >= 0) setCur(next)
     }).catch((e: Error) => setErr(e.message))
   }, [])
 

@@ -48,3 +48,19 @@ test('préparer la route : révision du jour + épisodes pas écoutés, téléch
   expect(add.mock.calls.map((c) => c[0])).toEqual(['/api/revision/k1.mp3', '/api/podcast/ep02.mp3'])
   vi.unstubAllGlobals()
 })
+
+test('rien en cours : la révision du jour est prête à lire, sinon le prochain épisode pas écouté', async () => {
+  localStorage.clear()
+  vi.mocked(api.getLessons).mockResolvedValue([])
+  vi.mocked(api.getPodcast).mockResolvedValue([{ file: 'ep01.mp3', title: 'Épisode 1', minutes: 13, listened: 1 }, { file: 'ep02.mp3', title: 'Épisode 2', minutes: 11 }])
+  vi.mocked(api.getRevision).mockResolvedValue({ items: 0, key: null })
+  const { container, unmount } = render(<Listen />)
+  expect(await screen.findAllByText('Épisode 2')).toHaveLength(2) // liste + lecteur
+  expect(container.querySelector('audio')!.getAttribute('src')).toBe('/api/podcast/ep02.mp3')
+  unmount()
+  localStorage.clear()
+  vi.mocked(api.getRevision).mockResolvedValue({ items: 3, key: 'k' })
+  const r = render(<Listen />)
+  expect(await screen.findAllByText('Révision express (3 questions)')).toHaveLength(2)
+  expect(r.container.querySelector('audio')!.getAttribute('src')).toContain('/api/revision/')
+})
