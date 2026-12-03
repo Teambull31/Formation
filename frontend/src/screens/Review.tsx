@@ -102,7 +102,6 @@ export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonI
     <section className="screen wrap">
       <h1>Révisions</h1>
       <p className="stat">{qs.length} à réviser · question {i + 1} / {qs.length}</p>
-      {boxes}
       <div className="card">
         <p>{q.text}</p>
         {!res && <Confidence value={sure} onChange={setSure} />}
@@ -126,6 +125,8 @@ export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonI
       </div>
       {aerr && <p className="note" role="alert">{aerr}</p>}
       {res && <button className="btn" onClick={next}>{i + 1 < qs.length ? 'Question suivante' : 'Terminer'}</button>}
+      {/* la question d'abord : les boîtes en dessous, pour ne pas la repousser hors de l'écran du téléphone */}
+      {boxes}
     </section>
   )
 }
