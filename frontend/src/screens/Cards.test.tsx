@@ -91,3 +91,14 @@ test('signale les nouvelles cartes retenues quand le retard s\'accumule', async 
   render(<Cards onOpen={() => {}} />)
   expect(await screen.findByText(/7 nouvelle\(s\) carte\(s\) en attente/)).toBeTruthy()
 })
+
+test('après « J\'ai 2 min » : une page de leçon proposée, pas toute la suite', async () => {
+  vi.mocked(api.getCards).mockResolvedValue({ cards: [card('a', 'Q', 'R')], boxes: [0, 0, 0, 0, 0, 0], total: 1, unseen: 0 })
+  vi.mocked(api.answerCard).mockResolvedValue({ box: 1, due: '2026-12-05', mastered: false })
+  const go = vi.fn()
+  render(<Cards onOpen={() => {}} onContinue={go} limit={3} />)
+  fireEvent.click(await screen.findByText('Voir la réponse'))
+  fireEvent.click(screen.getByText('Je savais'))
+  fireEvent.click(await screen.findByText('Encore 3 min ? Une page de la leçon du jour →'))
+  expect(go).toHaveBeenCalled()
+})

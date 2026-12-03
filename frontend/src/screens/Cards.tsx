@@ -85,7 +85,8 @@ export default function Cards({ onOpen, onContinue, limit }: { onOpen: (lessonId
           {limit && data.cards.length > 0 && <p className="fb ok">Cartes faites : la journée compte déjà ✓</p>}
           <h2>{data.cards.length ? `Cartes terminées : ${known} sue(s) du premier coup ou après reprise` : 'Rien à revoir aujourd\'hui'}</h2>
           <p className="note">Les cartes reviennent après 1, 2, 4, 7, 14, 30 puis 60 jours.</p>
-          {onContinue && <button className="btn" onClick={onContinue}>Continuer la séance : leçon du jour →</button>}
+          {/* après un petit bloc (« J'ai 2 min », séance) : un pas concret vers la leçon, pas « la suite » entière */}
+          {onContinue && <button className="btn term" onClick={onContinue}>{limit ? 'Encore 3 min ? Une page de la leçon du jour →' : 'Continuer la séance : leçon du jour →'}</button>}
           <button className="btn ghost" onClick={() => setTries((n) => n + 1)}>Actualiser</button>
         </div>
       )}
