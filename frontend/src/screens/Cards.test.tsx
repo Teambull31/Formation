@@ -60,8 +60,8 @@ test('gestes : toucher montre la réponse, glisser à droite = je savais, flèch
   fireEvent.touchEnd(cardEl, { changedTouches: [{ clientX: 200 }] })
   expect(await screen.findByText('Question B')).toBeTruthy()
   expect(api.answerCard).toHaveBeenLastCalledWith('a', true)
-  fireEvent.keyDown(window, { key: ' ' })
-  expect(await screen.findByText('Réponse B')).toBeTruthy()
+  // l'écouteur clavier se réinstalle après le rendu de la carte B : on réessaie la touche (Espace répété sans effet)
+  await waitFor(() => { fireEvent.keyDown(window, { key: ' ' }); expect(screen.getByText('Réponse B')).toBeTruthy() })
   fireEvent.keyDown(window, { key: 'ArrowLeft' })
   await waitFor(() => expect(api.answerCard).toHaveBeenLastCalledWith('b', false))
   expect(await screen.findByText('Question B')).toBeTruthy() // ratée et seule restante : elle revient
