@@ -74,6 +74,15 @@ test('lecture par pages : une question entre deux pages, la fin sur la dernière
   expect(screen.getByText('Question un ?').closest('[hidden]')).toBeNull()
 })
 
+test('étape TP : ouverte directement sur la dernière page', async () => {
+  localStorage.clear()
+  const long = 'mot '.repeat(250)
+  vi.mocked(api.getLesson).mockResolvedValue({ ...lesson('a'), body_md: `## Partie 1\n${long}\n## Partie 2\n${long}` })
+  vi.mocked(api.getLessons).mockResolvedValue(index)
+  render(<Lesson id="a" kind="tp" onOpen={() => {}} />)
+  expect(await screen.findByText('Page 2 / 2')).toBeTruthy()
+})
+
 test('ouverte depuis une erreur : va à la page qui explique la réponse', async () => {
   localStorage.clear()
   const long = 'mot '.repeat(250)

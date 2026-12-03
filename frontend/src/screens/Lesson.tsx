@@ -251,7 +251,8 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   const pages = splitPages(les.body_md)
   const last = pages.length - 1
   const saved = () => { try { return Number(localStorage.getItem(`page:${les.id}`)) || 0 } catch { return 0 } }
-  const cur = Math.max(0, Math.min(page ?? (focus ? bestPage(pages, focus) : saved()), last))
+  // étape TP (séance, notification du samedi) : droit à la dernière page, où il se trouve (le QCM, lui, est réparti entre les pages)
+  const cur = Math.max(0, Math.min(page ?? (focus ? bestPage(pages, focus) : kind === 'tp' ? last : saved()), last))
   const at = order.findIndex((l) => l.id === les.id) // -1 for remedial lessons outside the catalogue
   const prev = at > 0 ? order[at - 1] : null
   const next = at >= 0 && at < order.length - 1 ? order[at + 1] : null
