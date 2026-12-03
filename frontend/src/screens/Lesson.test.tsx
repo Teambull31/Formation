@@ -47,7 +47,8 @@ test('questions avant lecture puis QCM avec la confiance envoyée', async () => 
   const ans = vi.spyOn(api, 'answerQcm').mockResolvedValue({ correct: false, explanation: 'Dans .github/workflows.', remedial_lesson_id: null, sure_wrong: true })
   render(<Lesson id="a" onOpen={() => {}} />)
   expect(await screen.findByText(/Avant de lire/)).toBeTruthy()
-  fireEvent.click(screen.getByText("J'ai deviné, je lis la leçon"))
+  expect(screen.getByText(/1 \/ 1/)).toBeTruthy()
+  fireEvent.click(screen.getAllByText('/etc')[0])  // deviner ferme le bloc après la dernière question
   expect(screen.queryByText(/Avant de lire/)).toBeNull()
   fireEvent.click(screen.getByText('Sûr'))
   fireEvent.click(screen.getByText('/etc'))

@@ -68,23 +68,18 @@ function Qcm({ q, onOpen, onAnswered }: { q: L['qcm'][number]; onOpen: (id: stri
 
 // Questions avant la lecture : deviner, même faux, prépare le cerveau à repérer les réponses. Rien n'est noté.
 function PreQuestions({ qs }: { qs: L['qcm'] }) {
-  const [open, setOpen] = useState(true)
-  const [picked, setPicked] = useState<Record<string, number>>({})
-  if (!open) return null
+  // une question à la fois (3 au plus) : trois blocs de 4 longues réponses faisaient un mur avant même de lire
+  const shown = qs.slice(0, 3)
+  const [i, setI] = useState(0)
+  const q = shown[i]
+  if (!q) return null
   return (
     <div className="card">
-      <p className="tag">Avant de lire · pas noté</p>
+      <p className="tag">Avant de lire · pas noté · {i + 1} / {shown.length}</p>
       <p className="note">Devine, même au hasard : chercher la réponse pendant la lecture fait mieux retenir.</p>
-      {qs.slice(0, 3).map((q) => (
-        <div key={q.id}>
-          <p>{q.text}</p>
-          {q.options.map((o, i) => (
-            <button key={i} className="opt" aria-pressed={picked[q.id] === i} style={picked[q.id] === i ? { borderColor: 'var(--gold)' } : undefined}
-              onClick={() => setPicked((p) => ({ ...p, [q.id]: i }))}>{o}</button>
-          ))}
-        </div>
-      ))}
-      <button className="btn ghost" onClick={() => setOpen(false)}>J'ai deviné, je lis la leçon</button>
+      <p>{q.text}</p>
+      {q.options.map((o, k) => <button key={k} className="opt" onClick={() => setI(i + 1)}>{o}</button>)}
+      <button className="btn ghost" onClick={() => setI(shown.length)}>Passer, je lis la leçon</button>
     </div>
   )
 }
