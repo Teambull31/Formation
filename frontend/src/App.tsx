@@ -21,7 +21,7 @@ interface Opened { id: string; kind: StepKind | null; done: boolean; n: number; 
 export default function App() {
   const [start] = useState(() => startAt())
   const [tab, setTab] = useState<Tab>(start.tab)
-  const [lesson, setLesson] = useState<Opened | null>(start.lessonId ? { id: start.lessonId, kind: null, done: false, n: 1 } : null)
+  const [lesson, setLesson] = useState<Opened | null>(start.lessonId ? { id: start.lessonId, kind: start.step, done: false, n: 1 } : null)
   const [sub, setSub] = useState<Sub>(start.sub)
   const [session, setSession] = useState(false) // lancé par « Ma séance du jour » : révisions plafonnées, puis la leçon
   useEffect(() => { saveLast({ tab, sub, lessonId: lesson?.id ?? null }) }, [tab, sub, lesson?.id])

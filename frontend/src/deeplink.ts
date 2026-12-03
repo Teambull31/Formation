@@ -1,4 +1,4 @@
-// Lien direct (raccourcis de l'appli installée, notification) : /?tab=ecoute, /?tab=revisions&sub=cartes
+// Lien direct (raccourcis de l'appli installée, notification) : /?tab=ecoute, /?tab=revisions&sub=cartes, /?tab=lecon&lesson=ci3&step=tp
 export const TABS = ['Quête', 'Leçon', 'Équipe', 'Boss', 'Révisions', 'Écoute', 'Semaine'] as const
 export type Tab = (typeof TABS)[number]
 const SLUG: Record<string, Tab> = { quete: 'Quête', lecon: 'Leçon', equipe: 'Équipe', boss: 'Boss', revisions: 'Révisions', ecoute: 'Écoute', semaine: 'Semaine' }
@@ -30,7 +30,9 @@ export function loadLast(now = Date.now()): Last | null {
 /** Où démarrer : un lien explicite (?tab=) gagne, sinon la reprise, sinon la quête. */
 export function startAt(search = typeof window === 'undefined' ? '' : window.location.search, now = Date.now()) {
   const q = new URLSearchParams(search)
-  if (q.has('tab')) return { ...fromUrl(search), lessonId: null, mini: q.get('mini') === '1' }
+  const lesson = q.get('lesson'), step = q.get('step')
+  if (q.has('tab')) return { ...fromUrl(search), lessonId: lesson && /^[\w.-]{1,40}$/.test(lesson) ? lesson : null,
+    step: (step === 'lesson' || step === 'qcm' || step === 'tp' ? step : null) as 'lesson' | 'qcm' | 'tp' | null, mini: q.get('mini') === '1' }
   const l = loadLast(now)
-  return l ? { tab: l.tab, sub: l.sub, lessonId: l.lessonId, mini: false } : { tab: 'Quête' as Tab, sub: 'qcm' as Sub, lessonId: null, mini: false }
+  return l ? { tab: l.tab, sub: l.sub, lessonId: l.lessonId, step: null as 'lesson' | 'qcm' | 'tp' | null, mini: false } : { tab: 'Quête' as Tab, sub: 'qcm' as Sub, lessonId: null, step: null, mini: false }
 }

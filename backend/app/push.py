@@ -170,7 +170,7 @@ def tp_digest(db: sqlite3.Connection, today: date, pending: list[str], *, sender
         return 0
     shown = ", ".join(pending[:4]) + (" …" if len(pending) > 4 else "")
     n = send_all(db, f"Formation · {len(pending)} TP t'attendent", f"Session PC du week-end : {shown}. Ouvre l'appli sur l'ordinateur.",
-                 sender=sender, extra={"url": "/?tab=quete"})
+                 sender=sender, extra={"url": f"/?tab=lecon&lesson={pending[0]}&step=tp"})  # le 1er TP s'ouvre directement
     if n:
         _put(db, "tp_sent", week)
         db.commit()

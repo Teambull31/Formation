@@ -185,6 +185,7 @@ def test_tp_digest_saturday_morning_once(db):
     assert push.tp_digest(db, sat, ["ci3", "ci5"], sender=s, hour=10) == 1
     assert push.tp_digest(db, sat, ["ci3", "ci5"], sender=s, hour=10) == 0
     assert sent[0]["title"].endswith("2 TP t'attendent") and "ci3, ci5" in sent[0]["body"]
+    assert sent[0]["url"] == "/?tab=lecon&lesson=ci3&step=tp"
 
 
 def test_streak_saver_at_21h_only_if_streak_and_nothing_done(db):
