@@ -70,15 +70,20 @@ export default function Cards({ onOpen, onContinue, limit }: { onOpen: (lessonId
   return (
     <section className="screen wrap">
       <h1>Cartes mémoire</h1>
-      <Panne onAdded={() => setTries((n) => n + 1)} />
-      <label className="row">
-        <span className="tag">Nouvelles cartes par jour</span>
-        <select value={data.per_day ?? 10} onChange={(e) => setCardsPerDay(Number(e.target.value)).then(() => setTries((n) => n + 1))}>
-          {PER_DAY.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
-      </label>
-      <p className="stat">{data.total} cartes dans les leçons terminées · {data.unseen} jamais vues · {data.boxes[data.boxes.length - 1] ?? 0} maîtrisées</p>
-      {!!data.held && <p className="note">{data.held} nouvelle(s) carte(s) en attente : d'abord celles à revoir, pour que la journée reste courte.</p>}
+      {/* bloc court (« J'ai 2 min », séance) : la carte d'abord, les réglages restent dans l'onglet Cartes */}
+      {!limit && (
+        <>
+          <Panne onAdded={() => setTries((n) => n + 1)} />
+          <label className="row">
+            <span className="tag">Nouvelles cartes par jour</span>
+            <select value={data.per_day ?? 10} onChange={(e) => setCardsPerDay(Number(e.target.value)).then(() => setTries((n) => n + 1))}>
+              {PER_DAY.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+          <p className="stat">{data.total} cartes dans les leçons terminées · {data.unseen} jamais vues · {data.boxes[data.boxes.length - 1] ?? 0} maîtrisées</p>
+          {!!data.held && <p className="note">{data.held} nouvelle(s) carte(s) en attente : d'abord celles à revoir, pour que la journée reste courte.</p>}
+        </>
+      )}
       {data.total === 0 && <p className="card">Terminez une leçon : ses pièges et ses termes clés deviennent des cartes.</p>}
       {data.total > 0 && !c && (
         <div className="card" role="status">

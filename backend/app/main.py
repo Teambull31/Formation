@@ -197,6 +197,16 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
             return JSONResponse({"detail": "Origine interdite"}, status_code=403)
         return await call_next(request)
 
+    @app.middleware("http")
+    async def shell_cache(request: Request, call_next):
+        # sans Cache-Control, le navigateur gardait l'ancien index.html (cache heuristique) : le téléphone
+        # lançait l'ancienne version après un déploiement. Page revalidée (ETag), fichiers hachés gardés un an.
+        res = await call_next(request)
+        path = request.url.path
+        if not path.startswith(("/api", "/ws")) and "cache-control" not in res.headers:
+            res.headers["Cache-Control"] = "public, max-age=31536000, immutable" if path.startswith("/assets/") else "no-cache"
+        return res
+
     def get_db():
         db = connect(db_path, schema=False)
         try:

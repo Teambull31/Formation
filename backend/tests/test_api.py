@@ -336,6 +336,12 @@ def test_static_served_after_api(tmp_path):
     (d / "index.html").write_text("<h1>hi</h1>")
     c = app_client(tmp_path, "127.0.0.1", static_dir=d)
     assert "hi" in c.get("/").text and c.get("/api/team").status_code == 200
+    # après un déploiement, le téléphone doit recharger la page (revalidée) mais garder les fichiers hachés
+    (d / "assets").mkdir()
+    (d / "assets" / "index-abc.js").write_text("x")
+    assert c.get("/").headers["cache-control"] == "no-cache"
+    assert "immutable" in c.get("/assets/index-abc.js").headers["cache-control"]
+    assert "cache-control" not in c.get("/api/team").headers
 
 
 def _seeded(tmp_path):

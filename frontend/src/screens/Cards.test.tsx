@@ -99,6 +99,7 @@ test('après « J\'ai 2 min » : une page de leçon proposée, pas toute la suit
   render(<Cards onOpen={() => {}} onContinue={go} limit={3} />)
   fireEvent.click(await screen.findByText('Voir la réponse'))
   fireEvent.click(screen.getByText('Je savais'))
+  expect(screen.queryByText('Nouvelles cartes par jour')).toBeNull() // bloc court : pas de réglages avant la carte
   fireEvent.click(await screen.findByText('Encore 3 min ? Une page de la leçon du jour →'))
   expect(go).toHaveBeenCalled()
 })
