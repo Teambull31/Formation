@@ -62,7 +62,7 @@ export default function App() {
         {tab === 'Écoute' && <Listen />}
         {tab === 'Semaine' && <Weekly onOpen={(id, focus) => open(id, null, false, focus)} />}
       </main>
-      <nav aria-label="Navigation principale"><div className="inner" role="tablist">
+      <nav className="tabs" aria-label="Navigation principale"><div className="inner" role="tablist">
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t}</button>
         ))}

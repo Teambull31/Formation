@@ -361,7 +361,8 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
           {done.includes('bonus') ? 'Bonus terminé' : 'Terminer le bonus'}
         </button>
       )}
-      {(prev || next) && (
+      {/* changer de leçon seulement à la fin : au milieu, « Leçon suivante » invitait à sauter celle-ci */}
+      {(prev || next) && (whole || cur === last) && (
         <nav className="row wrapf" aria-label="Navigation entre leçons">
           {prev && <button className="btn ghost" onClick={() => onOpen(prev.id)}>← {prev.title}</button>}
           {next && <button className="btn" onClick={() => onOpen(next.id)}>Leçon suivante : {next.title} →</button>}
