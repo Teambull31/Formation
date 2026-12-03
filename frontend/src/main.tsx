@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { flush } from './offline'
+import { watchUpdates } from './update'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -18,3 +19,6 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 // réponses données hors réseau : envoyées au démarrage et dès que le réseau revient
 flush().catch(() => {})
 window.addEventListener('online', () => { flush().catch(() => {}) })
+
+// appli rouverte après une absence : nouvelle version chargée si elle existe
+watchUpdates()
