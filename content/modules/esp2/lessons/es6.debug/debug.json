@@ -1,0 +1,11 @@
+{
+  "title": "la pompe qui claque et l'alarme muette",
+  "file": "main.cpp",
+  "symptom": "I (10000) pompe: ON  niveau=29%\nI (10500) pompe: OFF niveau=30%\nI (11000) pompe: ON  niveau=29%      ← le relais claque toutes les secondes\nE (60000) pompe: ALARME remplissage trop long      ← et la pompe tourne encore",
+  "seen_in": "Avec un seul seuil, le relais claque dès que le niveau hésite autour de la limite",
+  "hints": [
+    "Deux pannes : un seul seuil, une alarme qui ne coupe rien.",
+    "Deux seuils : on allume sous 30 %, on éteint au-dessus de 70 %, entre les deux on ne change rien. Une alarme coupe la pompe AVANT d'écrire.",
+    "Écrivez else if (niveau > 70 && etat) pour éteindre, et ajoutez gpio_set_level(POMPE_GPIO, 0); etat = false; avant le ESP_LOGE de l'alarme."
+  ]
+}

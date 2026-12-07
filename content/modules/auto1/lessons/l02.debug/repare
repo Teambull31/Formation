@@ -1,0 +1,1 @@
+15 12 * * 1-5 /home/moi/tri.sh /home/moi/inbox >> /home/moi/tri-$(date +\%F).log 2>&1

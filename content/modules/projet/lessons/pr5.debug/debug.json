@@ -1,0 +1,11 @@
+{
+  "title": "tous les serveurs redémarrent d'un coup",
+  "file": "ansible/site.yml",
+  "symptom": "$ ansible-playbook -i ansible/inventory.ini ansible/site.yml\nERROR! The requested handler 'Redemarrer commandes' was not found in either the main handlers list nor in the listening handlers list\n\nEt au dernier passage, web-1 et web-2 ont redémarré en même temps : 40 s de coupure.",
+  "seen_in": "Un playbook qui redémarre tous les serveurs en même temps transforme une petite erreur en panne complète",
+  "hints": [
+    "Deux pannes : pas de lot, un notify qui ne correspond à aucun handler.",
+    "serial: 1 est une clé du play, alignée sur hosts. Le texte de notify est exactement le name du handler, accents compris.",
+    "Ajoutez « serial: 1 » sous become et écrivez notify: Redémarrer commandes."
+  ]
+}

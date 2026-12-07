@@ -1,0 +1,13 @@
+def valider(texte):
+    try:
+        data = json.loads(texte)
+    except ValueError:
+        return None
+    if not isinstance(data, dict) or set(data) != {"action", "arg"}:
+        return None
+    action, arg = data["action"], data["arg"]
+    if action == "supprimer":
+        return None
+    if action == "classer" and arg not in ETIQUETTES:
+        return None
+    return action, arg

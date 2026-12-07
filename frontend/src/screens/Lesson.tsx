@@ -7,6 +7,7 @@ import { renderLesson } from '../renderLesson'
 import { bestPage, speakable, splitPages } from '../pages'
 import { pause, say } from '../speech'
 import { download, ficheHtml } from '../fiche'
+import Debug from './Debug'
 import Feynman from './Feynman'
 import Keys from './Keys'
 import Recall from './Recall'
@@ -326,6 +327,9 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
         <button className="btn ghost" disabled={done.includes('qcm') || answered < les.qcm.length} onClick={() => mark('qcm')}>
           {done.includes('qcm') ? 'QCM validé' : 'Valider le QCM'}
         </button>
+      )}
+      {les.debug && (whole || cur === last) && (
+        <Debug lessonId={les.id} ex={les.debug} onSeen={() => goPage(bestPage(pages, les.debug!.seen_in))} />
       )}
       {tp && (whole || cur === last) && (
         <>

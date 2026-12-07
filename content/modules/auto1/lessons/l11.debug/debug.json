@@ -1,0 +1,11 @@
+{
+  "title": "le connecteur qui plante sur un dossier",
+  "file": "maison_source.py",
+  "symptom": "$ ls boite/\nm1.eml  m2.eml  archives.eml/        ← un DOSSIER au nom en .eml\n$ python3 maison_source.py --path boite\nIsADirectoryError: [Errno 21] Is a directory: 'boite/archives.eml'",
+  "seen_in": "un DOSSIER nommé x.eml n'est pas un mail",
+  "hints": [
+    "Deux pannes dans la boucle : un dossier pris pour un fichier, une lecture sans filet.",
+    "Un dossier nommé x.eml n'est pas un mail : on le saute. Un fichier illisible ne doit pas bloquer les autres.",
+    "En tête de boucle : if not f.is_file(): continue. Puis entourez f.read_bytes() d'un try / except OSError: continue."
+  ]
+}

@@ -1,0 +1,19 @@
+---
+- name: Serveurs web
+  hosts: web
+  become: true
+  tasks:
+    - name: Installer les paquets de base
+      ansible.builtin.apt:
+        name: "{{ nginx_packages }}"
+        state: present
+
+    - name: Configurer nginx
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        owner: root
+        group: root
+        mode: "0644"
+        validate: nginx -t -c %s
+      notify: Recharger nginx

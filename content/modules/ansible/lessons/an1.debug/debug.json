@@ -1,0 +1,11 @@
+{
+  "title": "le premier playbook refusé",
+  "file": "site.yml",
+  "symptom": "$ ansible-playbook -i inventory.ini site.yml\nERROR! 'state' is not a valid attribute for a Task\nThe error appears to be in 'site.yml': line 9, column 7\n\nEt le collègue dit : « ton apt-get dans shell affiche changed à chaque fois ».",
+  "seen_in": "FAUX : state est au niveau de la tâche, Ansible ne le passe pas au module",
+  "hints": [
+    "Deux pannes : un paramètre au niveau de la tâche, une commande à la place d'un module.",
+    "state est un paramètre du module apt : sous lui. Pour copier un fichier, il y a un module (ansible.builtin.copy), pas cp dans shell.",
+    "Décalez state de deux espaces sous ansible.builtin.apt, et remplacez la tâche shell par ansible.builtin.copy avec src: index.html et dest: /var/www/html/index.html."
+  ]
+}

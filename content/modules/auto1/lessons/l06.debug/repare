@@ -1,0 +1,19 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "kit"))
+from llm import LlmUnavailable, generate
+
+TIMEOUT = 3
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage : python3 ask.py \"question\"", file=sys.stderr)
+        sys.exit(2)
+    question = sys.argv[1]
+    try:
+        print(generate(question, timeout=TIMEOUT))
+    except LlmUnavailable as e:
+        print("(secours) Ollama indisponible")
+        print(f"raison : {e}", file=sys.stderr)

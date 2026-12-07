@@ -1,0 +1,11 @@
+{
+  "title": "le hachage fait maison",
+  "file": "auth.py",
+  "symptom": "Audit :\n- users.json contient \"hash\": \"5f4dcc3b5aa765d61d8327deb882cf99\" : un md5 sans sel, cassé en une seconde.\n- check() compare avec == : le temps de réponse trahit les premiers octets justes.",
+  "seen_in": "Ne fabriquez jamais votre propre schéma de hachage rapide : utilisez scrypt, argon2 ou bcrypt avec un sel aléatoire",
+  "hints": [
+    "Deux pannes : un hachage rapide sans sel, une comparaison qui fuit le temps.",
+    "Un sel neuf par compte (os.urandom(16)) et scrypt. La comparaison se fait en temps constant avec hmac.compare_digest.",
+    "Dans register : salt = os.urandom(16) et _digest(password, salt) ; dans check : return hmac.compare_digest(user[\"hash\"], _digest(password, user[\"salt\"]))."
+  ]
+}

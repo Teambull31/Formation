@@ -1,0 +1,11 @@
+{
+  "title": "la consigne oubliée au redémarrage",
+  "file": "main.cpp",
+  "symptom": "I (100) cfg: consigne=55 enregistrée\n--- redémarrage ---\nI (100) cfg: consigne=40 (valeur par défaut)     ← l'écriture a été perdue\nI (900) cfg: consigne=250 enregistrée            ← un message « 250 » a été accepté",
+  "seen_in": "Toute écriture en NVS se termine par nvs_commit : nvs_close ne valide rien",
+  "hints": [
+    "Deux pannes : une écriture jamais validée, une valeur reçue jamais bornée.",
+    "nvs_commit avant nvs_close. Une consigne reçue se vérifie : entre 10 et 80, sinon refus journalisé.",
+    "Ajoutez if (v < 10 || v > 80) { ESP_LOGW(TAG, \"consigne refusée\"); return; } et ESP_ERROR_CHECK(nvs_commit(h)); avant nvs_close(h)."
+  ]
+}

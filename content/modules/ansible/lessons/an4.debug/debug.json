@@ -1,0 +1,11 @@
+{
+  "title": "le rôle qui ne se lit pas",
+  "file": "roles/nginx/tasks/main.yml",
+  "symptom": "$ ansible-playbook -i inventory.ini site.yml\nERROR! A malformed block was discovered while loading a file:\nroles/nginx/tasks/main.yml — the file should contain a list of tasks, not a play.",
+  "seen_in": "Dans `roles/nginx/tasks/main.yml`, il n'y a ni play ni clé `tasks:` : le fichier **est** directement la liste des tâches.",
+  "hints": [
+    "Une panne d'extraction : le fichier du rôle a gardé l'enveloppe du playbook.",
+    "Dans tasks/main.yml, ni play, ni hosts, ni « tasks: » : la liste des tâches commence en colonne 0.",
+    "Supprimez les lignes name/hosts/become/tasks du haut et remontez chaque tâche de 4 espaces : le tiret en colonne 0."
+  ]
+}

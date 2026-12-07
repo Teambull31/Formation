@@ -1,0 +1,11 @@
+{
+  "title": "la sonde refusée et le service muet",
+  "file": "app.yaml",
+  "symptom": "$ kubectl apply -f app.yaml\nDeployment.apps \"api\" is invalid: spec.template.spec.containers[0].livenessProbe.httpGet:\nunknown field \"initialDelaySeconds\"\n\n$ kubectl get endpoints api\nNAME   ENDPOINTS   AGE\napi    <none>      3m",
+  "seen_in": "FAUX : initialDelaySeconds est pris pour un champ de httpGet, refusé",
+  "hints": [
+    "Deux pannes : un réglage de sonde rangé trop bas, un Service qui ne trouve aucun pod.",
+    "initialDelaySeconds concerne la sonde : aligné sur httpGet. Le sélecteur du Service recopie l'étiquette des pods.",
+    "Remontez initialDelaySeconds de deux espaces (au niveau de httpGet) et mettez app: api dans le selector du Service."
+  ]
+}

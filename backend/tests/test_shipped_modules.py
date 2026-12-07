@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from app.content import ModuleError, Tp, load_module
+from app.debug import check as debug_check
 from app.tp import run_check, seed_workspace
 
 CONTENT = Path(__file__).resolve().parents[2] / "content"
@@ -81,6 +82,24 @@ def check_lesson_static(mod_dir: Path, lid: str) -> list[str]:
             errs.append(f"{lid}: moins de 3 indices")
         if les.tp.timeout_s > 60:
             errs.append(f"{lid}: timeout_s > 60")
+    errs += check_debug(les)
+    return errs
+
+
+def check_debug(les) -> list[str]:
+    """Tout TP a son exercice de débug (lessons/<id>.debug/) : panne vue dans la leçon, cassé échoue, réparé passe."""
+    if les.tp is None:
+        return []
+    d = les.debug
+    if d is None:
+        return [f"{les.id}: exercice de débug manquant ({les.id}.debug/ : debug.json, casse, repare)"]
+    errs = []
+    if len(d.hints) < 3:
+        errs.append(f"{les.id}: débug : moins de 3 indices")
+    if debug_check(d, d.broken)[0]:
+        errs.append(f"{les.id}: débug : le fichier cassé passe déjà")
+    if not (r := debug_check(d, d.fixed))[0]:
+        errs.append(f"{les.id}: débug : le fichier réparé échoue\n{r[1]}")
     return errs
 
 
@@ -337,7 +356,25 @@ def _make_module(root: Path, *, questions=5, check="[ -f ok.txt ]") -> Path:
         {"id": "t", "title": "T", "instructions_md": "x", "check": check, "hints": ["1", "2", "3"],
          "timeout_s": 10, "workspace": "."}))
     (les / "l01.tp" / "solution.sh").write_text("touch ok.txt\n")
+    (les / "l01.debug").mkdir()
+    (les / "l01.debug" / "debug.json").write_text(json.dumps(
+        {"title": "D", "file": "a.yml", "symptom": "s", "seen_in": "!!x!!", "hints": ["1", "2", "3"]}))
+    (les / "l01.debug" / "casse").write_text("a:\nb: 1\n")
+    (les / "l01.debug" / "repare").write_text("a:\n  b: 1\n")
     return m
+
+
+def test_selftest_detects_missing_debug(tmp_path):
+    m = _make_module(tmp_path)
+    shutil.rmtree(m / "lessons" / "l01.debug")
+    assert any("débug manquant" in e for e in check_lesson_static(m, "l01"))
+
+
+def test_selftest_detects_debug_unseen_in_lesson(tmp_path):
+    m = _make_module(tmp_path)
+    (m / "lessons" / "l01.debug" / "debug.json").write_text(json.dumps(
+        {"title": "D", "file": "a.yml", "symptom": "s", "seen_in": "jamais vu", "hints": ["1", "2", "3"]}))
+    assert any("seen_in" in e for e in check_load(m))
 
 
 def test_selftest_valid_module_passes(tmp_path):

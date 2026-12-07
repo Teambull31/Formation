@@ -1,0 +1,17 @@
+class EmlDirSource:
+    def __init__(self, path):
+        self.path = Path(path)
+
+    def fetch(self, since=None, limit=50):
+        if limit <= 0 or not self.path.is_dir():
+            return []
+        mails = []
+        for f in sorted(self.path.glob("*.eml")):
+            if not f.is_file():
+                continue
+            try:
+                raw = f.read_bytes()
+            except OSError:
+                continue
+            mails.append(message_to_mail(email.message_from_bytes(raw), f.stem))
+        return _select(mails, since, limit)

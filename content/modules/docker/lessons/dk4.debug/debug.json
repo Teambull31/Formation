@@ -1,0 +1,11 @@
+{
+  "title": "la base qui oublie tout",
+  "file": "docker-compose.yml",
+  "symptom": "$ docker compose up -d\nservice \"db\" refers to undefined volume db-data: invalid compose project\n\nEt hier, après un down/up, la base était vide. Le proxy, lui, a changé de version tout seul.",
+  "seen_in": "Sans la déclaration du bas, Compose refuse le fichier.",
+  "hints": [
+    "Deux pannes : un volume monté mais jamais déclaré, une image qui suit latest.",
+    "Un volume nommé se déclare au niveau 0, à côté de services. Une image se fige sur une version précise.",
+    "Ajoutez en bas « volumes: » puis « db-data: » (deux espaces), et remplacez nginx:latest par nginx:1.27.2."
+  ]
+}

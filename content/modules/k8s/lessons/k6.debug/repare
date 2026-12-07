@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: shop
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      imagePullSecrets:
+        - name: registry-cred
+      containers:
+        - name: api
+          image: registry.example.test/api:2.3.1
+          resources:
+            requests:
+              memory: 512Mi
+            limits:
+              memory: 512Mi

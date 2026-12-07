@@ -1,0 +1,11 @@
+{
+  "title": "TLS qui fait confiance à tout le monde",
+  "file": "main.cpp",
+  "symptom": "Revue de sécurité :\n- broker.address.uri = \"mqtts://piscine:Mot2Passe@example.test\" ← identifiants dans le code\n- broker.verification.skip_cert_common_name_check = true ← n'importe quel serveur est accepté",
+  "seen_in": "Ne mettez jamais un nom d'utilisateur ou un mot de passe dans le code ou dans l'URI",
+  "hints": [
+    "Deux pannes : des identifiants dans l'URI, une vérification coupée.",
+    "L'URI ne contient que l'hôte ; nom et mot de passe viennent de la NVS (nvs_get_str). La vérification du certificat reste active : on donne le certificat, on ne coupe rien.",
+    "Écrivez uri = \"mqtts://example.test\", ajoutez credentials.username = user; et credentials.authentication.password = pass;, et supprimez la ligne skip_cert_common_name_check."
+  ]
+}

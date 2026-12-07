@@ -1,0 +1,14 @@
+def main():
+    try:
+        url = os.environ.get("GRAPH_URL")
+        if not url:
+            raise RuntimeError("la variable GRAPH_URL est absente")
+        source = OutlookGraphSource("client-id-fictif", base_url=url, auth=lambda: "jeton-fictif")
+        mails = source.fetch(limit=10_000)
+    except (ConnectorError, RuntimeError) as e:
+        print(f"Échec de la lecture Outlook : {e}")
+        mails = []
+    entrees = [digest.digest_entry(m) for m in mails]
+    with open("digest.json", "w", encoding="utf-8") as f:
+        json.dump(entrees, f, ensure_ascii=False, indent=2)
+    print(f"{len(entrees)} mails traités")

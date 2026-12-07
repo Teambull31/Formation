@@ -1,0 +1,18 @@
+extern "C" void app_main(void) {
+    gpio_config_t btn = {};
+    btn.pin_bit_mask = 1ULL << GPIO_NUM_4;
+    btn.mode = GPIO_MODE_INPUT;
+    ESP_ERROR_CHECK(gpio_config(&btn));
+    int avant = 1;
+    int led = 0;
+    while (true) {
+        int niveau = gpio_get_level(GPIO_NUM_4);
+        if (niveau == 1 && avant == 0) {
+            led = !led;
+            gpio_set_level(GPIO_NUM_2, led);
+            ESP_LOGI(TAG, "appui -> LED %d", led);
+        }
+        avant = niveau;
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+}

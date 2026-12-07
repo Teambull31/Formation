@@ -60,7 +60,9 @@ export interface Lesson {
   id: string; title: string; minutes: number; body_md: string
   qcm: { id: string; text: string; options: string[] }[]
   tp: { id: string; title: string; instructions_md: string; timeout_s: number; real?: boolean } | null
+  debug?: DebugEx | null
 }
+export interface DebugEx { title: string; file: string; symptom: string; seen_in: string; hints: string[]; broken: string }
 export interface QcmResult { correct: boolean; explanation: string; remedial_lesson_id: string | null; sure_wrong?: boolean; lesson_id?: string | null; answer?: string | null }
 export interface Team {
   xp: number; level: number; rank: string; rank_capped?: boolean; skills: Record<string, number>; skill_levels: Record<string, number>; tokens: number; streak: number
@@ -111,6 +113,8 @@ export const startTp = (tpId: string) =>
   call<{ dir: string }>('POST', `/api/tp/${encodeURIComponent(tpId)}/start`)
 export const checkTp =(tpId: string) =>
   call<{ passed: boolean; output: string }>('POST', `/api/tp/${encodeURIComponent(tpId)}/check`)
+export const checkDebug = (lessonId: string, text: string) =>
+  call<{ passed: boolean; output: string }>('POST', `/api/debug/${encodeURIComponent(lessonId)}`, { text })
 export const realTp = (tpId: string) =>
   call<{ passed: boolean; output: string }>('POST', `/api/tp/${encodeURIComponent(tpId)}/real`)
 export interface Card { id: string; lesson_id: string; kind: 'piege' | 'terme' | 'panne'; front: string; back: string; box: number | null; choices?: string[] | null }

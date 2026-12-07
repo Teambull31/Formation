@@ -1,0 +1,12 @@
+services:
+  worker:
+    build: .
+    mem_limit: 256m
+  db:
+    image: postgres:16.4
+    volumes:
+      - db-data:/var/lib/postgresql/data
+  proxy:
+    image: nginx:1.27.2
+volumes:
+  db-data:

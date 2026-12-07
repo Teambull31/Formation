@@ -1,0 +1,11 @@
+{
+  "title": "le module qui ne reçoit rien",
+  "file": "main.tf",
+  "symptom": "$ terraform plan\nError: Missing required argument\n  on main.tf line 14, in module \"web\":\nThe argument \"environment\" is required, but no definition was found.\n\nEt le bloc backend contient access_key et secret_key en clair.",
+  "seen_in": "Un module ne voit pas les variables du module racine : tout ce qu'il utilise doit lui être passé explicitement",
+  "hints": [
+    "Deux pannes : une variable non transmise au module, des identifiants dans le backend.",
+    "Le module ne voit pas var.environment de la racine : on le lui passe en argument. Les identifiants viennent de l'environnement, jamais du backend.",
+    "Ajoutez environment = var.environment dans le bloc module ; supprimez access_key et secret_key."
+  ]
+}

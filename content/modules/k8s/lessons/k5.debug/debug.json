@@ -1,0 +1,11 @@
+{
+  "title": "des 502 à chaque mise à jour",
+  "file": "web.yaml",
+  "symptom": "$ kubectl apply -f web.yaml\nerror: error validating \"web.yaml\": ValidationError(Deployment.spec.template.spec):\nunknown field \"strategy\" in io.k8s.api.core.v1.PodSpec\n\nEt pendant chaque déploiement, l'Ingress renvoie des 502 : du trafic part vers des pods pas prêts.",
+  "seen_in": "Sans readinessProbe, une mise à jour progressive envoie du trafic à des pods qui ne répondent pas encore : des erreurs 502 à chaque déploiement",
+  "hints": [
+    "Deux pannes : la stratégie au niveau du pod, et la sonde de disponibilité absente.",
+    "strategy est une propriété du Deployment : sous le premier spec, à côté de selector. readinessProbe va dans le conteneur, à côté de resources.",
+    "Remontez le bloc strategy sous le premier spec (deux espaces d'indentation) et ajoutez readinessProbe avec httpGet path /healthz port 8000 dans le conteneur."
+  ]
+}

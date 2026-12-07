@@ -1,0 +1,15 @@
+terraform {
+  backend "s3" {
+    bucket       = "acme-tfstate"
+    key          = "web/prod.tfstate"
+    region       = "eu-west-3"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
+
+module "web" {
+  source      = "./modules/app"
+  app_name    = "web"
+  environment = var.environment
+}

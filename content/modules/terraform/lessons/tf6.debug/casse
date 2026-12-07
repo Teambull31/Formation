@@ -1,0 +1,23 @@
+resource "local_file" "greeting" {
+  filename = "${path.module}/out/hello.txt"
+  content  = "Bonjour"
+}
+
+moved {
+  from = "local_file.hello"
+  to   = local_file.greeting
+}
+
+resource "local_file" "db_config" {
+  filename = "${path.module}/out/db.conf"
+  content  = "port=5432"
+}
+
+lifecycle {
+  prevent_destroy = true
+}
+
+moved {
+  from = local_file.db
+  to   = local_file.db_config
+}

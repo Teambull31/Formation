@@ -1,0 +1,17 @@
+- name: Serveurs web
+  hosts: web
+  become: true
+  tasks:
+    - name: Déposer la configuration
+      ansible.builtin.template:
+        src: app.conf.j2
+        dest: /etc/nginx/conf.d/app.conf
+        mode: "0644"
+        notify: Recharger nginx
+      vars:
+        port: {{ nginx_port }}
+  handlers:
+    - name: Recharger nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

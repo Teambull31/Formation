@@ -1,0 +1,11 @@
+{
+  "title": "root peut toujours entrer",
+  "file": "sshd_config",
+  "symptom": "$ ssh root@serveur\nroot@serveur's password:          ← attendu : Permission denied (publickey)\nWelcome to Debian GNU/Linux",
+  "seen_in": "FAUX : la ligne du haut gagne, root peut toujours se connecter",
+  "hints": [
+    "Deux pannes : un doublon où la première ligne gagne, un mot de passe encore accepté.",
+    "sshd retient la première valeur rencontrée : une seule ligne PermitRootLogin, à no. Les clés deviennent obligatoires avec PasswordAuthentication no.",
+    "Supprimez la ligne PermitRootLogin yes et écrivez PasswordAuthentication no."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "l'injection qui passe",
+  "file": "app.py",
+  "symptom": "$ python -c \"import app; print(app.find_user(conn, \\\"x' OR '1'='1\\\"))\"\n[(1, 'alice'), (2, 'bruno'), (3, 'admin')]     ← toute la table\n\n$ python -c \"import app; app.count_lines('a.txt; rm -rf ~')\"     ← le shell lit le ;",
+  "seen_in": "Ne construisez jamais une requête SQL avec +, un f-string ou format() à partir d'une donnée externe",
+  "hints": [
+    "Deux injections : la donnée devient du SQL, puis du shell.",
+    "Une requête paramétrée : un ? dans le texte, la valeur à part dans un tuple (avec la virgule). Pour subprocess : une liste d'arguments, sans shell=True.",
+    "Écrivez conn.execute(\"SELECT id, name FROM users WHERE name = ?\", (name,)) et subprocess.run([\"wc\", \"-l\", \"--\", path], capture_output=True, text=True, check=True)."
+  ]
+}

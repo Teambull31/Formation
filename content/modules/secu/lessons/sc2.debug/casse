@@ -1,0 +1,20 @@
+import html
+import os
+
+
+def render_comment(author, text):
+    return (
+        "<div class='comment'>"
+        "<b>" + author + "</b>"
+        "<p>" + html.escape(text) + "</p>"
+        "</div>"
+    )
+
+
+def read_upload(base_dir, filename):
+    base = os.path.realpath(base_dir)
+    path = os.path.realpath(os.path.join(base, filename))
+    if not path.startswith(base):
+        raise ValueError("chemin en dehors du dossier autorisé")
+    with open(path, encoding="utf-8") as f:
+        return f.read()

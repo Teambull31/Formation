@@ -1,0 +1,9 @@
+def summarize(mail):
+    try:
+        data = json.loads(generate(build_prompt(mail), timeout=3))
+        resume = data["resume"].strip()
+        if data["urgence"] in URGENCES and resume:
+            return {"urgence": data["urgence"], "resume": resume}
+    except (LlmUnavailable, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return fallback_summary(mail)

@@ -1,0 +1,11 @@
+{
+  "title": "le digest qui plante sur « Voici le résumé : »",
+  "file": "digest.py",
+  "symptom": "$ python3 digest.py --source json --path kit/fixtures/mails.json\nTraceback (most recent call last):\n  File \"digest.py\", line 3, in summarize\n    data = json.loads(generate(build_prompt(mail), timeout=3))\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n(le modèle a répondu : Voici le résumé : {\"urgence\": ...})",
+  "seen_in": "Un `json.loads` sans `try` plante dès que le modèle ajoute « Voici le résumé : » devant le JSON",
+  "hints": [
+    "Une réponse du modèle inexploitable doit prendre le même chemin que la panne.",
+    "Entourez l'appel et la lecture du JSON d'un try ; except (LlmUnavailable, ValueError, KeyError, TypeError, AttributeError): pass ; puis le secours.",
+    "Mettez les quatre lignes de data à if… dans un bloc try:, ajoutez l'except qui fait pass, et gardez return fallback_summary(mail) en dernier."
+  ]
+}

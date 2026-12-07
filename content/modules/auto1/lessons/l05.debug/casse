@@ -1,0 +1,13 @@
+import sys
+from pathlib import Path
+
+from mail_source import JsonMailSource, MboxMailSource
+KIT = Path(__file__).resolve().parent / "kit"
+sys.path.insert(0, str(KIT))
+
+
+def main():
+    source, path = sys.argv[1], sys.argv[2]
+    src = JsonMailSource(path) if source == "json" else MboxMailSource(path)
+    for mail in src.fetch(limit=50):
+        print(f"{mail.sender} | {mail.subject}")

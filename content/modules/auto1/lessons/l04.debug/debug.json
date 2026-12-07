@@ -1,0 +1,11 @@
+{
+  "title": "le rapport qui plante sur un mail sans sujet",
+  "file": "rapport.py",
+  "symptom": "$ python3 rapport.py kit/fixtures/mails.json\nTraceback (most recent call last):\n  File \"rapport.py\", line 9, in sujet_propre\n    sujet = mail[\"subject\"]\nKeyError: 'subject'\n\nEt une fois ça contourné : « Claire.Martin » et « claire.martin » sortent sur deux lignes.",
+  "seen_in": "m[\"subject\"] plante avec KeyError dès qu'une ligne n'a pas de sujet",
+  "hints": [
+    "Deux pannes : une clé lue sans filet, une adresse pas normalisée.",
+    "mail.get(\"subject\") renvoie None au lieu de planter. On regroupe sur l'adresse en minuscules.",
+    "Écrivez sujet = mail.get(\"subject\") et return sender.split(\"@\")[0].strip().lower()."
+  ]
+}

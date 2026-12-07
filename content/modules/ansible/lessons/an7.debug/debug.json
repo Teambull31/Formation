@@ -1,0 +1,11 @@
+{
+  "title": "le fichier qui grossit et le handler fantôme",
+  "file": "site.yml",
+  "symptom": "$ ansible-playbook -i inventory.ini site.yml     (deuxième passage, rien n'a changé)\nTASK [Activer la compression] ****  changed: [web1]     ← à chaque passage\nERROR! The requested handler 'recharger nginx' was not found in either the main handlers list nor in the listening handlers list\n$ wc -l /etc/nginx/conf.d/gzip.conf\n14 /etc/nginx/conf.d/gzip.conf",
+  "seen_in": "FAUX : ajoute la ligne à chaque passage",
+  "hints": [
+    "Deux pannes du parc qui dérape : une commande qui ajoute à chaque fois, un nom de handler mal recopié.",
+    "lineinfile décrit l'état voulu : la ligne présente une fois. Le texte de notify est exactement le name du handler, majuscules comprises.",
+    "Remplacez la tâche shell par ansible.builtin.lineinfile (path, line: \"gzip on;\", create: true) et écrivez notify: Recharger nginx."
+  ]
+}

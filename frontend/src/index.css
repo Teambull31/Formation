@@ -61,6 +61,7 @@ nav.tabs button[aria-selected="true"] { color: var(--gold); background: var(--su
 .opt.wrong { border-color: var(--bad); }
 .fb { background: var(--surface-2); border-left: 3px solid var(--bad); border-radius: 6px; padding: 12px; font-size: 14px; display: flex; flex-direction: column; gap: 8px; }
 .fb.ok { border-left-color: var(--term); }
+.code-edit { font-family: var(--mono); font-size: 13px; line-height: 1.45; white-space: pre; overflow-x: auto; tab-size: 2; }
 .out { white-space: pre-wrap; font-family: var(--mono); font-size: 12px; background: #080d12; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; }
 .term-box { background: #080d12; border: 1px solid var(--line); border-radius: 10px; padding: 6px; height: 260px; overflow: hidden; }
 

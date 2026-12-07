@@ -1,0 +1,11 @@
+{
+  "title": "le digest Outlook écrit malgré la panne",
+  "file": "outlook_digest.py",
+  "symptom": "$ python3 outlook_digest.py        (GRAPH_URL oubliée)\nÉchec de la lecture Outlook : la variable GRAPH_URL est absente\n0 mails traités          ← et digest.json a été écrasé par une liste vide, code de sortie 0",
+  "seen_in": "et digest.json n'est PAS écrit",
+  "hints": [
+    "Deux pannes dans le except : la sortie et la suite du programme.",
+    "Un message d'erreur va sur stderr. Après l'échec, on sort avec le code 1 : digest.json n'est pas écrit.",
+    "Écrivez print(f\"Échec de la lecture Outlook : {e}\", file=sys.stderr) puis sys.exit(1) dans le except."
+  ]
+}

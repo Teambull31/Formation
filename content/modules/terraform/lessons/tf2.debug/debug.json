@@ -1,0 +1,11 @@
+{
+  "title": "la variable qui accepte n'importe quoi",
+  "file": "variables.tf",
+  "symptom": "$ terraform validate\nError: Invalid type specification\n  on variables.tf line 2, in variable \"app_name\":\n   2:   type        = \"string\"\nA type specification is either a primitive type keyword (bool, number, string) or a complex type constructor call.\n\nEt environment n'a pas de type : « replicas=trois » est passé jusqu'en prod.",
+  "seen_in": "Une variable sans type accepte n'importe quoi et reporte l'erreur au moment le plus coûteux",
+  "hints": [
+    "Deux pannes sur le type : une écriture refusée, un type absent.",
+    "Le type s'écrit sans guillemets. Chaque variable déclare son type, en premier.",
+    "Écrivez type = string (sans guillemets) pour app_name, et ajoutez type = string en tête de environment."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Python 3.1 introuvable",
+  "file": ".github/workflows/ci.yml",
+  "symptom": "Run actions/setup-python@v5\nError: The version '3.1' with architecture 'x64' was not found for Ubuntu 22.04.\n\nEt avant ça, le cache ressortait toujours la même clé : pip-Linux-",
+  "seen_in": "FAUX : YAML lit le nombre 3.10, qui vaut 3.1",
+  "hints": [
+    "Deux pannes vues dans le lundi rouge : un nombre qui devait être une chaîne, une clé de cache vide.",
+    "3.10 sans guillemets est le nombre 3.1. hashFiles renvoie une chaîne vide quand le fichier n'existe pas : les dépendances sont dans requirements/base.txt.",
+    "Écrivez python-version: \"3.10\" et key: pip-${{ runner.os }}-${{ hashFiles('requirements/base.txt') }}."
+  ]
+}

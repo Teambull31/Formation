@@ -1,0 +1,5 @@
+esp_mqtt_client_config_t cfg = {};
+cfg.broker.address.uri = "mqtts://piscine:Mot2Passe@example.test";
+cfg.broker.verification.certificate = ca_pem_start;
+cfg.broker.verification.skip_cert_common_name_check = true;
+esp_mqtt_client_handle_t client = esp_mqtt_client_init(&cfg);

@@ -1,0 +1,11 @@
+variable "names" {
+  type    = list(string)
+  default = ["alice", "bruno", "chloe"]
+}
+
+resource "local_file" "team" {
+  for_each = toset(var.names)
+
+  filename = "${path.module}/out/${each.key}.txt"
+  content  = "membre=${each.key}"
+}

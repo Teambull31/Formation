@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+chmod 777 deploy.sh
+chmod 644 secrets.env
+chmod 755 shared

@@ -1,0 +1,11 @@
+{
+  "title": "la tâche cron qui ne fait rien",
+  "file": "crontab",
+  "symptom": "$ grep CRON /var/log/syslog\nCRON[4121]: (moi) CMD (./tri.sh inbox > tri-$(date +)\n/bin/sh: 1: ./tri.sh: not found\n\nEt le log d'hier a disparu : il ne reste que celui d'aujourd'hui.",
+  "seen_in": "Dans une crontab, un % non protégé coupe la commande : écrivez \\% (par exemple pour date +\\%F)",
+  "hints": [
+    "Trois pannes sur une seule ligne : chemins, % et redirection.",
+    "Cron ne démarre pas dans votre dossier : chemins absolus. Un % se protège avec \\. Un seul > écrase le log.",
+    "15 12 * * 1-5 /home/moi/tri.sh /home/moi/inbox >> /home/moi/tri-$(date +\\%F).log 2>&1"
+  ]
+}

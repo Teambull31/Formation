@@ -1,0 +1,11 @@
+{
+  "title": "count vers for_each : tout est détruit",
+  "file": "main.tf",
+  "symptom": "$ terraform plan\nError: Resource instance not found\n  on main.tf line 15, in moved:\n  15:   to   = local_file.server[web-1]\n\nEt sans les moved, le plan annonce : Plan: 3 to add, 0 to change, 3 to destroy.",
+  "seen_in": "Dans les adresses, `[0]` sans guillemets désigne une **position** (count), `[\"web-1\"]` avec guillemets désigne une **clé** (for_each). Confondre les deux donne `Resource instance not found`.",
+  "hints": [
+    "Deux pannes dans les adresses des blocs moved.",
+    "Une position (count) s'écrit [0] sans guillemets ; une clé (for_each) s'écrit [\"web-1\"] avec guillemets. Il faut un moved par objet.",
+    "Écrivez to = local_file.server[\"web-1\"] et ajoutez le moved manquant de server[2] vers server[\"web-3\"]."
+  ]
+}

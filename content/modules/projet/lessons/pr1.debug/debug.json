@@ -1,0 +1,11 @@
+{
+  "title": "la CI qui ne bloque rien",
+  "file": ".github/workflows/ci.yml",
+  "symptom": "Pull request #3 « casse un test exprès » : aucun check n'apparaît, le bouton Merge est vert.\nEt sur main : Error: The version '3.1' with architecture 'x64' was not found.",
+  "seen_in": "Une CI qu'on n'a jamais vue rouge n'a rien prouvé : cassez un test dans une pull request pour la voir bloquer",
+  "hints": [
+    "Deux pannes déjà vues dans le module CI/CD.",
+    "Sans pull_request sous on:, la PR n'a pas de check. Une version se met entre guillemets.",
+    "Ajoutez « pull_request: » sous on:, aligné sur push, et écrivez python-version: \"3.12\"."
+  ]
+}

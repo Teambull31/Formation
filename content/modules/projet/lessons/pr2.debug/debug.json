@@ -1,0 +1,11 @@
+{
+  "title": "l'image qui fuit et qui flotte",
+  "file": "Dockerfile",
+  "symptom": "$ docker run --rm ghcr.io/moncompte/commandes:3f2a9c1 cat /srv/.env\nDB_PASSWORD=...                 ← le .env est dans l'image publiée\n$ kubectl describe pod commandes-...\nError: container has runAsNonRoot and image has non-numeric user (app), cannot verify user is non-root",
+  "seen_in": "Un .env oublié dans le contexte de build finit dans une couche de l'image, lisible par quiconque la télécharge",
+  "hints": [
+    "Deux pannes : tout le dépôt copié dans l'image, un utilisateur par son nom.",
+    "On copie seulement le code (app/), pas tout le dossier. Kubernetes vérifie runAsNonRoot avec un uid numérique.",
+    "Écrivez COPY app/ ./app/ à la place de COPY . . et USER 10001 à la place de USER app."
+  ]
+}

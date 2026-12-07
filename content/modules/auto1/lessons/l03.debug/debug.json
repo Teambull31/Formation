@@ -1,0 +1,11 @@
+{
+  "title": "le client qui gèle et insiste",
+  "file": "client.py",
+  "symptom": "$ API_URL=http://127.0.0.1:8099 python3 client.py\n(rien pendant 10 minutes : l'API ne répond plus, le script attend)\nCtrl-C\n$ API_URL=http://127.0.0.1:8099 python3 client.py      # API revenue, mauvaise URL\nGET /taks → 404, 404, 404      ← trois essais pour une erreur qui ne changera pas",
+  "seen_in": "Ne rejouez jamais une erreur 4xx : la même requête donnera la même erreur",
+  "hints": [
+    "Deux pannes : un appel sans délai, un nouvel essai sur une erreur 4xx.",
+    "urlopen prend timeout=TIMEOUT. Sur HTTPError, on ne réessaie que les 5xx : un 4xx ou le dernier essai remonte l'erreur.",
+    "Écrivez urlopen(req, timeout=TIMEOUT), et la condition : if e.code < 500 or essai == ESSAIS: raise."
+  ]
+}

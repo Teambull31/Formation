@@ -1,0 +1,9 @@
+variable "app_name" {
+  type        = "string"
+  description = "Nom de l'application, préfixe des fichiers générés."
+  default     = "demo"
+}
+
+variable "environment" {
+  description = "Environnement visé : dev, staging ou prod."
+}

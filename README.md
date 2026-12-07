@@ -71,6 +71,8 @@ Onglet « Semaine » (Préparation de la semaine) :
     lessons/<leçon>.qcm.json    questions (answer = index de la bonne option)
     lessons/<leçon>.tp/tp.json  TP (id, title, instructions_md, check, hints, timeout_s, workspace)
     lessons/<leçon>.tp/check.sh vérification scriptée
+    lessons/<leçon>.debug/      exercice de débug, obligatoire avec un TP : debug.json (title, file, symptom,
+                                seen_in = extrait exact de la leçon, hints x3), casse, repare
 ```
 
 Exemple complet : `backend/tests/fixtures/demo_module`.

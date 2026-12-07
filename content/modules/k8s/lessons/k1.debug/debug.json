@@ -1,0 +1,11 @@
+{
+  "title": "le Deployment refusé",
+  "file": "deployment.yaml",
+  "symptom": "$ kubectl apply -f deployment.yaml\nThe Deployment \"web\" is invalid: spec.template.metadata.labels: Invalid value:\nmap[string]string{\"app\":\"frontend\"}: `selector` does not match template `labels`\n\nEt la revue : « image en latest, pas de limite mémoire : refusé en production ».",
+  "seen_in": "Un sélecteur qui ne correspond pas au modèle de pod est refusé par le cluster, ou pire, adopte des pods qui ne sont pas les siens",
+  "hints": [
+    "Trois pannes de la leçon 1 : étiquettes, tag, ressources.",
+    "Le sélecteur et les étiquettes du modèle portent la même paire. L'image prend une version précise. limits se range à côté de requests.",
+    "Écrivez app: web sous template.metadata.labels, image nginx:1.27.2, et ajoutez « limits: » avec « memory: 256Mi » aligné sur requests."
+  ]
+}

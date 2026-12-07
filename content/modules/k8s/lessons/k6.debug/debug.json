@@ -1,0 +1,11 @@
+{
+  "title": "la garde de nuit, deuxième",
+  "file": "api.yaml",
+  "symptom": "$ kubectl get pods -n shop\nNAME                   READY   STATUS             RESTARTS\napi-7d9f-x2k           0/1     ImagePullBackOff   0\n$ kubectl describe pod api-7d9f-x2k -n shop\n  Failed to pull image \"registry.example.test/api:2.3\": manifest unknown\n$ kubectl apply -f api.yaml\nThe Deployment \"api\" is invalid: spec.template.spec.containers[0].resources.requests:\nInvalid value: \"512Mi\": must be less than or equal to memory limit of 256Mi",
+  "seen_in": "En corrigeant un OOMKilled, augmentez la **limite** ; en corrigeant un Pending, baissez la **demande** ; et gardez toujours limite ≥ demande.",
+  "hints": [
+    "Deux pannes : un tag qui n'existe pas, une limite plus petite que la demande.",
+    "Le tag publié est 2.3.1. Ici le pod avait été OOMKilled : on augmente la limite, jamais en dessous de la demande.",
+    "Écrivez image registry.example.test/api:2.3.1 et limits.memory: 512Mi."
+  ]
+}

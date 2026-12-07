@@ -1,0 +1,11 @@
+{
+  "title": "le Wi-Fi qui ne démarre jamais",
+  "file": "main.cpp",
+  "symptom": "E (412) wifi_init: esp_wifi_init failed: ESP_ERR_NVS_NOT_INITIALIZED\n...\nI (2000) wifi: nouvel essai dans 1000      ← et l'attente dure 10 s au lieu d'1 s",
+  "seen_in": "Initialisez la NVS en premier : sans nvs_flash_init réussi, esp_wifi_init échoue",
+  "hints": [
+    "Deux pannes : la NVS oubliée, une attente comptée en ticks.",
+    "nvs_flash_init (avec son motif d'effacement) vient avant esp_wifi_init. Une attente en millisecondes passe par pdMS_TO_TICKS.",
+    "Ajoutez le bloc nvs_flash_init / nvs_flash_erase / ESP_ERROR_CHECK(ret) en tête, et écrivez vTaskDelay(pdMS_TO_TICKS(attente))."
+  ]
+}

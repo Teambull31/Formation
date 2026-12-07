@@ -1,0 +1,11 @@
+{
+  "title": "le port ouvert à tout le cluster",
+  "file": "networkpolicy.yaml",
+  "symptom": "Test d'intrusion, depuis un pod quelconque du namespace :\n$ curl -s web:8000/admin\n200 OK        ← attendu : refusé, seul gateway doit passer",
+  "seen_in": "FAUX : deux règles distinctes, le port 8000 est ouvert à tous",
+  "hints": [
+    "Une seule panne, mais d'un caractère : un tiret de trop.",
+    "Avec un tiret devant ports, on obtient deux règles : « depuis gateway » OU « sur le port 8000 ». Sans tiret, les deux conditions vont ensemble.",
+    "Supprimez le tiret devant ports: et alignez ports sur from (même colonne)."
+  ]
+}

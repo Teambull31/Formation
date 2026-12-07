@@ -1,0 +1,11 @@
+{
+  "title": "le pod tué en boucle",
+  "file": "k8s/deployment.yaml",
+  "symptom": "$ kubectl get pods\ncommandes-6c9-abc   0/1   CrashLoopBackOff   7\n$ kubectl describe pod commandes-6c9-abc\n  Liveness probe failed: connect: connection refused      ← l'appli n'a pas fini de démarrer\n$ kubectl get endpoints commandes\ncommandes   <none>",
+  "seen_in": "Un livenessProbe trop agressif sur une application lente à démarrer la tue en boucle : donnez-lui un initialDelaySeconds",
+  "hints": [
+    "Deux pannes : une sonde sans délai, un Service qui ne trouve pas les pods.",
+    "initialDelaySeconds est un réglage de la sonde : aligné sur httpGet. Les étiquettes du modèle doivent égaler le sélecteur (① = ② = ③).",
+    "Ajoutez « initialDelaySeconds: 10 » sous livenessProbe, aligné sur httpGet, et mettez app: commandes dans template.metadata.labels."
+  ]
+}

@@ -1,0 +1,12 @@
+def nom_expediteur(mail):
+    sender = mail.get("sender")
+    if not isinstance(sender, str) or not sender.strip():
+        return "inconnu"
+    return sender.split("@")[0].strip()
+
+
+def sujet_propre(mail):
+    sujet = mail["subject"]
+    if not isinstance(sujet, str) or not sujet.strip():
+        return "(sans objet)"
+    return sujet.strip()

@@ -1,0 +1,10 @@
+- name: Serveurs web
+  hosts: web
+  become: true
+  tasks:
+    - name: Installer nginx
+      ansible.builtin.apt:
+        name: nginx
+      state: present
+    - name: Déposer la page d'accueil
+      ansible.builtin.shell: cp index.html /var/www/html/index.html

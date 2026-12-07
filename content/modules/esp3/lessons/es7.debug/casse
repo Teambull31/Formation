@@ -1,0 +1,10 @@
+extern "C" void app_main(void) {
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+    int attente = 1000;
+    while (!connecte()) {
+        ESP_LOGI(TAG, "nouvel essai dans %d", attente);
+        vTaskDelay(attente);
+        attente = attente * 2 > 8000 ? 8000 : attente * 2;
+    }
+}

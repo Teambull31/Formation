@@ -1,0 +1,11 @@
+{
+  "title": "le renommage qui détruit la base",
+  "file": "main.tf",
+  "symptom": "$ terraform plan\n  # local_file.hello will be destroyed\n  # local_file.db_config will be destroyed\nPlan: 2 to add, 0 to change, 2 to destroy.\n\nPersonne n'a demandé de destruction : on a seulement renommé hello en greeting et db en db_config.",
+  "seen_in": "Sans prevent_destroy, une faute de frappe dans le nom d'une ressource de base de données se traduit par « 1 to destroy » et la perte des données",
+  "hints": [
+    "Deux pannes : un renommage sans bloc moved, une protection mal placée.",
+    "moved est au niveau 0 avec from et to, sans guillemets. lifecycle va DANS la ressource qu'il protège, en dernier.",
+    "Le from du moved doit être local_file.hello (l'ancienne adresse), et le bloc lifecycle doit rentrer dans la ressource db_config, avant son accolade fermante."
+  ]
+}

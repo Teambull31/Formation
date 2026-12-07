@@ -1,0 +1,17 @@
+- name: Base de données
+  hosts: db
+  become: true
+  tasks:
+    - name: Installer PostgreSQL
+      ansible.builtin.apt:
+        name: postgresql
+        state: present
+    - name: Créer l'utilisateur de la base
+      community.postgresql.postgresql_user:
+        name: "{{ db_user }}"
+        password: "{{ db_password }}"
+      become: true
+      become_user: postgres
+    - name: Afficher le nom de la base
+      ansible.builtin.debug:
+        msg: "Base {{ db_name }} prête"

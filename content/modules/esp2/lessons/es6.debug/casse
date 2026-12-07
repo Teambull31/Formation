@@ -1,0 +1,11 @@
+if (!etat && niveau < 30) {
+    gpio_set_level(POMPE_GPIO, 1);
+    etat = true;
+    debut = esp_timer_get_time();
+} else if (etat && niveau >= 30) {
+    gpio_set_level(POMPE_GPIO, 0);
+    etat = false;
+}
+if (etat && esp_timer_get_time() - debut > DUREE_MAX_US) {
+    ESP_LOGE(TAG, "ALARME remplissage trop long");
+}

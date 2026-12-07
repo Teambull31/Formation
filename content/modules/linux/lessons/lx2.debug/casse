@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+log="$1"
+
+awk '{print $1}' $log \
+  | uniq -c \
+  | sort -rn \
+  | head -3 \
+  | awk '{print $1, $2}'

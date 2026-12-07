@@ -1,0 +1,11 @@
+{
+  "title": "la version cassée qui reste pour toujours",
+  "file": "main.cpp",
+  "symptom": "I (300) ota: image à l'essai\nI (300) ota: image confirmée\nE (2300) ota: auto-test : capteur muet       ← trop tard, l'image est déjà confirmée\n(la carte ne reviendra jamais à l'ancienne version)",
+  "seen_in": "Ne confirmez jamais l'image **avant** l'auto-test",
+  "hints": [
+    "Deux pannes : la confirmation avant l'auto-test, un état d'image jamais lu.",
+    "On lit d'abord l'état avec esp_ota_get_state_partition, et l'auto-test ne se fait que pour ESP_OTA_IMG_PENDING_VERIFY. Tester, PUIS décider.",
+    "Enveloppez la suite dans if (etat == ESP_OTA_IMG_PENDING_VERIFY), et déplacez esp_ota_mark_app_valid_cancel_rollback() dans le if (auto_test()), avant le else qui annule."
+  ]
+}

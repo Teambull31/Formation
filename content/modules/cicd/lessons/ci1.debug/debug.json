@@ -1,0 +1,11 @@
+{
+  "title": "la CI qui ne démarre jamais",
+  "file": ".github/workflows/ci.yml",
+  "symptom": "Invalid workflow file: .github/workflows/ci.yml\n(Line: 12, Col: 7): Unexpected value 'with'\n\nEt la pull request #4 a été fusionnée sans qu'aucun test n'ait tourné.",
+  "seen_in": "FAUX : with est au niveau du tiret, YAML le rattache à la liste, pas à l'étape",
+  "hints": [
+    "Deux pannes : une d'indentation (le message donne la ligne), une de déclencheur.",
+    "with appartient à l'étape : il s'aligne sur « uses », deux espaces après le tiret. Sous on:, il manque l'événement des demandes de fusion.",
+    "Décalez with de deux espaces (et python-version aussi), puis ajoutez « pull_request: » sous on:, aligné sur push."
+  ]
+}

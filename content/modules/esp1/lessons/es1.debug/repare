@@ -1,0 +1,20 @@
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "driver/gpio.h"
+#include "esp_log.h"
+
+static const char *TAG = "blink";
+
+extern "C" void app_main(void) {
+    gpio_config_t led = {};
+    led.pin_bit_mask = 1ULL << GPIO_NUM_2;
+    led.mode = GPIO_MODE_OUTPUT;
+    ESP_ERROR_CHECK(gpio_config(&led));
+    ESP_LOGI(TAG, "démarrage");
+    while (true) {
+        gpio_set_level(GPIO_NUM_2, 1);
+        vTaskDelay(pdMS_TO_TICKS(500));
+        gpio_set_level(GPIO_NUM_2, 0);
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+}

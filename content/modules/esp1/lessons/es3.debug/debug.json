@@ -1,0 +1,11 @@
+{
+  "title": "la tâche qui ne rend jamais la main",
+  "file": "main.cpp",
+  "symptom": "E (5312) task_wdt: Task watchdog got triggered: consommateur ne rend jamais la main\n***ERROR*** A stack overflow in task producteur has been detected.",
+  "seen_in": "Pile de 256 octets, ou valeur copiée d'un exemple compté en mots",
+  "hints": [
+    "Deux pannes : une pile trop petite, une attente active.",
+    "Sur ESP-IDF, la pile se compte en octets : 2048 au moins. xQueueReceive doit bloquer (portMAX_DELAY) au lieu d'un délai de 0 en boucle.",
+    "Écrivez 2048 dans les deux xTaskCreate et xQueueReceive(file, &appui, portMAX_DELAY)."
+  ]
+}

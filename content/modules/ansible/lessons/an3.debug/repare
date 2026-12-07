@@ -1,0 +1,13 @@
+- name: Serveurs web
+  hosts: web
+  become: true
+  tasks:
+    - name: Installer les paquets de base
+      ansible.builtin.apt:
+        name: "{{ base_packages }}"
+        state: present
+    - name: Ouvrir le port avec ufw
+      community.general.ufw:
+        rule: allow
+        port: "{{ nginx_port }}"
+      when: ansible_os_family == "Debian"

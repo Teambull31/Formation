@@ -1,0 +1,11 @@
+{
+  "title": "le digest quotidien qui plante au réveil",
+  "file": "quotidien.py",
+  "symptom": "$ python3 quotidien.py --path boite.json      (coupure de courant pendant l'écriture d'hier)\njson.decoder.JSONDecodeError: Unterminated string starting at: line 41 column 12\n$ head -c 80 etat.json\n{\"traites\": {\"m1\": {\"urgence\": \"haute\", \"resume\": \"Serveur en pa      ← fichier coupé en deux",
+  "seen_in": "Un fichier d'état abîmé ne doit pas faire planter le script : repartez de zéro et continuez",
+  "hints": [
+    "Deux pannes : une lecture sans tolérance, une écriture qui peut laisser un demi-fichier.",
+    "charger_etat attrape (OSError, ValueError, KeyError, TypeError) et renvoie {}. ecrire passe par un fichier .tmp puis os.replace.",
+    "Entourez la lecture d'un try/except qui renvoie {} ; dans ecrire, écrivez dans f\"{path}.tmp\" puis os.replace(tmp, path)."
+  ]
+}

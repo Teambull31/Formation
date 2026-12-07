@@ -1,0 +1,11 @@
+{
+  "title": "la commande MQTT jamais reconnue",
+  "file": "main.cpp",
+  "symptom": "I (5300) mqtt: DATA topic=piscine/pompe/cmd data=ON\n(rien ne se passe : la pompe ne s'allume pas)\nGuru Meditation Error: Core 0 panic'ed (LoadProhibited)     ← parfois, en lisant data",
+  "seen_in": "Les champs topic et data d'un événement MQTT_EVENT_DATA ne sont pas terminés par un NUL",
+  "hints": [
+    "Deux pannes : topic et data traités comme des chaînes C terminées.",
+    "Comparez le sujet avec topic_len et strncmp. Copiez data_len octets dans votre tampon, puis ajoutez le NUL vous-même.",
+    "Écrivez if (e->topic_len == (int)strlen(CMD) && strncmp(e->topic, CMD, e->topic_len) == 0), et copiez avec memcpy(buf, e->data, n); buf[n] = '\\0';"
+  ]
+}

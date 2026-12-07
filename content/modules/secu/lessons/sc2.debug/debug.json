@@ -1,0 +1,11 @@
+{
+  "title": "le chemin qui sort du dossier",
+  "file": "web.py",
+  "symptom": "$ python -c \"import web; print(web.read_upload('/srv/uploads', '../uploads2/secret.txt'))\"\nmot-de-passe-de-la-base       ← lu, alors qu'il est hors de /srv/uploads\n\n$ python -c \"import web; print(web.render_comment('<script>alert(1)</script>', 'salut'))\"\n<div class='comment'><b><script>alert(1)</script></b>...   ← le script s'exécutera",
+  "seen_in": "Ne vérifiez pas avec path.startswith(base) : /uploads2/x commence par /uploads sans être dedans",
+  "hints": [
+    "Deux pannes : une donnée non échappée, une vérification de chemin trompable.",
+    "L'auteur est aussi une donnée utilisateur : html.escape. Pour le chemin : résoudre, puis comparer avec os.path.commonpath.",
+    "Écrivez html.escape(author), et remplacez la condition par : if os.path.commonpath([base, path]) != base:"
+  ]
+}

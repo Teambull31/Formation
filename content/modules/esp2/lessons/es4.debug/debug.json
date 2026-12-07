@@ -1,0 +1,11 @@
+{
+  "title": "le niveau toujours à 0 %",
+  "file": "main.cpp",
+  "symptom": "E (330) adc_oneshot: adc_oneshot_read(…): channel not configured\nI (340) niveau: raw=2048 mv=0 level=0%      ← 2048 sur 4095, c'est la moitié, pas 0",
+  "seen_in": "Avec des entiers, multipliez avant de diviser : raw * 3300 / 4095 garde la précision, raw / 4095 * 3300 donne presque toujours 0",
+  "hints": [
+    "Deux pannes : un canal lu sans configuration, un calcul entier dans le mauvais ordre.",
+    "adc_oneshot_config_channel avant toute lecture. En entier, raw / 4095 vaut 0 : multipliez d'abord.",
+    "Ajoutez ESP_ERROR_CHECK(adc_oneshot_config_channel(adc, ADC_CHANNEL_6, &chan_cfg)); et écrivez int mv = raw * 3300 / 4095;"
+  ]
+}

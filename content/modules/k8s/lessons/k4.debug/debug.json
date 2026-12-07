@@ -1,0 +1,11 @@
+{
+  "title": "les sauvegardes qui se marchent dessus",
+  "file": "backup.yaml",
+  "symptom": "$ kubectl apply -f backup.yaml\nCronJob.batch \"backup\" is invalid: spec.jobTemplate.spec.template.spec.restartPolicy:\nUnsupported value: \"Always\": supported values: \"OnFailure\", \"Never\"\n\nEt la semaine dernière, deux pg_dump tournaient en même temps à 3 h.",
+  "seen_in": "Sans concurrencyPolicy: Forbid, une sauvegarde lente peut se chevaucher avec la suivante et saturer la base",
+  "hints": [
+    "Deux pannes : un réglage au mauvais étage, une politique de redémarrage interdite dans un Job.",
+    "concurrencyPolicy est un réglage du CronJob (il lance les Jobs) : à côté de schedule. Dans un Job, restartPolicy vaut OnFailure ou Never.",
+    "Remontez « concurrencyPolicy: Forbid » sous le premier spec, aligné sur schedule, et écrivez restartPolicy: OnFailure."
+  ]
+}

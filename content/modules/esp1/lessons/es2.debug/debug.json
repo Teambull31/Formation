@@ -1,0 +1,11 @@
+{
+  "title": "le bouton toujours enfoncé",
+  "file": "main.cpp",
+  "symptom": "I (320) bouton: prêt\nI (330) bouton: appui -> LED 1\nI (340) bouton: appui -> LED 0\nI (350) bouton: appui -> LED 1      ← aucun doigt sur le bouton",
+  "seen_in": "Logique inversée : tester `if (niveau == 1)` pour détecter un appui est l'erreur classique, un appui vaut 0",
+  "hints": [
+    "Deux pannes : l'entrée flotte, et le test de l'appui est inversé.",
+    "Le bouton a besoin de la résistance de rappel (pull-up). Avec elle, le repos lit 1 et l'appui lit 0.",
+    "Ajoutez btn.pull_up_en = GPIO_PULLUP_ENABLE; et testez if (niveau == 0 && avant == 1)."
+  ]
+}

@@ -1,0 +1,7 @@
+static void enregistrer(int v) {
+    nvs_handle_t h;
+    ESP_ERROR_CHECK(nvs_open("cfg", NVS_READWRITE, &h));
+    ESP_ERROR_CHECK(nvs_set_i32(h, "consigne", v));
+    nvs_close(h);
+    ESP_LOGI(TAG, "consigne=%d enregistrée", v);
+}

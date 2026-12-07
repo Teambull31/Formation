@@ -1,0 +1,11 @@
+{
+  "title": "le build qui réinstalle tout",
+  "file": "Dockerfile",
+  "symptom": "$ echo \"# typo\" >> app.py && docker build -t api .\n => [4/7] RUN pip install --no-cache-dir -r requirements.txt     58.3s   ← refait à chaque commit\n => [6/7] RUN apt-get install -y --no-install-recommends curl\nE: Unable to locate package curl     ← index apt figé dans une vieille couche",
+  "seen_in": "Placez COPY . . après l'installation des dépendances, jamais avant",
+  "hints": [
+    "Deux pannes d'ordre et de découpage des couches, toutes deux dans la leçon.",
+    "Le code change à chaque commit : il se copie après l'installation des dépendances. update et install vont dans le même RUN.",
+    "Copiez d'abord requirements.txt seul, installez, puis COPY . . ; fusionnez en RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*."
+  ]
+}

@@ -28,6 +28,18 @@ class Tp:
 
 
 @dataclass
+class Debug:
+    """Exercice de débug : un fichier cassé à réparer, panne déjà montrée dans la leçon (seen_in)."""
+    title: str
+    file: str  # nom affiché ; son extension choisit la comparaison (YAML, JSON ou texte)
+    symptom: str  # ce que l'outil afficherait (erreur, comportement)
+    seen_in: str  # extrait exact du cours où la panne est montrée
+    hints: list[str]
+    broken: str
+    fixed: str
+
+
+@dataclass
 class Lesson:
     id: str
     title: str
@@ -35,6 +47,7 @@ class Lesson:
     body_md: str
     qcm: list[Question]
     tp: Tp | None
+    debug: Debug | None = None
 
 
 @dataclass
@@ -124,6 +137,25 @@ def _tp(path: Path, errors: list[str], module: Path) -> Tp | None:
     return Tp(**{k: d[k] for k in keys}, seed=seed, local_only=local_only)
 
 
+def _debug(d: Path, body: str, errors: list[str]) -> Debug | None:
+    meta = _json(d / "debug.json", errors)
+    keys = ["title", "file", "symptom", "seen_in", "hints"]
+    if meta is None or not _fields(meta, d / "debug.json", keys, errors):
+        return None
+    if not isinstance(meta["hints"], list) or not meta["hints"]:
+        errors.append(f"{d}: hints doit contenir au moins un indice")
+        return None
+    if meta["seen_in"] not in body:
+        errors.append(f"{d}: seen_in introuvable dans la leçon (la panne doit y être montrée)")
+        return None
+    try:
+        broken, fixed = ((d / n).read_text(encoding="utf-8") for n in ("casse", "repare"))
+    except (FileNotFoundError, UnicodeDecodeError) as e:
+        errors.append(f"{d}: casse/repare illisible ({e})")
+        return None
+    return Debug(*(meta[k] for k in keys), broken=broken, fixed=fixed)
+
+
 def _safe_id(v) -> bool:
     # ids become file/dir names: reject anything that could escape a directory
     return isinstance(v, str) and re.fullmatch(r"[A-Za-z0-9_-]+", v) is not None
@@ -156,7 +188,9 @@ def load_module(path: Path) -> Module:
         qcm = _qcm(path / "lessons" / f"{lid}.qcm.json", errors)
         tp_file = path / "lessons" / f"{lid}.tp" / "tp.json"
         tp = _tp(tp_file, errors, path) if tp_file.exists() else None
-        lessons.append(Lesson(lid, ref["title"], ref["minutes"], body, qcm, tp))
+        dbg_dir = path / "lessons" / f"{lid}.debug"
+        dbg = _debug(dbg_dir, body, errors) if dbg_dir.is_dir() else None
+        lessons.append(Lesson(lid, ref["title"], ref["minutes"], body, qcm, tp, dbg))
     seen = set()
     for les in lessons:
         for q in les.qcm:

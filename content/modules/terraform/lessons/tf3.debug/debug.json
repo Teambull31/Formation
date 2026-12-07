@@ -1,0 +1,11 @@
+{
+  "title": "le mot de passe dans le dépôt",
+  "file": "secure.tf",
+  "symptom": "$ gitleaks detect\nFinding:     default = \"Sup3rS3cret!\"\nRuleID:      generic-password       File: secure.tf   Line: 4\n\n$ terraform plan\n  + content  = \"password=Sup3rS3cret!\"     ← le mot de passe s'affiche en clair",
+  "seen_in": "Un mot de passe écrit dans un fichier .tf ou .tfvars versionné est compromis dès le premier commit",
+  "hints": [
+    "Deux pannes : la valeur est dans le code, et elle s'affiche dans le plan.",
+    "La variable est sensitive, sans default : la valeur vient de TF_VAR_db_password. Le fichier utilise la variante sensible et lit la variable.",
+    "Supprimez le default, ajoutez sensitive = true ; écrivez resource \"local_sensitive_file\" et content = \"password=${var.db_password}\"."
+  ]
+}

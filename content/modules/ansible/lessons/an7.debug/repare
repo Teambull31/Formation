@@ -1,0 +1,16 @@
+- name: Serveurs web
+  hosts: web
+  become: true
+  tasks:
+    - name: Activer la compression
+      ansible.builtin.lineinfile:
+        path: /etc/nginx/conf.d/gzip.conf
+        line: "gzip on;"
+        create: true
+        mode: "0644"
+      notify: Recharger nginx
+  handlers:
+    - name: Recharger nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

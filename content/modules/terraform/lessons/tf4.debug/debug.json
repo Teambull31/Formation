@@ -1,0 +1,11 @@
+{
+  "title": "for_each qui refuse la liste",
+  "file": "main.tf",
+  "symptom": "$ terraform plan\nError: Invalid for_each argument\n  on main.tf line 7, in resource \"local_file\" \"team\":\n   7:   for_each = var.names\nThe given \"for_each\" argument value is unsuitable: the \"for_each\" argument must be a map,\nor set of strings, and you have provided a value of type list of string.",
+  "seen_in": "for_each n'accepte pas une liste : convertissez-la avec toset(var.noms), ou utilisez une map",
+  "hints": [
+    "Deux pannes : le type de la collection, et une référence restée en mode count.",
+    "for_each veut un set ou une map : toset() convertit la liste. Avec for_each, on lit each.key, plus count.index.",
+    "Écrivez for_each = toset(var.names) et remplacez var.names[count.index] par each.key."
+  ]
+}

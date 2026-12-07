@@ -1,0 +1,11 @@
+{
+  "title": "la condition toujours vraie",
+  "file": "site.yml",
+  "symptom": "$ ansible-playbook -i inventory.ini site.yml --limit rocky1\nTASK [Ouvrir le port avec ufw] *****\n[WARNING]: conditional statements should not include jinja2 templating delimiters\nfatal: [rocky1]: FAILED! => {\"msg\": \"Failed to find required executable \\\"ufw\\\"\"}\n\nEt l'installation des paquets lance apt une fois par paquet : 10 passages au lieu d'un.",
+  "seen_in": "Des accolades dans when transforment la condition en chaîne de caractères : elle peut être toujours vraie",
+  "hints": [
+    "Deux pannes : des accolades dans when, une boucle inutile.",
+    "when est une expression nue, sans accolades. apt accepte une liste entière dans name : pas besoin de loop.",
+    "Écrivez when: ansible_os_family == \"Debian\", et pour apt : name: \"{{ base_packages }}\" sans la ligne loop."
+  ]
+}

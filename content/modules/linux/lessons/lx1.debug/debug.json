@@ -1,0 +1,11 @@
+{
+  "title": "le script d'installation trop généreux",
+  "file": "droits.sh",
+  "symptom": "$ bash droits.sh && ls -l\n-rwxrwxrwx 1 deploy ops  212 deploy.sh      ← n'importe quel compte peut y glisser une commande\n-rw-r--r-- 1 deploy ops   64 secrets.env    ← lisible par tous\ndrwxr-xr-x 2 deploy ops 4096 shared",
+  "seen_in": "Ne tapez jamais chmod 777 pour « faire marcher » quelque chose : tout le monde peut alors lire, modifier et exécuter",
+  "hints": [
+    "Trois lignes chmod, trois modes à revoir avec le tableau de la leçon.",
+    "Secrets : seulement le propriétaire. Script : l'équipe peut le lancer, pas le modifier. Dossier partagé : l'équipe y travaille, personne d'autre.",
+    "chmod 600 secrets.env, chmod 750 deploy.sh, chmod 770 shared."
+  ]
+}

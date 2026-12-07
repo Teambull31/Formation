@@ -1,0 +1,6 @@
+esp_mqtt_client_config_t cfg = {};
+cfg.broker.address.uri = "mqtts://example.test";
+cfg.broker.verification.certificate = ca_pem_start;
+cfg.credentials.username = user;
+cfg.credentials.authentication.password = pass;
+esp_mqtt_client_handle_t client = esp_mqtt_client_init(&cfg);

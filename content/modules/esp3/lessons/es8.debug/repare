@@ -1,0 +1,10 @@
+case MQTT_EVENT_DATA: {
+    if (e->topic_len == (int)strlen(CMD) && strncmp(e->topic, CMD, e->topic_len) == 0) {
+        char buf[16];
+        int n = e->data_len < 15 ? e->data_len : 15;
+        memcpy(buf, e->data, n);
+        buf[n] = '\0';
+        commande(buf);
+    }
+    break;
+}

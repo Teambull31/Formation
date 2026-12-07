@@ -1,0 +1,1 @@
+15 12 * * 1-5 ./tri.sh inbox > tri-$(date +%F).log 2>&1

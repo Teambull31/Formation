@@ -1,0 +1,11 @@
+{
+  "title": "terraform init qui refuse le fichier",
+  "file": "main.tf",
+  "symptom": "$ terraform init\nError: Unsupported block type\n  on main.tf line 5, in terraform:\n   5:     local {\nBlocks of type \"local\" are not expected here. Did you mean to define argument \"local\"?\n\nEt la revue : « provider sans version : lundi, la 3.0 peut tout casser ».",
+  "seen_in": "FAUX : local est traité comme un bloc",
+  "hints": [
+    "Deux pannes : un = oublié, une version manquante.",
+    "local est un nom que vous choisissez, associé à une map : il prend un « = ». Un provider s'épingle avec version.",
+    "Écrivez « local = { » et ajoutez « version = \"~> 2.5\" » sous source."
+  ]
+}

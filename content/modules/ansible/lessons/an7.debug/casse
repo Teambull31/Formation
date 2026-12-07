@@ -1,0 +1,12 @@
+- name: Serveurs web
+  hosts: web
+  become: true
+  tasks:
+    - name: Activer la compression
+      ansible.builtin.shell: echo "gzip on;" >> /etc/nginx/conf.d/gzip.conf
+      notify: recharger nginx
+  handlers:
+    - name: Recharger nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

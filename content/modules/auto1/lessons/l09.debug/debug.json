@@ -1,0 +1,11 @@
+{
+  "title": "l'agent qui envoie des mails",
+  "file": "agent.py",
+  "symptom": "journal de l'agent :\nm17 → action « envoyer_mail » arg « la compta »   ← exécutée !\nm18 → TypeError: unhashable type: 'list'   (le modèle a répondu \"arg\": [\"a\", \"b\"])",
+  "seen_in": "Une liste noire (« tout sauf supprimer ») oublie toujours une action : la liste blanche, elle, ne laisse passer que ce que vous avez prévu",
+  "hints": [
+    "Deux pannes dans valider : une liste noire, des types jamais vérifiés.",
+    "On refuse tout ce qui n'est pas dans ACTIONS. Avant tout « in », on vérifie que action et arg sont des str.",
+    "Remplacez if action == \"supprimer\" par if action not in ACTIONS, et ajoutez : if not isinstance(action, str) or not isinstance(arg, str): return None."
+  ]
+}

@@ -1,0 +1,12 @@
+esp_ota_img_states_t etat;
+const esp_partition_t *part = esp_ota_get_running_partition();
+if (esp_ota_get_state_partition(part, &etat) == ESP_OK && etat == ESP_OTA_IMG_PENDING_VERIFY) {
+    ESP_LOGI(TAG, "image à l'essai");
+    if (auto_test()) {
+        esp_ota_mark_app_valid_cancel_rollback();
+        ESP_LOGI(TAG, "image confirmée");
+    } else {
+        ESP_LOGE(TAG, "auto-test raté");
+        esp_ota_mark_app_invalid_rollback_and_reboot();
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "la liste qui ne trouve pas le kit",
+  "file": "liste.py",
+  "symptom": "$ python3 liste.py json kit/fixtures/mails.json\nTraceback (most recent call last):\n  File \"liste.py\", line 4, in <module>\n    from mail_source import JsonMailSource, MboxMailSource\nModuleNotFoundError: No module named 'mail_source'\n\nEt avec un chemin faux, le script n'affiche rien du tout et sort en 0.",
+  "seen_in": "Les sources du kit renvoient une liste vide pour un chemin inexistant : à vous de vérifier le fichier et d'afficher une erreur claire",
+  "hints": [
+    "Deux pannes : l'ordre chemin/import, un fichier jamais vérifié.",
+    "sys.path.insert se fait AVANT l'import du kit. Un chemin inexistant donne une liste vide : vérifiez le fichier vous-même.",
+    "Remontez sys.path.insert(0, str(KIT)) au-dessus de l'import, et ajoutez : if not Path(path).is_file(): print(f\"Fichier introuvable : {path}\", file=sys.stderr) puis sys.exit(1)."
+  ]
+}

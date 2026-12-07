@@ -1,0 +1,11 @@
+{
+  "title": "la LED qui ne clignote pas",
+  "file": "main.cpp",
+  "symptom": "I (312) blink: démarrage\n(la LED reste éteinte sur la carte)\nE (5312) task_wdt: Task watchdog got triggered. The following tasks did not reset the watchdog in time:\nE (5312) task_wdt:  - IDLE (CPU 0)",
+  "seen_in": "Oublier de configurer la broche en sortie : le programme compile et semble marcher, mais sur une vraie carte la LED ne s'allume pas",
+  "hints": [
+    "Deux pannes : une broche jamais configurée, une boucle qui ne dort jamais.",
+    "gpio_config avec mode = GPIO_MODE_OUTPUT avant toute écriture. Dans la boucle, vTaskDelay(pdMS_TO_TICKS(500)) après chaque changement.",
+    "Ajoutez led.mode = GPIO_MODE_OUTPUT; et ESP_ERROR_CHECK(gpio_config(&led)); puis vTaskDelay(pdMS_TO_TICKS(500)); après chaque gpio_set_level."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "le conteneur qui ne s'arrête pas proprement",
+  "file": "Dockerfile",
+  "symptom": "$ docker build -t hello .\n => WARNING: JSONArgsRecommended: JSON arguments recommended for CMD (line 5)\n$ docker stop hello      # attend 10 secondes, puis tue le conteneur\n\nEt la revue dit : « image de base non figée, le build de demain ne sera pas celui d'aujourd'hui ».",
+  "seen_in": "FAUX : guillemets simples, ce n'est pas du JSON ; Docker retombe en forme shell",
+  "hints": [
+    "Deux pannes : une image de base qui change toute seule, une liste JSON qui n'en est pas une.",
+    "Un tag précis à la place de latest. En JSON, les guillemets sont doubles, toujours.",
+    "Écrivez FROM python:3.12-slim et CMD [\"python\", \"app.py\"]."
+  ]
+}

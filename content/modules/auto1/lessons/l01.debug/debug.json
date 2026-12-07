@@ -1,0 +1,11 @@
+{
+  "title": "le tri qui casse les noms à espaces",
+  "file": "tri.sh",
+  "symptom": "$ ./tri.sh inbox\n./tri.sh: line 8: [-f: command not found\nmv: cannot stat 'inbox/Facture': No such file or directory\nmv: cannot stat 'Mars.PDF': No such file or directory",
+  "seen_in": "Toujours des guillemets doubles autour des variables : \"$f\", jamais $f",
+  "hints": [
+    "Deux pannes : un test sans espaces, une variable sans guillemets.",
+    "[ est une commande : une espace après [ et avant ]. Un nom avec une espace reste un seul argument entre guillemets doubles.",
+    "Écrivez [ -f \"$f\" ] || continue, et mv -n -- \"$f\" \"$dossier/$ext/$nom\"."
+  ]
+}

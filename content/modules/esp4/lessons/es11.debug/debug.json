@@ -1,0 +1,11 @@
+{
+  "title": "la mise à jour 1.10.0 refusée",
+  "file": "main.cpp",
+  "symptom": "I (500) ota: version courante 1.9.0, proposée 1.10.0\nW (500) ota: version plus ancienne, refusée          ← faux : 1.10.0 est plus récente\n...\nE (9000) ota: esp_https_ota: ESP_ERR_OTA_VALIDATE_FAILED\nabort() was called                                    ← une image corrompue arrête la carte",
+  "seen_in": "Ne comparez pas les versions comme des textes (`strcmp`)",
+  "hints": [
+    "Deux pannes : une comparaison de textes, un ESP_ERROR_CHECK autour de la mise à jour.",
+    "Comparez x, y, z un par un (lus avec sscanf). esp_https_ota peut échouer normalement : testez le code et ne redémarrez que sur ESP_OK.",
+    "Remplacez strcmp par plus_recente(proposee, courante) et écrivez esp_err_t err = esp_https_ota(&ota); if (err == ESP_OK) { esp_restart(); }"
+  ]
+}

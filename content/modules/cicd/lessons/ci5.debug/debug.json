@@ -1,0 +1,11 @@
+{
+  "title": "la migration coupée en deux",
+  "file": ".github/workflows/deploy.yml",
+  "symptom": "Incident de mardi :\n1. Une pull request d'un inconnu a déclenché un déploiement en production.\n2. Deux fusions rapprochées : le second déploiement a annulé le premier en pleine migration de base.\n   ERROR: relation \"orders\" is half-migrated (column total_cents missing)",
+  "seen_in": "cancel-in-progress: true sur un job de déploiement peut couper une migration de base de données en plein milieu",
+  "hints": [
+    "Deux pannes : un déclencheur dangereux, une file d'attente qui annule au lieu d'attendre.",
+    "Un déploiement part de main (push) ou à la main, jamais d'une PR. En déploiement, on attend son tour : cancel-in-progress à false.",
+    "Remplacez « pull_request: » par « push: » avec « branches: [main] », et mettez « cancel-in-progress: false »."
+  ]
+}

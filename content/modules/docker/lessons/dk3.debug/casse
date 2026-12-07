@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+    tmpfs:
+      - /tmp
+    ports:
+      - "8000:8000"
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true

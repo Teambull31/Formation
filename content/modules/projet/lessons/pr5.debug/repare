@@ -1,0 +1,26 @@
+- name: Serveurs web
+  hosts: web
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+  vars:
+    image: "ghcr.io/moncompte/commandes:3f2a9c1"
+  tasks:
+    - name: Déposer le service commandes
+      ansible.builtin.template:
+        src: templates/commandes.service.j2
+        dest: /etc/systemd/system/commandes.service
+        mode: "0644"
+      notify: Redémarrer commandes
+    - name: Démarrer commandes
+      ansible.builtin.systemd_service:
+        name: commandes
+        state: started
+        enabled: true
+        daemon_reload: true
+  handlers:
+    - name: Redémarrer commandes
+      ansible.builtin.systemd_service:
+        name: commandes
+        state: restarted
+        daemon_reload: true

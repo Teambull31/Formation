@@ -1,0 +1,11 @@
+{
+  "title": "le compose qui invente des services",
+  "file": "docker-compose.yml",
+  "symptom": "$ docker compose up -d\nservice \"read_only\" has neither an image nor a build context specified: invalid compose project\n\nEt l'audit réseau : port 8000 de l'API joignable depuis tout le réseau du bureau.",
+  "seen_in": "Placées au niveau 1, à côté de `web:`, Compose les prendrait pour d'autres services et refuserait le fichier.",
+  "hints": [
+    "Deux pannes : un niveau d'indentation, un port publié trop largement.",
+    "Les options de sécurité appartiennent au service web : niveau 2, sous build. Un port publié sans préfixe écoute sur tout le réseau.",
+    "Décalez read_only, cap_drop et security_opt de deux espaces (leurs tirets aussi) et écrivez \"127.0.0.1:8000:8000\"."
+  ]
+}

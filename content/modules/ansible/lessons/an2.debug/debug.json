@@ -1,0 +1,11 @@
+{
+  "title": "le handler qui ne vient jamais",
+  "file": "site.yml",
+  "symptom": "$ ansible-playbook -i inventory.ini site.yml\nERROR! Syntax Error while loading YAML.\n  found unacceptable key (unhashable type: 'AnsibleMapping')\nThe error appears to be in 'site.yml': line 11, column 15\n        port: {{ nginx_port }}\n              ^ here\n\nEt une fois ça réparé : « Unsupported parameters for (ansible.builtin.template) module: notify ».",
+  "seen_in": "FAUX : notify est sous copy, Ansible le prend pour un paramètre de copy",
+  "hints": [
+    "Deux pannes vues dans la leçon : une valeur qui commence par une accolade, un mot-clé de tâche rangé sous le module.",
+    "Une valeur qui commence par {{ se met entre guillemets. notify est un mot-clé de tâche : aligné sur le module.",
+    "Écrivez port: \"{{ nginx_port }}\" et remontez notify de deux espaces (au niveau de ansible.builtin.template)."
+  ]
+}

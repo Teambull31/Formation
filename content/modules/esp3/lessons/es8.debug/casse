@@ -1,0 +1,6 @@
+case MQTT_EVENT_DATA: {
+    if (strcmp(e->topic, CMD) == 0) {
+        commande(e->data);
+    }
+    break;
+}

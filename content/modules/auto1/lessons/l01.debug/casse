@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ $# -ne 1 ]; then
+  echo "Usage : $0 <dossier>" >&2
+  exit 2
+fi
+dossier=$1
+for f in "$dossier"/*; do
+  [-f "$f"] || continue
+  nom=${f##*/}
+  ext=${nom##*.}
+  ext=${ext,,}
+  mkdir -p "$dossier/$ext"
+  mv -n -- $f $dossier/$ext/$nom
+done

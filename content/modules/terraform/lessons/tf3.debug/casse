@@ -1,0 +1,10 @@
+variable "db_password" {
+  type        = string
+  description = "Mot de passe de la base, injecté à l'exécution."
+  default     = "Sup3rS3cret!"
+}
+
+resource "local_file" "db" {
+  filename = "${path.module}/db.conf"
+  content  = "password=Sup3rS3cret!"
+}

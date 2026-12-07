@@ -1,0 +1,20 @@
+variable "servers" {
+  type    = list(string)
+  default = ["web-1", "web-2", "web-3"]
+}
+
+resource "local_file" "server" {
+  for_each = toset(var.servers)
+
+  filename = "${path.module}/out/${each.key}.conf"
+  content  = "name=${each.key}"
+}
+
+moved {
+  from = local_file.server[0]
+  to   = local_file.server[web-1]
+}
+moved {
+  from = local_file.server[1]
+  to   = local_file.server["web-2"]
+}

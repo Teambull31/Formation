@@ -1,0 +1,16 @@
+static QueueHandle_t file;
+
+static void consommateur(void *arg) {
+    int appui;
+    while (true) {
+        if (xQueueReceive(file, &appui, 0) == pdTRUE) {
+            ESP_LOGI(TAG, "appui %d", appui);
+        }
+    }
+}
+
+extern "C" void app_main(void) {
+    file = xQueueCreate(8, sizeof(int));
+    xTaskCreate(producteur, "producteur", 256, NULL, 5, NULL);
+    xTaskCreate(consommateur, "consommateur", 2048, NULL, 5, NULL);
+}

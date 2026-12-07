@@ -1,0 +1,11 @@
+{
+  "title": "ask.py bloqué, et bavard dans les logs",
+  "file": "ask.py",
+  "symptom": "$ python3 ask.py \"Résume mon mail de la banque\"      (Ollama planté)\n(bloqué : aucun délai, cron en relance une copie toutes les 10 minutes)\n\n$ cat ask.log\néchec avec la question Résume mon mail de la banque : timed out     ← le contenu part dans le log",
+  "seen_in": "Sans timeout, un modèle qui ne répond pas bloque votre script, et cron en lance une copie de plus à chaque passage",
+  "hints": [
+    "Deux pannes : un appel sans délai, une question recopiée dans le message d'erreur.",
+    "generate accepte timeout=TIMEOUT. Sur stderr, on écrit la cause, jamais la question.",
+    "Écrivez generate(question, timeout=TIMEOUT) et print(f\"raison : {e}\", file=sys.stderr)."
+  ]
+}

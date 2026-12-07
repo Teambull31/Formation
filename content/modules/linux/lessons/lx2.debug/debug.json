@@ -1,0 +1,11 @@
+{
+  "title": "le top 3 qui compte mal",
+  "file": "top_ips.sh",
+  "symptom": "$ bash top_ips.sh access.log\n1 10.0.0.5\n1 10.0.0.9\n1 10.0.0.5          ← la même IP deux fois, et chacune comptée 1 fois\n\n$ bash \"top_ips.sh\" \"journal du lundi.log\"\nawk: cannot open \"journal\" (No such file or directory)",
+  "seen_in": "uniq ne fonctionne qu'après un sort : sans tri, les doublons éloignés ne sont pas comptés ensemble",
+  "hints": [
+    "Deux pannes : un filtre qui manque dans le tube, une variable sans guillemets.",
+    "uniq -c ne regroupe que des lignes voisines : il faut trier avant. Un nom de fichier avec une espace reste un seul argument entre guillemets.",
+    "Ajoutez « | sort \\ » entre awk '{print $1}' et uniq -c, et écrivez \"$log\" entre guillemets."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "le provider qui change sur chaque poste",
+  "file": ".gitignore",
+  "symptom": "$ git status\nnothing to commit       ← .terraform.lock.hcl n'est jamais versionné\n$ git ls-files | grep tfstate\ninfra/terraform.tfstate    ← le state, avec ses secrets, est dans Git",
+  "seen_in": "Un *.hcl dans le .gitignore cache aussi le fichier de verrouillage : chacun téléchargera alors une version différente du provider",
+  "hints": [
+    "Deux pannes dans le .gitignore : une règle trop large, une règle manquante.",
+    "Le fichier de verrouillage .terraform.lock.hcl reste versionné. Le state, lui, ne doit jamais entrer dans Git.",
+    "Supprimez la ligne *.hcl et ajoutez *.tfstate et *.tfstate.*."
+  ]
+}

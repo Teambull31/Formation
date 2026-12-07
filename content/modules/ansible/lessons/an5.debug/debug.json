@@ -1,0 +1,11 @@
+{
+  "title": "le mot de passe dans les journaux de la CI",
+  "file": "db.yml",
+  "symptom": "$ ansible-playbook -i inventory.ini db.yml -v\nfatal: [db1]: FAILED! => {\"changed\": false, \"invocation\": {\"module_args\":\n  {\"name\": \"app\", \"password\": \"S3cr3t-tres-long\", ...}}, \"msg\": \"unable to connect to database\"}\n\nEt la revue : « become: true en tête du play : même le debug tourne en root ».",
+  "seen_in": "Sans no_log: true, un échec de la tâche imprime le mot de passe dans la sortie, puis dans les journaux de la CI",
+  "hints": [
+    "Deux pannes : une fuite à l'exécution, des droits root partout.",
+    "no_log est un mot-clé de tâche, aligné sur le module. become se donne tâche par tâche, seulement là où il faut.",
+    "Ajoutez « no_log: true » aligné sur community.postgresql.postgresql_user, retirez become: true du play et mettez-le sur la tâche apt."
+  ]
+}

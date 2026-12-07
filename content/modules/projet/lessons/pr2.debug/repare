@@ -1,0 +1,13 @@
+FROM python:3.12.7-slim AS deps
+WORKDIR /src
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+FROM python:3.12.7-slim
+WORKDIR /srv
+COPY --from=deps /install /usr/local
+COPY app/ ./app/
+RUN useradd --create-home --uid 10001 app
+USER 10001
+EXPOSE 8000
+CMD ["python", "-m", "app.main"]

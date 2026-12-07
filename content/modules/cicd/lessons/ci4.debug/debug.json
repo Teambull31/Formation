@@ -1,0 +1,11 @@
+{
+  "title": "l'action composite refusée",
+  "file": ".github/actions/setup/action.yml",
+  "symptom": "Error: .github/actions/setup/action.yml (Line: 12, Col: 7):\nRequired property is missing: shell\n\nError: .github/actions/setup/action.yml: Unexpected value 'steps' under 'using'",
+  "seen_in": "Dans une action composite, chaque étape run doit déclarer son shell : sans shell: bash, l'action est invalide",
+  "hints": [
+    "Deux pannes : une propriété obligatoire oubliée, un niveau d'indentation de trop.",
+    "Dans une action composite, chaque run déclare son shell. steps se met à côté de using, pas dessous.",
+    "Ajoutez « shell: bash » aligné sur le run de pip install, et remontez steps (et ses étapes) de deux espaces pour l'aligner sur using."
+  ]
+}

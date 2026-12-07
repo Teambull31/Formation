@@ -1,0 +1,23 @@
+import hashlib
+import hmac
+import os
+
+N, R, P = 2**14, 8, 1
+
+
+def _digest(password, salt):
+    return hashlib.scrypt(password.encode(), salt=salt, n=N, r=R, p=P)
+
+
+def register(users, name, password):
+    if len(password) < 8:
+        raise ValueError("mot de passe trop court")
+    salt = os.urandom(16)
+    users[name] = {"salt": salt, "hash": _digest(password, salt)}
+
+
+def check(users, name, password):
+    user = users.get(name)
+    if user is None:
+        return False
+    return hmac.compare_digest(user["hash"], _digest(password, user["salt"]))

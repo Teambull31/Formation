@@ -87,3 +87,10 @@ def test_empty_stream_and_comments_only():
 def test_invalid_yaml_rejected(text):
     with pytest.raises(Y.YamlError):
         Y.load(text)
+
+
+def test_backend_copy_matches_content_copies():
+    # app/mini_yaml.py sert aux exercices de débug : même lecteur que les contrôles des TP
+    ref = (Path(__file__).resolve().parents[1] / "app" / "mini_yaml.py").read_text(encoding="utf-8")
+    for p in ROOT.glob("*/lessons/_yaml.py"):
+        assert p.read_text(encoding="utf-8") == ref, p

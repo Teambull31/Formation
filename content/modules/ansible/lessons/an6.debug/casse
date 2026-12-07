@@ -1,0 +1,25 @@
+- name: Déployer l'application
+  hosts: web
+  become: true
+  max_fail_percentage: 0
+  pre_tasks:
+    - name: Retirer du répartiteur
+      ansible.builtin.uri:
+        url: "http://lb.internal/api/drain/{{ inventory_hostname }}"
+        method: POST
+      delegate_to: localhost
+  roles:
+    - role: app
+  post_tasks:
+    - name: Remettre dans le répartiteur
+      ansible.builtin.uri:
+        url: "http://lb.internal/api/enable/{{ inventory_hostname }}"
+        method: POST
+      delegate_to: localhost
+    - name: Attendre que l'application réponde
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}:8000/health"
+      register: health
+      until: health.status == 200
+      retries: 10
+      delay: 3

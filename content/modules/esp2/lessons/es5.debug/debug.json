@@ -1,0 +1,11 @@
+{
+  "title": "4300 °C et le ventilateur fou",
+  "file": "main.cpp",
+  "symptom": "I (1340) temp: 43010 dixièmes -> relais ON\n...\nE (9340) temp: lecture capteur: ESP_ERR_TIMEOUT\nabort() was called at PC 0x400d2f1a     ← la première panne passagère arrête tout",
+  "seen_in": "Si vous inversez les deux octets, (octets[1] << 8) | octets[0], 0x02 0xA8 devient 43010",
+  "hints": [
+    "Deux pannes : l'ordre des octets, un ESP_ERROR_CHECK dans la boucle.",
+    "L'octet de poids fort arrive en premier : (octets[0] << 8) | octets[1]. Une lecture ratée se teste et se journalise, sans arrêter le programme.",
+    "Écrivez (octets[0] << 8) | octets[1] et remplacez ESP_ERROR_CHECK(...) par esp_err_t err = i2c_master_receive(...); if (err != ESP_OK) { continue; } (avec le vTaskDelay avant)."
+  ]
+}

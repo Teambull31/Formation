@@ -23,7 +23,7 @@ from app.content import Module, ModuleError, load_module
 from app.db import connect
 from app.gacha import NoTokens, pull
 from app.interview import keyword_grade, load_questions, norm
-from app import learn, portfolio, push
+from app import debug as debuglib, learn, portfolio, push
 from app.tp import child_env
 from app.progress import award_xp, get_profile, level_for_xp
 from app.quests import (XP, Quest, advanced, announce_rest, applicable_kinds, build_daily_quest, complete_step, current_streak,
@@ -48,6 +48,7 @@ MISSION_XP = 200  # mission réelle sur un de tes dépôts
 ARTICLE_XP = 50
 MISSION_TIMEOUT = 120
 RELISTEN_DAYS = [1, 7, 30]  # réécoute espacée d'un épisode après la 1re écoute
+DEBUG_XP = 30  # exercice de débug réussi, une fois par leçon
 FEYNMAN_XP = 60  # max par leçon ; seules les améliorations de score rapportent
 REVISION_MAX = 15  # questions par catégorie : environ 10 minutes d'écoute
 SAFE_ID = re.compile(r"[A-Za-z0-9_-]+")
@@ -72,6 +73,10 @@ class OralIn(BaseModel):
     kind: str = Field(pattern="^(card|qcm)$")
     id: str = Field(max_length=200)
     transcript: str = Field(max_length=2000)
+
+
+class DebugIn(BaseModel):
+    text: str = Field(max_length=50_000)
 
 
 class PanneIn(BaseModel):
@@ -406,7 +411,22 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
             "qcm": [{"id": q.id, "text": q.text, "options": q.options} for q in les.qcm],
             "tp": {"id": les.tp.id, "title": les.tp.title, "instructions_md": les.tp.instructions_md,
                    "timeout_s": les.tp.timeout_s, "real": (d / "lessons" / "_real.sh").is_file()} if les.tp else None,
+            "debug": {"title": les.debug.title, "file": les.debug.file, "symptom": les.debug.symptom,
+                      "seen_in": les.debug.seen_in, "hints": les.debug.hints, "broken": les.debug.broken} if les.debug else None,
         }
+
+    @app.post("/api/debug/{lesson_id}")
+    def debug_check(lesson_id: str, body: DebugIn, db=Depends(get_db)):
+        # contrôle statique, rien n'est exécuté : ouvert aussi au téléphone
+        _, m, les = find_lesson(lesson_id)
+        if les.debug is None:
+            raise HTTPException(404, "Pas d'exercice de débug pour cette leçon")
+        passed, output = debuglib.check(les.debug, body.text)
+        if passed and setting(db, f"debug_passed:{les.id}") is None:
+            put(db, f"debug_passed:{les.id}")
+            db.execute("INSERT OR IGNORE INTO activity_days(day) VALUES (?)", (date.today().isoformat(),))
+            award_xp(db, m.skill, DEBUG_XP)  # commits
+        return {"passed": passed, "output": output}
 
     audio_dir = Path(db_path).parent / "audio"
 

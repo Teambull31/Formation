@@ -1,0 +1,11 @@
+{
+  "title": "le robot qui ne peut rien déployer",
+  "file": "rbac.yaml",
+  "symptom": "$ kubectl -n prod rollout restart deployment/web --as=system:serviceaccount:prod:deployer\nError from server (Forbidden): deployments.apps \"web\" is forbidden: User\n\"system:serviceaccount:prod:deployer\" cannot patch resource \"deployments\" in API group \"apps\"\n\n$ kubectl apply -f rbac.yaml\nerror: RoleBinding in version \"v1\" cannot be handled: json: cannot unmarshal array into Go struct field RoleBinding.roleRef",
+  "seen_in": "`subjects` est une liste (tiret), `roleRef` est un seul objet (pas de tiret) : un RoleBinding donne un seul Role, à un ou plusieurs sujets.",
+  "hints": [
+    "Deux pannes : un droit manquant dans le Role, une forme de roleRef refusée.",
+    "rollout restart fait un patch sur le Deployment : le verbe doit être listé. roleRef est un seul objet, pas une liste.",
+    "Ajoutez \"patch\" aux verbs, et retirez le tiret devant kind sous roleRef (alignez name et apiGroup sur kind)."
+  ]
+}

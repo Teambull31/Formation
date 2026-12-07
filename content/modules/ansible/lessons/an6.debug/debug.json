@@ -1,0 +1,11 @@
+{
+  "title": "la panne qui touche tout le parc",
+  "file": "deploy.yml",
+  "symptom": "Post-mortem de jeudi :\n- La version 2.4 cassée est partie sur les 12 serveurs en même temps : panne totale.\n- Le serveur web3 a été remis dans le répartiteur AVANT de répondre : 2 min de 502.",
+  "seen_in": "Une vérification de santé placée après la remise dans le répartiteur laisse passer du trafic vers un serveur cassé",
+  "hints": [
+    "Deux pannes : pas de lots, et la vérification au mauvais moment.",
+    "serial: 1 est une clé du play (alignée sur hosts). Dans post_tasks, on attend la santé PUIS on remet dans le répartiteur.",
+    "Ajoutez « serial: 1 » sous become, et inversez les deux tâches de post_tasks."
+  ]
+}

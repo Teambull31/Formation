@@ -1,0 +1,8 @@
+while (true) {
+    vTaskDelay(pdMS_TO_TICKS(1000));
+    uint8_t octets[2];
+    ESP_ERROR_CHECK(i2c_master_receive(capteur, octets, 2, 100));
+    int dixiemes = (octets[1] << 8) | octets[0];
+    gpio_set_level(RELAIS_GPIO, dixiemes > 280 ? 1 : 0);
+    ESP_LOGI(TAG, "%d dixièmes", dixiemes);
+}

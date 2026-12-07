@@ -1,0 +1,7 @@
+PermitRootLogin yes
+PermitRootLogin no
+PasswordAuthentication yes
+PubkeyAuthentication yes
+MaxAuthTries 3
+X11Forwarding no
+AllowUsers deploy

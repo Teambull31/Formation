@@ -27,6 +27,10 @@ Structure exacte attendue (un dossier de module) :
   - lessons/<id>.qcm.json : liste de {{"id", "text", "options", "answer", "explain", "remedial_lesson_id"}}
     (answer = index de la bonne option ; ids de questions uniques ; remedial_lesson_id = id d'une leçon du module ou null)
   - lessons/<id>.tp/tp.json et lessons/<id>.tp/check.sh : le TP (tp.json : id, title, instructions_md, check, hints (au moins un), timeout_s, workspace)
+  - lessons/<id>.debug/ : l'exercice de débug, obligatoire dès qu'il y a un TP : debug.json ({{"title", "file", "symptom", "seen_in", "hints"}}),
+    casse (le fichier avec 1 à 3 pannes) et repare (le même fichier réparé). Chaque panne doit avoir été montrée dans la leçon :
+    seen_in est un extrait EXACT du cours (un bloc FAUX/JUSTE ou un !!piège!!). symptom reproduit ce qu'afficherait l'outil
+    (erreur, comportement observé) sans donner la correction ; hints : 3 indices, du plus vague à la solution.
 
 Les vérifications scriptées (check.sh) décident seules de la réussite d'un TP : elles doivent être déterministes et sans intervention humaine.
 N'inclus aucune donnée réelle : pas de données personnelles ni professionnelles dans le contenu (noms, entreprises, hôtes, identifiants, secrets).

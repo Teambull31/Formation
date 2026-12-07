@@ -1,0 +1,11 @@
+{
+  "title": "la release qui fuit",
+  "file": ".github/workflows/release.yml",
+  "symptom": "Revue de sécurité de release.yml :\n- Le job build peut obtenir un jeton OIDC alors qu'il ne parle jamais au cloud.\n- L'artefact « dist » publié contient .env : n'importe quel lecteur du dépôt le télécharge.",
+  "seen_in": "Donnez id-token: write uniquement au job qui se connecte au cloud, jamais au niveau du workflow entier",
+  "hints": [
+    "Deux pannes : un droit donné trop haut, un fichier secret dans l'artefact.",
+    "Le plancher du workflow reste en lecture ; id-token: write descend dans le job publish. L'artefact ne contient que dist/.",
+    "Retirez « id-token: write » du permissions de tête et ajoutez-le sous permissions du job publish ; dans path, gardez seulement « dist/ »."
+  ]
+}

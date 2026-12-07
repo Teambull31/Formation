@@ -1,0 +1,17 @@
+static bool plus_recente(const char *a, const char *b) {
+    int ax, ay, az, bx, by, bz;
+    sscanf(a, "%d.%d.%d", &ax, &ay, &az);
+    sscanf(b, "%d.%d.%d", &bx, &by, &bz);
+    if (ax != bx) return ax > bx;
+    if (ay != by) return ay > by;
+    return az > bz;
+}
+
+static void mettre_a_jour(const char *proposee, const char *courante) {
+    if (strcmp(proposee, courante) <= 0) {
+        ESP_LOGW(TAG, "version plus ancienne, refusée");
+        return;
+    }
+    ESP_ERROR_CHECK(esp_https_ota(&ota));
+    esp_restart();
+}

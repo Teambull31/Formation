@@ -1,0 +1,8 @@
+def charger_etat(path):
+    traites = json.loads(Path(path).read_text(encoding="utf-8"))["traites"]
+    return traites if isinstance(traites, dict) else {}
+
+
+def ecrire(path, texte):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(texte)

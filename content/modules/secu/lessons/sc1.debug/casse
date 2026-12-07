@@ -1,0 +1,17 @@
+import sqlite3
+import subprocess
+
+
+def find_user(conn, name):
+    query = "SELECT id, name FROM users WHERE name = '" + name + "'"
+    return conn.execute(query).fetchall()
+
+
+def count_lines(path):
+    out = subprocess.run(
+        "wc -l " + path,
+        shell=True,
+        capture_output=True,
+        text=True,
+    )
+    return int(out.stdout.split()[0])

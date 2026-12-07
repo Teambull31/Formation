@@ -1,0 +1,30 @@
+import json
+import time
+import urllib.error
+import urllib.request
+
+TIMEOUT = 2
+ESSAIS = 3
+
+
+def appel(methode, url, corps=None):
+    data = json.dumps(corps).encode() if corps is not None else None
+    req = urllib.request.Request(url, method=methode, data=data,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req) as r:
+        return json.load(r)
+
+
+def get(url):
+    pause = 0.2
+    for essai in range(1, ESSAIS + 1):
+        try:
+            return appel("GET", url)
+        except urllib.error.HTTPError as e:
+            if essai == ESSAIS:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if essai == ESSAIS:
+                raise
+        time.sleep(pause)
+        pause *= 2
