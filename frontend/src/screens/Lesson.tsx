@@ -275,7 +275,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
       {les.qcm.length > 0 && !done.includes('lesson') && (!kind || kind === 'lesson') && <PreQuestions qs={les.qcm} />}
       <Audio id={les.id} />
       {pages.length > 1 && (
-        <div className="row between">
+        <div className="row between toolbar">
           <span className="stat">{whole ? `${pages.length} parties` : `Page ${cur + 1} / ${pages.length}`}{!whole && cur < last && <span className="time"> · encore ≈ {left} min</span>}</span>
           <span className="row">
             {canSpeak && !whole && !readingAll && (

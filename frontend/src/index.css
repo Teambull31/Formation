@@ -30,6 +30,8 @@ p { margin: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; flex-direction: row; align-items: center; gap: 10px; } /* même combiné à .wrap (colonne) */
 .row.between { justify-content: space-between; }
+/* barre de lecture : sur téléphone, les boutons passent sous le compteur plutôt que d'écrire « Tout sur une page » sur 4 lignes */
+.toolbar, .toolbar .row { flex-wrap: wrap; } .toolbar .chip { white-space: nowrap; }
 .wrapf { flex-wrap: wrap; }
 .grow { flex: 1; min-width: 0; }
 .bar { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
