@@ -16,6 +16,16 @@ function inline(escaped: string): string {
     .join('')
 }
 
+// une ligne de code = un bloc à retrait suspendu (.cl dans index.css) : sur téléphone, la ligne trop longue passe à la ligne
+// sous son propre retrait au lieu de déborder à droite, où les commentaires « ← … » restaient cachés ; les espaces restent au copier-coller
+const codeLine = (l: string) => {
+  // commentaire aligné en fin de ligne (« code     # … », « ← … ») : sur téléphone, il passe sous le code, en gris (.cm),
+  // sinon ses espaces d'alignement le cassaient en morceaux qui ressemblaient à du YAML
+  const m = /^(.*?\S)(\s{2,})((?:#|\/\/|←)\s.*)$/.exec(l)
+  const body = m ? `${m[1]}<span class="pad">${m[2]}</span><span class="cm">${m[3]}</span>` : l || ' '
+  return `<span class="cl" style="--i:${l.length - l.trimStart().length}">${body}</span>`
+}
+
 export function renderLesson(md: string): string {
   const out: string[] = []
   let list = false
@@ -50,7 +60,7 @@ export function renderLesson(md: string): string {
       continue
     }
     if (code) {
-      code.push(esc(raw) + '\n')
+      code.push(codeLine(esc(raw)))
       continue
     }
     const line = esc(raw)

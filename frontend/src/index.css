@@ -75,6 +75,9 @@ nav.tabs button[aria-selected="true"] { color: var(--gold); background: var(--su
 .course ul { padding-left: 20px; }
 .course code { font-family: var(--mono); font-size: 13px; background: var(--surface-2); padding: 1px 4px; border-radius: 4px; }
 .course pre { background: #080d12; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; }
+.course pre .cm { color: var(--muted); }
+@media (max-width: 700px) { .course pre .pad { display: none; } .course pre .cm { display: block; text-indent: 0; } }
+.course pre .cl { display: block; white-space: pre-wrap; overflow-wrap: anywhere; padding-left: calc((var(--i) + 2) * 1ch); text-indent: calc((var(--i) + 2) * -1ch); }
 .course pre code { background: none; padding: 0; }
 .course .key { color: var(--bad); font-weight: 600; }
 .course table { display: block; overflow-x: auto; border-collapse: collapse; margin: 8px 0; font-size: 13px; }

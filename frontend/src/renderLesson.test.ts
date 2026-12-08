@@ -32,7 +32,7 @@ describe('renderLesson', () => {
     expect(h).not.toContain('---')
   })
   test('pipes inside code blocks are not tables', () => {
-    expect(renderLesson('```\n| a |\n```')).toContain('<pre><code>| a |\n</code></pre>')
+    expect(renderLesson('```\n| a |\n```')).toContain('<pre><code><span class="cl" style="--i:0">| a |</span></code></pre>')
   })
   test('headings and lists', () => {
     const h = renderLesson('# T\n## U\n### V\n- a\n- **b**')
@@ -43,6 +43,16 @@ describe('renderLesson', () => {
   })
   test('fenced code block is pre/code, escaped, no markers', () => {
     const h = renderLesson('```sh\necho "<a>" **x**\n```')
-    expect(h).toContain('<pre><code>echo &quot;&lt;a&gt;&quot; **x**\n</code></pre>')
+    expect(h).toContain('<pre><code><span class="cl" style="--i:0">echo &quot;&lt;a&gt;&quot; **x**</span></code></pre>')
   })
+})
+
+test('code : une ligne par bloc, son retrait noté pour le retour à la ligne sur téléphone, lignes vides gardées', () => {
+  expect(renderLesson('```\non:\n  push:\n\nx\n```')).toContain(
+    '<span class="cl" style="--i:0">on:</span><span class="cl" style="--i:2">  push:</span><span class="cl" style="--i:0"> </span>')
+})
+
+test('code : un commentaire aligné en fin de ligne est isolé (il passe sous le code sur téléphone)', () => {
+  expect(renderLesson('```\nname: x     # niveau 0\nurl: https://a.b/#c\n```')).toContain(
+    'name: x<span class="pad">     </span><span class="cm"># niveau 0</span></span><span class="cl" style="--i:0">url: https://a.b/#c</span>')
 })
