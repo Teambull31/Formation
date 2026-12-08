@@ -459,11 +459,13 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         if les.debug is None:
             raise HTTPException(404, "Pas d'exercice de débug pour cette leçon")
         passed, output = debuglib.check(les.debug, body.text)
+        xp = 0
         if passed and setting(db, f"debug_passed:{les.id}") is None:
             put(db, f"debug_passed:{les.id}")
             db.execute("INSERT OR IGNORE INTO activity_days(day) VALUES (?)", (date.today().isoformat(),))
             award_xp(db, m.skill, DEBUG_XP)  # commits
-        return {"passed": passed, "output": output}
+            xp = DEBUG_XP
+        return {"passed": passed, "output": output, "xp": xp}  # xp affiché tout de suite : la récompense se voit
 
     audio_dir = Path(db_path).parent / "audio"
 

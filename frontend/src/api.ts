@@ -117,7 +117,7 @@ export const checkTp =(tpId: string) =>
 export const notePage = (lessonId: string, page: number) =>
   call<{ counted: boolean }>('POST', `/api/lesson/${encodeURIComponent(lessonId)}/page`, { page })
 export const checkDebug = (lessonId: string, text: string) =>
-  call<{ passed: boolean; output: string }>('POST', `/api/debug/${encodeURIComponent(lessonId)}`, { text })
+  call<{ passed: boolean; output: string; xp?: number }>('POST', `/api/debug/${encodeURIComponent(lessonId)}`, { text })
 export interface DebugItem extends DebugEx { lesson_id: string; lesson_title: string; passed: boolean }
 export const getDebugs = () => call<DebugItem[]>('GET', '/api/debug')
 export const realTp = (tpId: string) =>

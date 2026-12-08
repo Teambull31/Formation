@@ -14,7 +14,7 @@ const ex = { title: 'la CI', file: 'ci.yml', symptom: 'Invalid workflow file', s
 beforeEach(() => localStorage.clear())
 
 test('édite le fichier cassé, vérifie, révèle les indices un par un', async () => {
-  vi.mocked(api.checkDebug).mockResolvedValue({ passed: true, output: 'réparé' })
+  vi.mocked(api.checkDebug).mockResolvedValue({ passed: true, output: 'réparé', xp: 30 })
   const onPassed = vi.fn()
   render(<Debug lessonId="ci1" ex={ex} onSeen={() => {}} onPassed={onPassed} />)
   const area = screen.getByLabelText('ci.yml') as HTMLTextAreaElement
@@ -30,6 +30,7 @@ test('édite le fichier cassé, vérifie, révèle les indices un par un', async
   expect(screen.queryByText('Indice 3 : deux')).toBeNull()
   fireEvent.click(screen.getByText('Vérifier'))
   await waitFor(() => expect(onPassed).toHaveBeenCalled())
+  expect(screen.getByText('Réparé. +30 XP')).toBeTruthy() // la récompense se voit tout de suite
   expect(api.checkDebug).toHaveBeenCalledWith('ci1', 'a:\n  b: 1\n')
   expect(localStorage.getItem('debug:ci1')).toBeNull() // réparé : on repartira du fichier cassé
 })
