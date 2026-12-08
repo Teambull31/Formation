@@ -126,10 +126,11 @@ export default function Quest({ onStart, onGo }: { onStart: (lessonId: string, k
           <div className="step">
             <span className={'dot' + (quest.review.done ? ' done' : '')} aria-hidden>{quest.review.done ? '✓' : ''}</span>
             <div className="grow">
-              <div>Révisions du jour · {quest.review.due} à revoir</div>
-              <div className="time">≈ {Math.max(1, Math.ceil(quest.review.due * REVIEW_S / 60))} min · +15 XP{quest.review.done ? ' · fait' : ' · à faire en premier : c\'est ce qui fait retenir'}</div>
+              {/* la séance du jour, pas tout le tas : la même promesse que le bouton du haut (8 en 4 min, pas 27 en 14) */}
+              <div>Révisions du jour · {reviewFirst ? reviewN : quest.review.due} à revoir</div>
+              <div className="time">≈ {reviewFirst ? reviewMin : Math.max(1, Math.ceil(quest.review.due * REVIEW_S / 60))} min · +15 XP{quest.review.done ? ' · fait' : ' · à faire en premier : c\'est ce qui fait retenir'}</div>
             </div>
-            {onGo && quest.review.due > 0 && <button className="btn ghost" onClick={() => onGo('Révisions', due > 0 ? 'qcm' : 'cartes')}>Réviser</button>}
+            {onGo && quest.review.due > 0 && <button className="btn ghost" onClick={() => onGo('Révisions', due > 0 ? 'qcm' : 'cartes', reviewFirst && nextStep ? caps : undefined)}>Réviser</button>}
           </div>
         )}
         {quest && quest.steps.length === 0 && <p>Module terminé, bravo !</p>}

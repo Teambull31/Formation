@@ -31,7 +31,7 @@ test('révisions en tête, TP en attente, suggestions et bandeau de rappel', asy
   expect(await screen.findByText('Révisions du jour · 3 à revoir')).toBeTruthy()
   expect(screen.getByText('2 / 4 jours')).toBeTruthy()
   fireEvent.click(await screen.findByText('Réviser'))
-  expect(onGo).toHaveBeenLastCalledWith('Révisions', 'qcm')
+  expect(onGo).toHaveBeenLastCalledWith('Révisions', 'qcm', SESSION) // même séance que le bouton du haut
   fireEvent.click(screen.getByText('Ouvrir'))
   expect(onStart).toHaveBeenLastCalledWith('ci3', 'tp', false)
   fireEvent.click(screen.getByText('Répare la panne « la CI » (ci1, 2 min)'))
@@ -107,7 +107,9 @@ test('séance : un gros tas de révisions est plafonné à 15 avant la leçon', 
   render(<Quest onStart={() => {}} onGo={onGo} />)
   fireEvent.click(await screen.findByText(/Ma séance du jour · 15 révisions \(≈ 8 min\) puis ci4/))
   expect(onGo).toHaveBeenCalledWith('Révisions', 'cartes', SESSION) // aucune question due : les cartes d'abord
-  expect(screen.getByText(/≈ 24 min · \+15 XP/)).toBeTruthy() // la ligne Révisions donne la durée de tout le tas
+  // la ligne Révisions promet la même séance (elle est cochée au bout de ces 15) : pas « 47 à revoir · ≈ 24 min »
+  expect(screen.getByText('Révisions du jour · 15 à revoir')).toBeTruthy()
+  expect(screen.getByText(/^≈ 8 min · \+15 XP/)).toBeTruthy()
 })
 
 test('révisions à plus de 85 % : la séance passe plus vite à la leçon (8 au lieu de 15)', async () => {
@@ -121,4 +123,7 @@ test('révisions à plus de 85 % : la séance passe plus vite à la leçon (8 au
   render(<Quest onStart={() => {}} onGo={onGo} />)
   fireEvent.click(await screen.findByText(/Ma séance du jour · 8 révisions \(≈ 4 min\) puis ci4/))
   expect(onGo).toHaveBeenCalledWith('Révisions', 'qcm', SESSION_FAST)
+  // la ligne des révisions promet la même séance : pas « 27 à revoir · ≈ 14 min »
+  expect(screen.getByText('Révisions du jour · 8 à revoir')).toBeTruthy()
+  expect(screen.getByText(/^≈ 4 min · \+15 XP/)).toBeTruthy()
 })
