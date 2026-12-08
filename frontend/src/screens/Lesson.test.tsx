@@ -151,3 +151,11 @@ test('toucher un terme en gras montre sa définition et la leçon d\'origine', a
   fireEvent.click(screen.getByText('Vu dans « Premier workflow » →'))
   expect(onOpen).toHaveBeenCalledWith('ci1')
 })
+
+test('annonce la panne de fin de leçon comme objectif, avant de lire', async () => {
+  const debug = { title: 'la CI qui ne démarre jamais', file: 'ci.yml', symptom: 's', seen_in: 'Texte', hints: ['h'], broken: 'a: 1\n' }
+  vi.mocked(api.getLesson).mockResolvedValue({ ...lesson('a'), debug })
+  vi.mocked(api.getLessons).mockResolvedValue(index)
+  render(<Lesson id="a" onOpen={() => {}} />)
+  expect(await screen.findByText('Objectif : à la fin, réparer « la CI qui ne démarre jamais » (ci.yml).')).toBeTruthy()
+})

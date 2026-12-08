@@ -258,6 +258,8 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
       {banner && <p className="fb" role="alert">{banner}</p>}
       <h1>{les.title}</h1>
       <p className="time">{les.minutes} min</p>
+      {/* un but concret avant de lire : la panne de fin de leçon, qu'on lit pour pouvoir la réparer */}
+      {les.debug && !done.includes('lesson') && <p className="note">Objectif : à la fin, réparer « {les.debug.title} » ({les.debug.file}).</p>}
       {les.qcm.length > 0 && !done.includes('lesson') && (!kind || kind === 'lesson') && <PreQuestions qs={les.qcm} />}
       <Audio id={les.id} />
       {pages.length > 1 && (
