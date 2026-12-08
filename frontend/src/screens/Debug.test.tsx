@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import * as api from '../api'
 import Debug from './Debug'
 
@@ -12,6 +12,7 @@ vi.mock('../api', async (orig) => {
 const ex = { title: 'la CI', file: 'ci.yml', symptom: 'Invalid workflow file', seen_in: 'FAUX : with', hints: ['un', 'deux'], broken: 'a:\nb: 1\n' }
 
 beforeEach(() => localStorage.clear())
+afterEach(cleanup)
 
 test('édite le fichier cassé, vérifie, révèle les indices un par un', async () => {
   vi.mocked(api.checkDebug).mockResolvedValue({ passed: true, output: 'réparé', xp: 30 })
@@ -33,4 +34,14 @@ test('édite le fichier cassé, vérifie, révèle les indices un par un', async
   expect(screen.getByText('Réparé. +30 XP · devenue une carte, elle reviendra dans tes révisions.')).toBeTruthy() // la récompense se voit tout de suite
   expect(api.checkDebug).toHaveBeenCalledWith('ci1', 'a:\n  b: 1\n')
   expect(localStorage.getItem('debug:ci1')).toBeNull() // réparé : on repartira du fichier cassé
+})
+
+test('deux essais ratés : l\'indice suivant est proposé', async () => {
+  vi.mocked(api.checkDebug).mockResolvedValue({ passed: false, output: 'pas encore' })
+  render(<Debug lessonId="ci2" ex={ex} onSeen={() => {}} />)
+  fireEvent.click(screen.getByText('Vérifier'))
+  await screen.findByText('Pas encore.')
+  expect(screen.queryByText(/Bloqué \?/)).toBeNull() // un seul essai : on laisse chercher
+  fireEvent.click(screen.getByText('Vérifier'))
+  expect(await screen.findByText("Bloqué ? L'indice 1 est fait pour ça.")).toBeTruthy()
 })

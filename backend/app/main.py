@@ -460,6 +460,9 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
             raise HTTPException(404, "Pas d'exercice de débug pour cette leçon")
         passed, output = debuglib.check(les.debug, body.text)
         xp = 0
+        if not passed:  # essais ratés par panne : repère les exercices trop durs ou un correcteur trop strict
+            put(db, f"debug_fails:{les.id}", str(int(setting(db, f"debug_fails:{les.id}") or 0) + 1))
+            db.commit()
         if passed and setting(db, f"debug_passed:{les.id}") is None:
             put(db, f"debug_passed:{les.id}")
             db.execute("INSERT OR IGNORE INTO activity_days(day) VALUES (?)", (date.today().isoformat(),))

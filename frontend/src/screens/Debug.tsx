@@ -8,6 +8,7 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
   const [res, setRes] = useState<{ passed: boolean; output: string; xp?: number } | null>(null)
   const [hints, setHints] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [fails, setFails] = useState(0) // essais ratés : au 2e, on propose l'indice suivant plutôt que de s'acharner
   const lines = text.split('\n').length
   // chercher avant de voir la réponse fait retenir : l'extrait du cours est l'indice 1, puis du plus vague au plus précis
   const total = ex.hints.length + 1
@@ -17,7 +18,7 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
     checkDebug(lessonId, text)
       .then((r) => {
         setRes(r)
-        if (!r.passed) return
+        if (!r.passed) { setFails((n) => n + 1); return }
         try { localStorage.removeItem(key) } catch { /* facultatif */ } // réparé : la prochaine fois, on repart du fichier cassé
         onPassed?.()
       })
@@ -52,6 +53,7 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
       </div>
       {hints > 0 && <p className="note">Indice 1 : vu dans la leçon, « {ex.seen_in} » <button className="btn ghost" onClick={onSeen}>Revoir</button></p>}
       {ex.hints.slice(0, Math.max(0, hints - 1)).map((h, i) => <p key={i} className="note">Indice {i + 2} : {h}</p>)}
+      {fails >= 2 && hints < total && !res?.passed && <p className="note">Bloqué ? L'indice {hints + 1} est fait pour ça.</p>}
       {res && <><p role="status" className={res.passed ? 'fb ok' : undefined}>{res.passed ? `Réparé.${res.xp ? ` +${res.xp} XP · devenue une carte, elle reviendra dans tes révisions.` : ''}` : 'Pas encore.'}</p><pre className="out">{res.output}</pre></>}
     </div>
   )

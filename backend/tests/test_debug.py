@@ -68,6 +68,9 @@ def test_debug_endpoint_works_from_phone_and_awards_xp_once(tmp_path):
     xp = lambda: c.get("/api/team").json()["xp"]
     before = xp()
     assert c.post("/api/debug/l1", json={"text": les["debug"]["broken"]}).json()["passed"] is False
+    import sqlite3
+    fails = sqlite3.connect(tmp_path / "f.db").execute("SELECT value FROM settings WHERE key = 'debug_fails:l1'").fetchone()
+    assert fails == ("1",)  # essai raté compté : mesure de la difficulté
     cards = lambda: c.get("/api/cards").json()["total"]
     n = cards()
     first = c.post("/api/debug/l1", json={"text": FIXED}).json()
