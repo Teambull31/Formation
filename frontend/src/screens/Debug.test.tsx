@@ -19,6 +19,7 @@ test('édite le fichier cassé, vérifie, révèle les indices un par un', async
   render(<Debug lessonId="ci1" ex={ex} onSeen={() => {}} onPassed={onPassed} />)
   const area = screen.getByLabelText('ci.yml') as HTMLTextAreaElement
   expect(area.value).toBe(ex.broken)
+  expect(document.querySelector('.gutter')?.textContent).toBe('1\n2\n3') // numéros de ligne, comme dans le symptôme
   fireEvent.change(area, { target: { value: 'a:\n  b: 1\n' } })
   expect(localStorage.getItem('debug:ci1')).toBe('a:\n  b: 1\n') // brouillon gardé tant que ce n'est pas réparé
   fireEvent.click(screen.getByText('Indice 1/2'))
