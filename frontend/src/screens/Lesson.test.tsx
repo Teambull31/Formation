@@ -168,6 +168,7 @@ test('tourner une page fait compter la journée ; la reprise vient du serveur su
   vi.mocked(api.getLessons).mockResolvedValue(index)
   render(<Lesson id="a" onOpen={() => {}} />)
   expect(await screen.findByText('Page 2 / 3')).toBeTruthy() // rien sur cet appareil : la page lue ailleurs
+  expect(screen.getByText('· encore ≈ 1 min')).toBeTruthy() // une page de 250 mots reste
   fireEvent.click(screen.getByText('Page suivante →'))
   expect(api.notePage).toHaveBeenCalledWith('a', 2)
   expect(await screen.findByText('Page lue : la journée compte ✓')).toBeTruthy()

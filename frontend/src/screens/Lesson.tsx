@@ -254,6 +254,8 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   const saved = () => { try { const v = localStorage.getItem(`page:${les.id}`); return v === null ? les.page ?? 0 : Number(v) || 0 } catch { return les.page ?? 0 } }
   // étape TP (séance, notification du samedi) : droit à la dernière page, où il se trouve (le QCM, lui, est réparti entre les pages)
   const cur = Math.max(0, Math.min(page ?? (focus ? bestPage(pages, focus) : kind === 'tp' ? last : saved()), last))
+  // temps de lecture restant (≈ 180 mots/min) : voir la fin approcher aide à finir la leçon
+  const left = Math.max(1, Math.round(pages.slice(cur + 1).join(' ').split(/\s+/).length / 180))
   const at = order.findIndex((l) => l.id === les.id) // -1 for remedial lessons outside the catalogue
   const prev = at > 0 ? order[at - 1] : null
   const next = at >= 0 && at < order.length - 1 ? order[at + 1] : null
@@ -270,7 +272,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
       <Audio id={les.id} />
       {pages.length > 1 && (
         <div className="row between">
-          <span className="stat">{whole ? `${pages.length} parties` : `Page ${cur + 1} / ${pages.length}`}</span>
+          <span className="stat">{whole ? `${pages.length} parties` : `Page ${cur + 1} / ${pages.length}`}{!whole && cur < last && <span className="time"> · encore ≈ {left} min</span>}</span>
           <span className="row">
             {canSpeak && !whole && !readingAll && (
               <button className="chip" aria-pressed={reading} onClick={() => readAloud(pages[cur])}>{reading ? '■ Stop' : '🔊 Écouter'}</button>
