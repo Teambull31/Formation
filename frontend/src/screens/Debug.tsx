@@ -52,7 +52,7 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
       </div>
       {hints > 0 && <p className="note">Indice 1 : vu dans la leçon, « {ex.seen_in} » <button className="btn ghost" onClick={onSeen}>Revoir</button></p>}
       {ex.hints.slice(0, Math.max(0, hints - 1)).map((h, i) => <p key={i} className="note">Indice {i + 2} : {h}</p>)}
-      {res && <><p role="status" className={res.passed ? 'fb ok' : undefined}>{res.passed ? `Réparé.${res.xp ? ` +${res.xp} XP` : ''}` : 'Pas encore.'}</p><pre className="out">{res.output}</pre></>}
+      {res && <><p role="status" className={res.passed ? 'fb ok' : undefined}>{res.passed ? `Réparé.${res.xp ? ` +${res.xp} XP · devenue une carte, elle reviendra dans tes révisions.` : ''}` : 'Pas encore.'}</p><pre className="out">{res.output}</pre></>}
     </div>
   )
 }

@@ -463,6 +463,10 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         if passed and setting(db, f"debug_passed:{les.id}") is None:
             put(db, f"debug_passed:{les.id}")
             db.execute("INSERT OR IGNORE INTO activity_days(day) VALUES (?)", (date.today().isoformat(),))
+            # réparer une fois ne suffit pas à retenir : la panne devient une carte (revient à 1, 2, 4… jours)
+            h = les.debug.hints
+            db.execute("INSERT INTO user_cards(front, back, created) VALUES (?, ?, ?)",
+                       (f"Panne : {les.debug.title}. Cause et correction ?", f"{h[len(h) // 2]} → {h[-1]}", date.today().isoformat()))
             award_xp(db, m.skill, DEBUG_XP)  # commits
             xp = DEBUG_XP
         return {"passed": passed, "output": output, "xp": xp}  # xp affiché tout de suite : la récompense se voit

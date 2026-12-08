@@ -68,10 +68,14 @@ def test_debug_endpoint_works_from_phone_and_awards_xp_once(tmp_path):
     xp = lambda: c.get("/api/team").json()["xp"]
     before = xp()
     assert c.post("/api/debug/l1", json={"text": les["debug"]["broken"]}).json()["passed"] is False
+    cards = lambda: c.get("/api/cards").json()["total"]
+    n = cards()
     first = c.post("/api/debug/l1", json={"text": FIXED}).json()
     assert (first["passed"], first["xp"]) == (True, 30)
+    assert cards() == n + 1  # la panne réparée devient une carte à revoir
     again = c.post("/api/debug/l1", json={"text": FIXED}).json()
     assert (again["passed"], again["xp"]) == (True, 0)  # une seule fois par leçon
+    assert cards() == n + 1
     assert xp() == before + 30
 
 
