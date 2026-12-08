@@ -17,7 +17,8 @@ test('révisions en tête, TP en attente, suggestions et bandeau de rappel', asy
     steps: [{ kind: 'lesson', lesson_id: 'ci4', minutes: 10, xp: 20, done: false }],
     pending_tp: ['ci3'], review: { due: 3, done: false },
     week: { days: 2, goal: 4, dots: [false, true, false, true, false, false, false], today: 3 },
-    suggestions: [{ kind: 'episode', id: 'ep05.mp3', label: 'À écouter : Épisode 5' },
+    suggestions: [{ kind: 'debug', id: 'ci1', label: 'Répare la panne « la CI » (ci1, 2 min)' },
+      { kind: 'episode', id: 'ep05.mp3', label: 'À écouter : Épisode 5' },
       { kind: 'feynman', id: 'ci1', label: 'Explique ci1 à un junior (Feynman)' }],
   })
   vi.mocked(api.getTeam).mockResolvedValue({ xp: 0, level: 1, rank: 'Recrue', rank_capped: false, skills: {}, skill_levels: {}, tokens: 0, streak: 0, inventory: [] } as never)
@@ -33,6 +34,8 @@ test('révisions en tête, TP en attente, suggestions et bandeau de rappel', asy
   expect(onGo).toHaveBeenLastCalledWith('Révisions', 'qcm')
   fireEvent.click(screen.getByText('Ouvrir'))
   expect(onStart).toHaveBeenLastCalledWith('ci3', 'tp', false)
+  fireEvent.click(screen.getByText('Répare la panne « la CI » (ci1, 2 min)'))
+  expect(onGo).toHaveBeenLastCalledWith('Révisions', 'debug')
   fireEvent.click(screen.getByText('À écouter : Épisode 5'))
   expect(onGo).toHaveBeenLastCalledWith('Écoute')
   fireEvent.click(screen.getByText('Explique ci1 à un junior (Feynman)'))

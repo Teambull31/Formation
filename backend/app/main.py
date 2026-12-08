@@ -285,6 +285,11 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
 
     def suggestions(db, mods, module_id: str | None, local: bool) -> list[dict]:
         out = []
+        # en premier : la plus courte des pratiques actives, sur une leçon déjà lue (pas encore réparée)
+        done = {r[0] for r in db.execute("SELECT lesson_id FROM quest_steps WHERE kind = 'lesson' AND done = 1")}
+        if les := next((x for _, m in modules() for x in m.lessons if x.id in done and x.debug
+                        and setting(db, f"debug_passed:{x.id}") is None), None):
+            out.append({"kind": "debug", "id": les.id, "label": f"Répare la panne « {les.debug.title} » ({les.id}, 2 min)"})
         best = dict(db.execute("SELECT module_id, best FROM exams").fetchall())
         eps = episodes()
         ep = next((e for e in eps if e.get("module") == module_id and setting(db, f"listened:{e['file']}") is None), None)

@@ -98,3 +98,22 @@ def test_github_actions_equivalent_forms_accepted_but_not_elsewhere():
     alt = "on:\n  pull_request: {}\njobs:\n  deploy:\n    needs: [test]\n"  # la leçon ci2 montre needs: [test, lint]
     assert check(dbg(".github/workflows/ci.yml", fixed), alt)[0]
     assert not check(dbg("k8s/deploy.yaml", "args: [x]\n"), "args: x\n")[0]  # Kubernetes veut une liste
+
+
+def test_quest_suggests_first_unrepaired_debug_of_a_read_lesson(tmp_path):
+    import json
+    from tests.conftest import app_client
+
+    c = app_client(tmp_path, "192.168.1.20")
+    d = tmp_path / "content" / "modules" / "demo" / "lessons" / "l1.debug"
+    d.mkdir()
+    seen = (d.parent / "l1.md").read_text(encoding="utf-8").split("\n")[0]
+    (d / "debug.json").write_text(json.dumps({"title": "la CI", "file": "ci.yml", "symptom": "s", "seen_in": seen, "hints": ["h"]}))
+    (d / "casse").write_text(FIXED.replace('"3.10"', "3.10"))
+    (d / "repare").write_text(FIXED)
+    kinds = lambda: [s for s in c.get("/api/quest").json()["suggestions"] if s["kind"] == "debug"]
+    assert kinds() == []  # leçon pas lue : rien
+    c.post("/api/quest/step", json={"kind": "lesson", "lesson_id": "l1"})
+    assert kinds() == [{"kind": "debug", "id": "l1", "label": "Répare la panne « la CI » (l1, 2 min)"}]
+    c.post("/api/debug/l1", json={"text": FIXED})
+    assert kinds() == []  # réparée : la suggestion part

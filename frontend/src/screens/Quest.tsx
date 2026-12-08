@@ -6,7 +6,7 @@ import { announceRest, getPushKey, getQuest, getReviews, getTeam, rebasePlan, se
 import TodayRecap from './TodayRecap'
 
 export interface Caps { qcm: number; cards: number }
-export type Go = (tab: 'Révisions' | 'Écoute' | 'Équipe' | 'Boss', sub?: 'qcm' | 'cartes' | 'examen' | 'entretien', session?: Caps) => void
+export type Go = (tab: 'Révisions' | 'Écoute' | 'Équipe' | 'Boss', sub?: 'qcm' | 'cartes' | 'debug' | 'examen' | 'entretien', session?: Caps) => void
 // séance : 10 questions + 5 cartes au plus avant la leçon ; un tas de 47 révisions ne doit plus barrer la route du cours
 export const SESSION: Caps = { qcm: 10, cards: 5 }
 // plus de 85 % de réussite : les révisions sont acquises, la séance arrive plus vite à la leçon (8 au lieu de 15)
@@ -59,6 +59,7 @@ export default function Quest({ onStart, onGo }: { onStart: (lessonId: string, k
   const go = (sg: Suggestion) => {
     if (sg.kind === 'feynman') onStart(sg.id, 'lesson', true)
     else if (sg.kind === 'episode') onGo?.('Écoute')
+    else if (sg.kind === 'debug') onGo?.('Révisions', 'debug')
     else if (sg.kind === 'mission') onGo?.('Boss')
     else if (sg.kind === 'article') onGo?.('Équipe')
     else onGo?.('Révisions', sg.kind === 'exam' ? 'examen' : 'entretien')

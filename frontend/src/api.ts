@@ -48,7 +48,7 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
 
 export type StepKind = 'lesson' | 'qcm' | 'tp' | 'bonus'
 export interface Step { kind: StepKind; lesson_id: string; minutes: number; xp: number; done: boolean }
-export interface Suggestion { kind: 'episode' | 'exam' | 'interview' | 'feynman' | 'mission' | 'article'; id: string; label: string }
+export interface Suggestion { kind: 'episode' | 'exam' | 'interview' | 'feynman' | 'mission' | 'article' | 'debug'; id: string; label: string }
 export interface Quest {
   day: string; steps: Step[]; bonus: Step | null; imposed_topic: string | null
   pending_tp: string[]; review: { due: number; done: boolean } | null; suggestions: Suggestion[]
