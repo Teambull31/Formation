@@ -21,4 +21,5 @@ test('la page qui explique une réponse est retrouvée', () => {
 test('texte lisible à voix haute', () => {
   const md = '## Titre\n- **gras** et `code`\n```yaml\nx: 1\n```\n| a | b |\n|---|---|\n| 1 | 2 |\n[lien](http://x)'
   expect(speakable(md)).toBe("Titre\ngras et code\n (exemple de code, à lire à l'écran) \na, b\n1, 2\nlien")
+  expect(speakable('le *runner* lit *.yml')).toBe('le runner lit *.yml') // italique sans astérisques, motif intact
 })

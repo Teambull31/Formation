@@ -11,6 +11,8 @@ function inline(escaped: string): string {
       if (i % 2) return `<code>${part.slice(1, -1)}</code>`
       return part
         .replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>')
+        // *terme* en italique : sans ça, 38 termes des leçons (et leurs cartes) s'affichaient entre astérisques
+        .replace(/(?<![*\w])\*(?![\s*])([^*\n]+?)(?<!\s)\*(?![*\w])/g, '<em>$1</em>')
         .replace(/!!(.+?)!!/g, '<span class="key">$1</span>')
     })
     .join('')

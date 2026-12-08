@@ -7,6 +7,7 @@ from app.audio import speak, strip_markdown, synthesize
 
 def test_strip_markdown_removes_markers():
     assert strip_markdown("# T\n**gras** et !!rouge!!") == "T\ngras et rouge"
+    assert strip_markdown("le *runner* lit *.yml") == "le runner lit *.yml"  # italique sans astérisques, motif intact
 
 
 def test_strip_markdown_reads_tables_without_pipes():

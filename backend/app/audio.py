@@ -10,6 +10,7 @@ from pathlib import Path
 def strip_markdown(md: str) -> str:
     md = re.sub(r"```.*?```", "", md, flags=re.S)
     md = md.replace("**", "").replace("!!", "").replace("`", "")
+    md = re.sub(r"(?<![*\w])\*(?![\s*])([^*\n]+?)(?<!\s)\*(?![*\w])", r"\1", md)  # *terme* : sans les astérisques
     lines = [re.sub(r"^\s*(#+\s*|[-*]\s+)", "", ln) for ln in md.splitlines()
              if not re.fullmatch(r"\s*\|[\s:|-]+\|\s*", ln)]  # ligne de séparation d'un tableau : rien à lire
     lines = [", ".join(c.strip() for c in ln.strip()[1:-1].split("|")) if ln.strip().startswith("|") else ln

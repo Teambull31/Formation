@@ -39,6 +39,7 @@ export function speakable(md: string): string {
     .map((l) => l.replace(/^\s*(#+|[-*]|\d+\.)\s+/, '').replace(/^\s*\|(.*)\|\s*$/, (_, c: string) => c.split('|').map((x) => x.trim()).join(', ')))
     .join('\n')
     .replace(/\*\*|!!|`/g, '')
+    .replace(/(?<![*\w])\*(?![\s*])([^*\n]+?)(?<!\s)\*(?![*\w])/g, '$1') // *terme* : sans les astérisques
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/\n{2,}/g, '\n')
     .trim()

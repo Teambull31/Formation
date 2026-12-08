@@ -61,3 +61,9 @@ test('code : un retrait très profond (schéma, paramètres alignés) se replie 
   expect(renderLesson('```\n' + ' '.repeat(30) + 'x\n```')).toContain(
     `<span class="cl" style="--i:20">${' '.repeat(20)}<span class="pad">${' '.repeat(10)}</span>x</span>`)
 })
+
+test('*terme* en italique, mais pas un motif de fichier ni une multiplication', () => {
+  expect(renderLesson('le *runner* démarre')).toContain('le <em>runner</em> démarre')
+  expect(renderLesson('les fichiers *.yml et 5 * 3')).not.toContain('<em>')
+  expect(renderLesson('**gras** et *ital*')).toContain('<strong>gras</strong> et <em>ital</em>')
+})
