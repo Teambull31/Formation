@@ -4,7 +4,8 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 vi.mock('../api', async (orig) => {
   const real = await orig<typeof import('../api')>()
-  return { ...real, getLesson: vi.fn(), getLessons: vi.fn(), notePage: vi.fn(() => Promise.resolve({ counted: false })) }
+  return { ...real, getLesson: vi.fn(), getLessons: vi.fn(), notePage: vi.fn(() => Promise.resolve({ counted: false })),
+    completeStep: vi.fn(() => Promise.resolve({ ok: true })) }
 })
 import * as api from '../api'
 import Lesson from './Lesson'
@@ -187,4 +188,28 @@ test('catalogue : « Continuer » vers la suite, ✓ sur les leçons faites, aut
   const [m1, m2] = Array.from(document.querySelectorAll('details'))
   expect([m1.open, m2.open]).toEqual([true, false])
   expect(m1.querySelector('summary')?.textContent).toBe('M1 · 1/2 ✓')
+})
+
+test('dernière page atteinte, toutes les questions répondues : leçon et QCM comptés sans bouton', async () => {
+  localStorage.clear()
+  const long = 'mot '.repeat(250)
+  const qcm = [{ id: 'q1', text: 'Question un ?', options: ['a', 'b'] }, { id: 'q2', text: 'Question deux ?', options: ['a', 'b'] }]
+  vi.mocked(api.getLesson).mockResolvedValue({ ...lesson('a'), body_md: `## Partie 1\n${long}\n## Partie 2\n${long}`, qcm })
+  vi.spyOn(api, 'answerQcm').mockResolvedValue({ correct: true, explanation: '', remedial_lesson_id: null } as never)
+  render(<Lesson id="a" onOpen={() => {}} />)
+  fireEvent.click(await screen.findByText('Passer, je lis la leçon'))
+  fireEvent.click(screen.getAllByText('a')[0]) // q1, sous la page 1
+  fireEvent.click(screen.getByText('Page suivante →'))
+  expect(await screen.findByText('Leçon terminée')).toBeTruthy() // pas de « Terminer » à ne pas oublier
+  expect(api.completeStep).toHaveBeenCalledWith('lesson', 'a')
+  expect(api.completeStep).not.toHaveBeenCalledWith('qcm', 'a') // une question sur deux : pas encore
+  fireEvent.click(screen.getAllByText('a').at(-1)!) // q2, sur la dernière page
+  expect(await screen.findByText('QCM validé')).toBeTruthy()
+  expect(api.completeStep).toHaveBeenCalledWith('qcm', 'a')
+})
+
+test('leçon déjà faite : le serveur le dit, pas de « Terminer » à refaire', async () => {
+  vi.mocked(api.getLesson).mockResolvedValue({ ...lesson('a'), done: ['lesson'] })
+  render(<Lesson id="a" onOpen={() => {}} />)
+  expect(await screen.findByText('Leçon terminée')).toBeTruthy()
 })

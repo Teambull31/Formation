@@ -140,6 +140,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   const [real, setReal] = useState<{ passed: boolean; output: string } | null>(null)
   const [done, setDone] = useState<string[]>(initiallyDone && kind ? [kind] : [])
   const [answered, setAnswered] = useState(0)
+  const answeredN = useRef(0) // compteur synchrone : deux réponses rapprochées n'en perdent pas une
   const [counted, setCounted] = useState(false) // cette page a fait compter la journée
   const [busy, setBusy] = useState(false)
   const denied = useCallback(() => setLocal(false), [])
@@ -148,12 +149,17 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   // lecture par pages courtes, une question du QCM entre deux pages ; « tout sur une page » reste possible
   const [page, setPage] = useState<number | null>(null) // null : page sauvegardée de cette leçon
   const [whole, setWhole] = useState(() => { try { return localStorage.getItem('lecture-entiere') === '1' } catch { return false } })
+  const mark = (k: StepKind) => les && completeStep(k, les.id)
+    .then(() => { setBanner(''); setDone((d) => (d.includes(k) ? d : [...d, k])) })
+    .catch((e: Error) => setBanner(e.message))
   const showPage = (n: number) => {
     setPage(n)
     window.scrollTo(0, 0)
     try { if (les) localStorage.setItem(`page:${les.id}`, String(n)) } catch { /* facultatif */ }
     // une page de plus lue (ou écoutée) fait compter la journée, comme trois cartes ; hors ligne, tant pis
     if (les) notePage(les.id, n).then((r) => { if (r.counted) setCounted(true) }).catch(() => {})
+    // dernière page atteinte = leçon lue : un « Terminer » oublié laissait ses cartes hors des révisions
+    if (les && n > 0 && n === splitPages(les.body_md).length - 1 && !done.includes('lesson')) mark('lesson')
   }
   const goPage = (n: number) => {
     if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel()
@@ -215,7 +221,8 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
 
   useEffect(() => {
     // state reset per lesson comes from the parent's key
-    if (id) getLesson(id).then(setLes).catch((e: Error) => setLoadErr(e.message))
+    if (id) getLesson(id).then((l) => { setLes(l); setDone((d) => [...new Set([...d, ...(l.done ?? [])])]) })
+      .catch((e: Error) => setLoadErr(e.message))
   }, [id])
 
   useEffect(() => {
@@ -241,10 +248,6 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   if (loadErr) return <section className="screen wrap"><p className="note" role="alert">{loadErr}</p></section>
   if (!les) return <section className="screen wrap"><p className="note">Chargement…</p></section>
 
-  const mark = (k: StepKind) =>
-    completeStep(k, les.id)
-      .then(() => { setBanner(''); setDone((d) => (d.includes(k) ? d : [...d, k])) })
-      .catch((e: Error) => setBanner(e.message))
   const guard = (e: unknown) => { if (isForbidden(e)) setLocal(false); else setBanner((e as Error).message) }
   const run = (p: () => Promise<unknown>) => { setBusy(true); p().finally(() => setBusy(false)) }
   const tp = les.tp
@@ -314,7 +317,11 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
       {/* toutes les questions restent montées (réponses conservées) ; en lecture par pages, la question i suit la page i */}
       {les.qcm.map((q, i) => (
         <div key={q.id} hidden={!whole && (i < last ? i !== cur : cur !== last)}>
-          <Qcm q={q} onOpen={onOpen} onAnswered={() => setAnswered((n) => n + 1)} />
+          <Qcm q={q} onOpen={onOpen} onAnswered={() => {
+            setAnswered((n) => n + 1)
+            // toutes les questions répondues = QCM fait : pas de « Valider » à ne pas oublier
+            if (++answeredN.current === les.qcm.length && !done.includes('qcm')) mark('qcm')
+          }} />
         </div>
       ))}
       {!whole && cur < last && (

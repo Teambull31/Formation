@@ -248,3 +248,9 @@ def test_cert_pace_spreads_remaining_lessons_until_last_week(client, tmp_path):
     client.post("/api/cert", json={"key": "devops"})  # objectif sans date : pas de rythme
     client.post("/api/cert", json={"key": None})
     assert client.get("/api/cert").json()["pace"] is None
+
+
+def test_lesson_lists_its_done_steps(client):
+    assert client.get("/api/lesson/l1").json()["done"] == []
+    client.post("/api/quest/step", json={"kind": "lesson", "lesson_id": "l1"})
+    assert client.get("/api/lesson/l1").json()["done"] == ["lesson"]  # l'écran ne repropose pas « Terminer »

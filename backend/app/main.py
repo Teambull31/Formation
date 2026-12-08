@@ -426,6 +426,7 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         return {
             "id": les.id, "title": les.title, "minutes": les.minutes, "read_min": les.read_min, "body_md": les.body_md,
             "page": int(setting(db, f"page_max:{les.id}") or 0),  # reprise sur un autre appareil
+            "done": [r[0] for r in db.execute("SELECT DISTINCT kind FROM quest_steps WHERE lesson_id = ? AND done = 1", (les.id,))],
             "qcm": [{"id": q.id, "text": q.text, "options": q.options} for q in les.qcm],
             "tp": {"id": les.tp.id, "title": les.tp.title, "instructions_md": les.tp.instructions_md,
                    "timeout_s": les.tp.timeout_s, "real": (d / "lessons" / "_real.sh").is_file()} if les.tp else None,
