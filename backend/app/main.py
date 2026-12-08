@@ -390,8 +390,8 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
             right = sum(1 for q in les.qcm if (r := db.execute(
                 "SELECT correct FROM qcm_first WHERE question_id = ?", (q.id,)).fetchone()) and r[0])
             xp = round(XP["qcm"] * right / len(les.qcm))
-        complete_step(db, date.today(), body.kind, body.lesson_id, m.skill, applicable_kinds(les), xp)
-        return {"ok": True}
+        gained = complete_step(db, date.today(), body.kind, body.lesson_id, m.skill, applicable_kinds(les), xp)
+        return {"ok": True, "xp": gained}  # affichée sur le bouton : la récompense se voit au moment où on finit
 
     @app.post("/api/rest")
     def rest(db=Depends(get_db)):

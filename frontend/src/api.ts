@@ -76,7 +76,7 @@ export interface BossResult {
 export interface Ok { ok: boolean }
 
 export const getQuest = (minutes: 30 | 60 = 30) => call<Quest>('GET', `/api/quest?minutes=${minutes}`)
-export const completeStep = (kind: StepKind, lesson_id: string) => call<Ok>('POST', '/api/quest/step', { kind, lesson_id })
+export const completeStep = (kind: StepKind, lesson_id: string) => call<Ok & { xp?: number }>('POST', '/api/quest/step', { kind, lesson_id })
 export const announceRest = () => call<Ok>('POST', '/api/rest')
 export const setTopic = (topic: string | null) => call<Ok>('POST', '/api/topic', { topic })
 export interface LessonIndex { id: string; title: string; fiche: boolean; lessons: { id: string; title: string; minutes: number; read_min?: number; done?: boolean; next?: boolean }[] }

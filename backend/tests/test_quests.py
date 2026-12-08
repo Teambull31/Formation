@@ -58,8 +58,8 @@ def test_all_finished_gives_empty_quest(db, demo):
 
 
 def test_complete_step_awards_xp_once_and_marks_done(db, demo):
-    activity(db, D1)
-    activity(db, D1)
+    assert complete_step(db, D1, "lesson", "l1", "demo") == 20  # l'XP gagnée, montrée sur le bouton
+    assert complete_step(db, D1, "lesson", "l1", "demo") == 0
     assert get_profile(db).skills["demo"] == 20
     assert build_daily_quest(db, demo, D1).steps[0].done
 

@@ -213,3 +213,13 @@ test('leçon déjà faite : le serveur le dit, pas de « Terminer » à refaire'
   render(<Lesson id="a" onOpen={() => {}} />)
   expect(await screen.findByText('Leçon terminée')).toBeTruthy()
 })
+
+test("l'XP gagnée s'affiche sur le bouton de l'étape finie", async () => {
+  localStorage.clear()
+  const long = 'mot '.repeat(250)
+  vi.mocked(api.getLesson).mockResolvedValue({ ...lesson('a'), body_md: `## Partie 1\n${long}\n## Partie 2\n${long}` })
+  vi.mocked(api.completeStep).mockResolvedValueOnce({ ok: true, xp: 20 })
+  render(<Lesson id="a" onOpen={() => {}} />)
+  fireEvent.click(await screen.findByText('Page suivante →'))
+  expect(await screen.findByText('Leçon terminée · +20 XP')).toBeTruthy()
+})

@@ -140,6 +140,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   const [real, setReal] = useState<{ passed: boolean; output: string } | null>(null)
   const [done, setDone] = useState<string[]>(initiallyDone && kind ? [kind] : [])
   const [answered, setAnswered] = useState(0)
+  const [gained, setGained] = useState<Record<string, number>>({}) // XP de l'étape, montrée sur son bouton
   const answeredN = useRef(0) // compteur synchrone : deux réponses rapprochées n'en perdent pas une
   const [counted, setCounted] = useState(false) // cette page a fait compter la journée
   const [busy, setBusy] = useState(false)
@@ -150,7 +151,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   const [page, setPage] = useState<number | null>(null) // null : page sauvegardée de cette leçon
   const [whole, setWhole] = useState(() => { try { return localStorage.getItem('lecture-entiere') === '1' } catch { return false } })
   const mark = (k: StepKind) => les && completeStep(k, les.id)
-    .then(() => { setBanner(''); setDone((d) => (d.includes(k) ? d : [...d, k])) })
+    .then((r) => { setBanner(''); setDone((d) => (d.includes(k) ? d : [...d, k])); if (r.xp) setGained((g) => ({ ...g, [k]: r.xp! })) })
     .catch((e: Error) => setBanner(e.message))
   const showPage = (n: number) => {
     setPage(n)
@@ -336,13 +337,13 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
           <Recall lessonId={les.id} />
           {!whole && cur > 0 && <button className="btn ghost" onClick={() => goPage(cur - 1)}>← Page précédente</button>}
           <button className="btn" disabled={done.includes('lesson')} onClick={() => mark('lesson')}>
-            {done.includes('lesson') ? 'Leçon terminée' : 'Terminer la leçon'}
+            {done.includes('lesson') ? `Leçon terminée${gained.lesson ? ` · +${gained.lesson} XP` : ''}` : 'Terminer la leçon'}
           </button>
         </>
       )}
       {les.qcm.length > 0 && (whole || cur === last) && (
         <button className="btn ghost" disabled={done.includes('qcm') || answered < les.qcm.length} onClick={() => mark('qcm')}>
-          {done.includes('qcm') ? 'QCM validé' : 'Valider le QCM'}
+          {done.includes('qcm') ? `QCM validé${gained.qcm ? ` · +${gained.qcm} XP` : ''}` : 'Valider le QCM'}
         </button>
       )}
       {les.debug && (whole || cur === last) && (
