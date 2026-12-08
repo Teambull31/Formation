@@ -87,7 +87,8 @@ export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonI
   if (!q) {
     return (
       <section className="screen wrap">
-        <h1>Séance terminée</h1>
+        {/* dans la séance, les questions ne sont qu'une étape : « Séance terminée » invitait à s'arrêter avant cartes et leçon */}
+        <h1>{onContinue ? 'Questions faites ✓' : 'Séance terminée'}</h1>
         <div className="card" role="status">
           <h2>{right} / {qs.length} correctes</h2>
           <p className="note">{right === qs.length ? 'Sans faute, bravo !' : 'Les erreurs reviennent dans la boîte 1.'}</p>

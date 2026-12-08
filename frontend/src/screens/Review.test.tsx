@@ -109,3 +109,15 @@ test('erreur : correction tout de suite, explication du modèle quand elle arriv
   expect(await screen.findByText(/ls liste, il ne crée rien\./)).toBeTruthy()
   expect(api.explainQcm).toHaveBeenCalledWith('q1', 0)
 })
+
+test('dans la séance, la fin des questions ne dit pas « Séance terminée » : la suite est annoncée', async () => {
+  vi.mocked(api.getReviews).mockResolvedValue({ ...data, due: [], questions: [], ahead: [data.questions[0]] })
+  vi.mocked(api.answerQcm).mockResolvedValue({ correct: true, explanation: 'touch crée un fichier.', remedial_lesson_id: null })
+  render(<Review onOpen={() => {}} onContinue={() => {}} />)
+  fireEvent.click(await screen.findByText("Réviser 1 question d'avance"))
+  fireEvent.keyDown(window, { key: '2' })
+  expect(await screen.findByText(/touch crée un fichier/)).toBeTruthy()
+  await waitFor(() => { fireEvent.keyDown(window, { key: 'Enter' }); expect(screen.getByText('Questions faites ✓')).toBeTruthy() })
+  expect(screen.queryByText('Séance terminée')).toBeNull()
+  expect(screen.getByText('Continuer la séance : cartes →')).toBeTruthy()
+})
