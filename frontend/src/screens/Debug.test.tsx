@@ -46,3 +46,13 @@ test('deux essais ratés : l\'indice suivant est proposé', async () => {
   fireEvent.click(screen.getByText('Vérifier'))
   expect(await screen.findByText("Bloqué ? L'indice 1 est fait pour ça.")).toBeTruthy()
 })
+
+test('téléphone sans touche Tab : ⇥ +2 décale la ligne du curseur', () => {
+  render(<Debug lessonId="ci9" ex={{ ...ex, broken: 'a:\nb: 1' }} onSeen={() => {}} />)
+  const t = screen.getByRole('textbox') as HTMLTextAreaElement
+  t.setSelectionRange(4, 4)
+  fireEvent.click(screen.getByLabelText('Ajouter deux espaces'))
+  expect(t.value).toBe('a:\n  b: 1')
+  fireEvent.click(screen.getByLabelText('Retirer deux espaces'))
+  expect(t.value).toBe('a:\nb: 1')
+})

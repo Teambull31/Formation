@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { checkDebug, type DebugEx } from '../api'
+import { shiftLines } from '../shiftLines'
 
 // Débug : un fichier cassé, une panne déjà vue dans la leçon. Rien à installer : on répare ici, même sur téléphone.
 export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: string; ex: DebugEx; onSeen: () => void; onPassed?: () => void }) {
@@ -13,6 +14,14 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
   // chercher avant de voir la réponse fait retenir : l'extrait du cours est l'indice 1, puis du plus vague au plus précis
   const total = ex.hints.length + 1
   const edit = (v: string) => { setText(v); try { localStorage.setItem(key, v) } catch { /* facultatif */ } }
+  const area = useRef<HTMLTextAreaElement>(null)
+  const shift = (dir: 1 | -1) => {
+    const t = area.current
+    if (!t) return
+    const r = shiftLines(text, t.selectionStart, t.selectionEnd, dir)
+    edit(r.text)
+    requestAnimationFrame(() => { t.focus(); t.setSelectionRange(r.a, r.b) })
+  }
   const verify = () => {
     setBusy(true)
     checkDebug(lessonId, text)
@@ -35,7 +44,7 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
       {/* numéros de ligne : le symptôme et la piste disent « ligne 7 » ; sur téléphone, on ne compte pas */}
       <div className="code-wrap">
         <pre className="gutter" aria-hidden>{Array.from({ length: lines }, (_, i) => i + 1).join('\n')}</pre>
-        <textarea id={`dbg-${lessonId}`} className="area code-edit" rows={lines + 1}
+        <textarea ref={area} id={`dbg-${lessonId}`} className="area code-edit" rows={lines + 1}
           spellCheck={false} autoCapitalize="off" autoCorrect="off" value={text}
           onChange={(e) => edit(e.target.value)}
           onKeyDown={(e) => {
@@ -45,6 +54,12 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
             edit(text.slice(0, a) + '  ' + text.slice(t.selectionEnd))
             requestAnimationFrame(() => { t.selectionStart = t.selectionEnd = a + 2 })
           }} />
+      </div>
+      {/* pas de touche Tab sur téléphone : décaler la ligne du curseur (ou la sélection) de deux espaces */}
+      <div className="row toolbar">
+        <button className="chip" onMouseDown={(e) => e.preventDefault()} onClick={() => shift(-1)} aria-label="Retirer deux espaces">⇤ −2</button>
+        <button className="chip" onMouseDown={(e) => e.preventDefault()} onClick={() => shift(1)} aria-label="Ajouter deux espaces">⇥ +2</button>
+        <span className="time">décale la ligne du curseur</span>
       </div>
       <div className="row wrapf">
         <button className="btn term" disabled={busy} onClick={verify}>Vérifier</button>
