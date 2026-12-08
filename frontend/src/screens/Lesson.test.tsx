@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 vi.mock('../api', async (orig) => {
   const real = await orig<typeof import('../api')>()
-  return { ...real, getLesson: vi.fn(), getLessons: vi.fn() }
+  return { ...real, getLesson: vi.fn(), getLessons: vi.fn(), notePage: vi.fn(() => Promise.resolve({ counted: false })) }
 })
 import * as api from '../api'
 import Lesson from './Lesson'
@@ -158,4 +158,17 @@ test('annonce la panne de fin de leçon comme objectif, avant de lire', async ()
   vi.mocked(api.getLessons).mockResolvedValue(index)
   render(<Lesson id="a" onOpen={() => {}} />)
   expect(await screen.findByText('Objectif : à la fin, réparer « la CI qui ne démarre jamais » (ci.yml).')).toBeTruthy()
+})
+
+test('tourner une page fait compter la journée ; la reprise vient du serveur sur un autre appareil', async () => {
+  localStorage.clear()
+  const long = 'mot '.repeat(250)
+  vi.mocked(api.notePage).mockResolvedValue({ counted: true })
+  vi.mocked(api.getLesson).mockResolvedValue({ ...lesson('a'), body_md: `## Partie 1\n${long}\n## Partie 2\n${long}\n## Partie 3\n${long}`, page: 1 })
+  vi.mocked(api.getLessons).mockResolvedValue(index)
+  render(<Lesson id="a" onOpen={() => {}} />)
+  expect(await screen.findByText('Page 2 / 3')).toBeTruthy() // rien sur cet appareil : la page lue ailleurs
+  fireEvent.click(screen.getByText('Page suivante →'))
+  expect(api.notePage).toHaveBeenCalledWith('a', 2)
+  expect(await screen.findByText('Page lue : la journée compte ✓')).toBeTruthy()
 })

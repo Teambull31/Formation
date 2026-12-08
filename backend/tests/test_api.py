@@ -659,3 +659,14 @@ def test_rephrase_without_ollama_falls_back_to_definitions_from_elsewhere(client
     # la page contient déjà la phrase de définition : rien de neuf à proposer
     page = "Un **runner** exécute les jobs du pipeline sur une machine dédiée."
     assert client.post("/api/lesson/l1/rephrase", json={"text": page}).status_code == 503
+
+
+def test_lesson_page_counts_the_day_once_and_resumes_on_another_device(remote_client):
+    c = remote_client  # lu sur le téléphone
+    page = lambda n: c.post("/api/lesson/l1/page", json={"page": n}).json()
+    assert page(0) == {"counted": False}  # ouvrir n'est pas lire
+    assert page(1) == {"counted": True}  # une page tournée : la journée compte
+    assert page(2) == {"counted": False}  # déjà comptée aujourd'hui, mais la progression avance
+    assert page(1) == {"counted": False}  # revenir en arrière ne recule pas la reprise
+    assert c.get("/api/lesson/l1").json()["page"] == 2
+    assert c.post("/api/lesson/zz/page", json={"page": 1}).status_code == 404

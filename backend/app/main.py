@@ -75,6 +75,10 @@ class OralIn(BaseModel):
     transcript: str = Field(max_length=2000)
 
 
+class PageIn(BaseModel):
+    page: int = Field(ge=0, le=500)  # index de la page atteinte, 0 = première
+
+
 class DebugIn(BaseModel):
     text: str = Field(max_length=50_000)
 
@@ -404,15 +408,28 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         raise HTTPException(404, "Fiche inconnue")
 
     @app.get("/api/lesson/{lesson_id}")
-    def lesson(lesson_id: str):
+    def lesson(lesson_id: str, db=Depends(get_db)):
         d, _, les = find_lesson(lesson_id)
         return {
             "id": les.id, "title": les.title, "minutes": les.minutes, "body_md": les.body_md,
+            "page": int(setting(db, f"page_max:{les.id}") or 0),  # reprise sur un autre appareil
             "qcm": [{"id": q.id, "text": q.text, "options": q.options} for q in les.qcm],
             "tp": {"id": les.tp.id, "title": les.tp.title, "instructions_md": les.tp.instructions_md,
                    "timeout_s": les.tp.timeout_s, "real": (d / "lessons" / "_real.sh").is_file()} if les.tp else None,
             "debug": debug_payload(les.debug) if les.debug else None,
         }
+
+    @app.post("/api/lesson/{lesson_id}/page")
+    def lesson_page(lesson_id: str, body: PageIn, db=Depends(get_db)):
+        """Une page de plus lue compte : la journée (la série tient) et la reprise, d'un appareil à l'autre."""
+        _, _, les = find_lesson(lesson_id)
+        key = f"page_max:{les.id}"
+        if body.page <= int(setting(db, key) or 0):
+            return {"counted": False}  # relire ou revenir en arrière ne fait pas progresser
+        put(db, key, str(body.page))
+        new = db.execute("INSERT OR IGNORE INTO activity_days(day) VALUES (?)", (date.today().isoformat(),)).rowcount == 1
+        db.commit()
+        return {"counted": new}
 
     def debug_payload(d) -> dict:  # jamais la version réparée : c'est la réponse
         return {"title": d.title, "file": d.file, "symptom": d.symptom, "seen_in": d.seen_in, "hints": d.hints, "broken": d.broken}

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import {
-  answerQcm, audioUrl, getGlossary, markUnclear, rephrase, type GlossEntry, checkTp, realTp, completeStep, getHint, getLesson, getFiche, getLessons, isForbidden, startTp,
+  answerQcm, audioUrl, getGlossary, markUnclear, rephrase, type GlossEntry, checkTp, realTp, completeStep, getHint, getLesson, getFiche, getLessons, isForbidden, notePage, startTp,
   type Lesson as L, type LessonIndex, type QcmResult, type StepKind,
 } from '../api'
 import { renderLesson } from '../renderLesson'
@@ -137,6 +137,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   const [real, setReal] = useState<{ passed: boolean; output: string } | null>(null)
   const [done, setDone] = useState<string[]>(initiallyDone && kind ? [kind] : [])
   const [answered, setAnswered] = useState(0)
+  const [counted, setCounted] = useState(false) // cette page a fait compter la journée
   const [busy, setBusy] = useState(false)
   const denied = useCallback(() => setLocal(false), [])
   const [dir, setDir] = useState('.') // TP sub-directory of the workspace, from /start
@@ -148,15 +149,15 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
     setPage(n)
     window.scrollTo(0, 0)
     try { if (les) localStorage.setItem(`page:${les.id}`, String(n)) } catch { /* facultatif */ }
+    // une page de plus lue (ou écoutée) fait compter la journée, comme trois cartes ; hors ligne, tant pis
+    if (les) notePage(les.id, n).then((r) => { if (r.counted) setCounted(true) }).catch(() => {})
   }
   const goPage = (n: number) => {
     if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel()
     setReading(false)
     all.current = false
     setReadingAll(false)
-    setPage(n)
-    window.scrollTo(0, 0)
-    try { if (les) localStorage.setItem(`page:${les.id}`, String(n)) } catch { /* facultatif */ }
+    showPage(n)
   }
   const [reading, setReading] = useState(false)
   const [other, setOther] = useState<{ page: number; text: string } | null>(null) // « explique autrement »
@@ -246,7 +247,8 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   const tp = les.tp
   const pages = splitPages(les.body_md)
   const last = pages.length - 1
-  const saved = () => { try { return Number(localStorage.getItem(`page:${les.id}`)) || 0 } catch { return 0 } }
+  // reprise : la page de cet appareil, sinon la plus loin atteinte ailleurs (commencée sur le téléphone, finie sur le PC)
+  const saved = () => { try { const v = localStorage.getItem(`page:${les.id}`); return v === null ? les.page ?? 0 : Number(v) || 0 } catch { return les.page ?? 0 } }
   // étape TP (séance, notification du samedi) : droit à la dernière page, où il se trouve (le QCM, lui, est réparti entre les pages)
   const cur = Math.max(0, Math.min(page ?? (focus ? bestPage(pages, focus) : kind === 'tp' ? last : saved()), last))
   const at = order.findIndex((l) => l.id === les.id) // -1 for remedial lessons outside the catalogue
@@ -256,6 +258,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   return (
     <section className="screen wrap">
       {banner && <p className="fb" role="alert">{banner}</p>}
+      {counted && <p className="fb ok" role="status">Page lue : la journée compte ✓</p>}
       <h1>{les.title}</h1>
       <p className="time">{les.minutes} min</p>
       {/* un but concret avant de lire : la panne de fin de leçon, qu'on lit pour pouvoir la réparer */}

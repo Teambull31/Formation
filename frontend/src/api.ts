@@ -58,6 +58,7 @@ export interface Quest {
 }
 export interface Lesson {
   id: string; title: string; minutes: number; body_md: string
+  page?: number // page la plus loin atteinte, tous appareils confondus
   qcm: { id: string; text: string; options: string[] }[]
   tp: { id: string; title: string; instructions_md: string; timeout_s: number; real?: boolean } | null
   debug?: DebugEx | null
@@ -113,6 +114,8 @@ export const startTp = (tpId: string) =>
   call<{ dir: string }>('POST', `/api/tp/${encodeURIComponent(tpId)}/start`)
 export const checkTp =(tpId: string) =>
   call<{ passed: boolean; output: string }>('POST', `/api/tp/${encodeURIComponent(tpId)}/check`)
+export const notePage = (lessonId: string, page: number) =>
+  call<{ counted: boolean }>('POST', `/api/lesson/${encodeURIComponent(lessonId)}/page`, { page })
 export const checkDebug = (lessonId: string, text: string) =>
   call<{ passed: boolean; output: string }>('POST', `/api/debug/${encodeURIComponent(lessonId)}`, { text })
 export interface DebugItem extends DebugEx { lesson_id: string; lesson_title: string; passed: boolean }
