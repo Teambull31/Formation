@@ -32,6 +32,7 @@ test('édite le fichier cassé, vérifie, révèle les indices un par un', async
   fireEvent.click(screen.getByText('Vérifier'))
   await waitFor(() => expect(onPassed).toHaveBeenCalled())
   expect(screen.getByText('Réparé. +30 XP · devenue une carte, elle reviendra dans tes révisions.')).toBeTruthy() // la récompense se voit tout de suite
+  expect(screen.getByText('À retenir : deux')).toBeTruthy() // le pourquoi, dit juste après la réussite
   expect(api.checkDebug).toHaveBeenCalledWith('ci1', 'a:\n  b: 1\n')
   expect(localStorage.getItem('debug:ci1')).toBeNull() // réparé : on repartira du fichier cassé
 })

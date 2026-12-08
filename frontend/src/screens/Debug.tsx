@@ -54,7 +54,9 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
       {hints > 0 && <p className="note">Indice 1 : vu dans la leçon, « {ex.seen_in} » <button className="btn ghost" onClick={onSeen}>Revoir</button></p>}
       {ex.hints.slice(0, Math.max(0, hints - 1)).map((h, i) => <p key={i} className="note">Indice {i + 2} : {h}</p>)}
       {fails >= 2 && hints < total && !res?.passed && <p className="note">Bloqué ? L'indice {hints + 1} est fait pour ça.</p>}
-      {res && <><p role="status" className={res.passed ? 'fb ok' : undefined}>{res.passed ? `Réparé.${res.xp ? ` +${res.xp} XP · devenue une carte, elle reviendra dans tes révisions.` : ''}` : 'Pas encore.'}</p><pre className="out">{res.output}</pre></>}
+      {res && <><p role="status" className={res.passed ? 'fb ok' : undefined}>{res.passed ? `Réparé.${res.xp ? ` +${res.xp} XP · devenue une carte, elle reviendra dans tes révisions.` : ''}` : 'Pas encore.'}</p><pre className="out">{res.output}</pre>
+        {/* réussi, même à tâtons : la règle dite tout de suite fixe le pourquoi (indice du milieu = la cause, comme la carte) */}
+        {res.passed && <p className="note">À retenir : {ex.hints[Math.floor(ex.hints.length / 2)]}</p>}</>}
     </div>
   )
 }
