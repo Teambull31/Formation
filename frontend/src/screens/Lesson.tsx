@@ -95,24 +95,27 @@ function Catalog({ onOpen }: { onOpen: (id: string) => void }) {
       .catch((e: Error) => setErr(e.message))
   if (err) return <section className="screen wrap"><p className="note" role="alert">{err}</p></section>
   if (!mods) return <section className="screen wrap"><p className="note">Chargement…</p></section>
+  const nxt = mods.flatMap((m) => m.lessons).find((l) => l.next)
   return (
     <section className="screen wrap">
       <h1>Leçons</h1>
+      {/* une seule suite proposée ; les modules hors de la leçon en cours restent repliés (pas un mur de 67 boutons) */}
+      {nxt && <button className="btn term" onClick={() => onOpen(nxt.id)}>▶ Continuer : {nxt.title} · {nxt.minutes} min</button>}
       {mods.some((m) => m.fiche) && (
         <button className="btn" onClick={() => saveFiches(mods.filter((m) => m.fiche).map((m) => m.id), 'fiches-revision.html')}>
           Télécharger toutes les fiches de révision
         </button>
       )}
       {mods.map((m) => (
-        <div className="card" key={m.id}>
-          <h2>{m.title}</h2>
+        <details className="card" key={m.id} open={m.lessons.some((l) => l.next)}>
+          <summary><b>{m.title}</b> · {m.lessons.filter((l) => l.done).length}/{m.lessons.length} ✓</summary>
           {m.fiche && (
             <button className="btn ghost" onClick={() => saveFiches([m.id], `fiche-${m.id}.html`)}>Fiche de révision ⬇</button>
           )}
           {m.lessons.map((l) => (
-            <button key={l.id} className="btn ghost" onClick={() => onOpen(l.id)}>{l.title} · {l.minutes} min</button>
+            <button key={l.id} className="btn ghost" onClick={() => onOpen(l.id)}>{l.done ? '✓ ' : ''}{l.title} · {l.minutes} min</button>
           ))}
-        </div>
+        </details>
       ))}
     </section>
   )

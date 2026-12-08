@@ -24,6 +24,7 @@ from app.db import connect
 from app.gacha import NoTokens, pull
 from app.interview import keyword_grade, load_questions, norm
 from app import debug as debuglib, learn, portfolio, push
+from app.notify import next_lesson
 from app.tp import child_env
 from app.progress import award_xp, get_profile, level_for_xp
 from app.quests import (XP, Quest, advanced, announce_rest, applicable_kinds, build_daily_quest, complete_step, current_streak,
@@ -395,9 +396,13 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         return {"ok": True}
 
     @app.get("/api/lessons")
-    def lessons():
+    def lessons(db=Depends(get_db)):
+        # ✓ et « Continuer » : le catalogue montre où on en est au lieu d'un mur de 67 leçons
+        done = {r[0] for r in db.execute("SELECT lesson_id FROM quest_steps WHERE kind = 'lesson' AND done = 1")}
+        nxt = next_lesson(db, [m for _, m in modules()])
         return [{"id": m.id, "title": m.title, "fiche": m.fiche_md is not None,
-                 "lessons": [{"id": les.id, "title": les.title, "minutes": les.minutes} for les in m.lessons]}
+                 "lessons": [{"id": les.id, "title": les.title, "minutes": les.minutes, "done": les.id in done,
+                              "next": nxt is not None and les.id == nxt.id} for les in m.lessons]}
                 for _, m in modules()]
 
     @app.get("/api/fiche/{module_id}")

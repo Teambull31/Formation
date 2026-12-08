@@ -172,3 +172,18 @@ test('tourner une page fait compter la journée ; la reprise vient du serveur su
   expect(api.notePage).toHaveBeenCalledWith('a', 2)
   expect(await screen.findByText('Page lue : la journée compte ✓')).toBeTruthy()
 })
+
+test('catalogue : « Continuer » vers la suite, ✓ sur les leçons faites, autres modules repliés', async () => {
+  vi.mocked(api.getLessons).mockResolvedValue([
+    { id: 'm1', title: 'M1', fiche: false, lessons: [{ id: 'a', title: 'A', minutes: 5, done: true }, { id: 'b', title: 'B', minutes: 7, next: true }] },
+    { id: 'm2', title: 'M2', fiche: false, lessons: [{ id: 'c', title: 'C', minutes: 5 }] },
+  ])
+  const onOpen = vi.fn()
+  render(<Lesson id={null} onOpen={onOpen} />)
+  fireEvent.click(await screen.findByText('▶ Continuer : B · 7 min'))
+  expect(onOpen).toHaveBeenCalledWith('b')
+  expect(screen.getByText('✓ A · 5 min')).toBeTruthy()
+  const [m1, m2] = Array.from(document.querySelectorAll('details'))
+  expect([m1.open, m2.open]).toEqual([true, false])
+  expect(m1.querySelector('summary')?.textContent).toBe('M1 · 1/2 ✓')
+})

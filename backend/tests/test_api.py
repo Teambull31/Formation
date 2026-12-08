@@ -670,3 +670,13 @@ def test_lesson_page_counts_the_day_once_and_resumes_on_another_device(remote_cl
     assert page(1) == {"counted": False}  # revenir en arrière ne recule pas la reprise
     assert c.get("/api/lesson/l1").json()["page"] == 2
     assert c.post("/api/lesson/zz/page", json={"page": 1}).status_code == 404
+
+
+def test_lessons_index_marks_done_and_next(client):
+    c = client
+    flat = lambda: {les["id"]: (les["done"], les["next"]) for m in c.get("/api/lessons").json() for les in m["lessons"]}
+    assert not any(d or n for d, n in flat().values())  # rien de fait : pas de « Continuer » (la Quête guide)
+    c.post("/api/quest/step", json={"kind": "lesson", "lesson_id": "l1"})
+    marks = flat()
+    assert marks["l1"] == (True, False)
+    assert [lid for lid, (_, n) in marks.items() if n] == ["l2"]  # la suivante du même module

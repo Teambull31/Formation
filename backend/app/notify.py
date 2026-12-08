@@ -35,13 +35,13 @@ def question_of_day(db, content: Path, today) -> str | None:
     return None
 
 
-def next_lesson(db, mods: list) -> str | None:
-    """Titre de la leçon suivante dans le module de la dernière leçon terminée (la quête suit ce module)."""
+def next_lesson(db, mods: list):
+    """Leçon suivante dans le module de la dernière leçon terminée (la quête suit ce module), ou None."""
     last = db.execute("SELECT lesson_id FROM quest_steps WHERE kind = 'lesson' AND done = 1 ORDER BY day DESC, rowid DESC LIMIT 1").fetchone()
     done = {r[0] for r in db.execute("SELECT lesson_id FROM quest_steps WHERE kind = 'lesson' AND done = 1")}
     for m in mods:
         if last and any(les.id == last[0] for les in m.lessons):
-            return next((les.title for les in m.lessons if les.id not in done), None)
+            return next((les for les in m.lessons if les.id not in done), None)
     return None
 
 
@@ -54,8 +54,9 @@ def main() -> int:
         line = today_line(db, load_plan(content), today)
     except (OSError, ValueError):  # plan illisible : le rappel part quand même
         line = None
+    nxt = next_lesson(db, modules(content))
     n = remind(db, today, current_streak(db, today), plan_line=line, hour=now.hour,
-               question=question_of_day(db, content, today), next_lesson=next_lesson(db, modules(content)))
+               question=question_of_day(db, content, today), next_lesson=nxt.title if nxt else None)
     n += weekly_digest(db, today, hour=now.hour)
     n += streak_saver(db, today, current_streak(db, today), hour=now.hour)
     n += tp_digest(db, today, [lid for m in modules(content) for lid in pending_tps(db, m)], hour=now.hour)

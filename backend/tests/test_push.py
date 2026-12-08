@@ -229,4 +229,4 @@ def test_next_lesson_follows_module_of_last_lesson_done(db):
             N(lessons=[N(id="ci1", title="CI 1"), N(id="ci2", title="CI 2"), N(id="ci3", title="CI 3")])]
     assert next_lesson(db, mods) is None
     db.execute("INSERT INTO quest_steps VALUES ('2026-11-21', 'lesson', 'ci1', 1), ('2026-11-22', 'lesson', 'ci2', 1)")
-    assert next_lesson(db, mods) == "CI 3"
+    assert next_lesson(db, mods).title == "CI 3"
