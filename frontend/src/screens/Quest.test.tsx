@@ -63,6 +63,20 @@ test('« Ma séance du jour » commence par les révisions, puis la première é
   expect(onStart).toHaveBeenCalledWith('ci4', 'qcm', false)
 })
 
+test('révisions faites : la ligne dit la fin, le reste attend demain, la séance passe à la leçon', async () => {
+  vi.mocked(api.getQuest).mockResolvedValue({ day: '2026-12-09', imposed_topic: null, bonus: null, pending_tp: [], suggestions: [], pace: 'fast',
+    steps: [{ kind: 'lesson' as const, lesson_id: 'ci4', minutes: 6, xp: 20, done: false }], review: { due: 20, done: true } })
+  vi.mocked(api.getTeam).mockResolvedValue({ xp: 0, level: 1, rank: 'R', rank_capped: false, skills: {}, skill_levels: {}, tokens: 0, streak: 0, inventory: [] } as never)
+  vi.mocked(api.getReviews).mockResolvedValue({ due: ['q1'], questions: [{ id: 'q1' }], boxes: [], intervals: [] } as never)
+  vi.mocked(api.getPushKey).mockResolvedValue({ key: 'k', subscribed: true, hour: 19 })
+  vi.mocked(api.getPlan).mockResolvedValue({ started: false, start: null, today: null, days: [], late: 0 })
+  render(<Quest onStart={() => {}} onGo={() => {}} />)
+  expect(await screen.findByText('Révisions du jour · faites')).toBeTruthy() // pas « 20 à revoir … fait »
+  expect(screen.getByText('+15 XP gagnés · les 20 autres attendent demain')).toBeTruthy()
+  expect(screen.getByText('Réviser encore')).toBeTruthy()
+  expect(screen.getByText(/Ma séance du jour · Leçon ci4 \(≈ 6 min\)/)).toBeTruthy()
+})
+
 test('objectif daté : affiché sur l\'accueil avec son rythme, hors du bloc replié', async () => {
   vi.mocked(api.getQuest).mockResolvedValue({ day: '2026-11-26', imposed_topic: null, bonus: null, pending_tp: [], suggestions: [], review: null,
     steps: [{ kind: 'lesson', lesson_id: 'tf1', minutes: 10, xp: 20, done: false }] })
