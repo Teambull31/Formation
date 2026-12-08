@@ -49,6 +49,11 @@ class Lesson:
     tp: Tp | None
     debug: Debug | None = None
 
+    @property
+    def read_min(self) -> int:
+        # vrai temps de lecture (≈ 180 mots/min, comme l'écran de leçon) : un petit chiffre juste aide à démarrer
+        return max(1, round(len(self.body_md.split()) / 180))
+
 
 @dataclass
 class Module:

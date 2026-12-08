@@ -406,7 +406,7 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         done = {r[0] for r in db.execute("SELECT lesson_id FROM quest_steps WHERE kind = 'lesson' AND done = 1")}
         nxt = next_lesson(db, [m for _, m in modules()])
         return [{"id": m.id, "title": m.title, "fiche": m.fiche_md is not None,
-                 "lessons": [{"id": les.id, "title": les.title, "minutes": les.minutes, "done": les.id in done,
+                 "lessons": [{"id": les.id, "title": les.title, "minutes": les.minutes, "read_min": les.read_min, "done": les.id in done,
                               "next": nxt is not None and les.id == nxt.id} for les in m.lessons]}
                 for _, m in modules()]
 
@@ -421,7 +421,7 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
     def lesson(lesson_id: str, db=Depends(get_db)):
         d, _, les = find_lesson(lesson_id)
         return {
-            "id": les.id, "title": les.title, "minutes": les.minutes, "body_md": les.body_md,
+            "id": les.id, "title": les.title, "minutes": les.minutes, "read_min": les.read_min, "body_md": les.body_md,
             "page": int(setting(db, f"page_max:{les.id}") or 0),  # reprise sur un autre appareil
             "qcm": [{"id": q.id, "text": q.text, "options": q.options} for q in les.qcm],
             "tp": {"id": les.tp.id, "title": les.tp.title, "instructions_md": les.tp.instructions_md,

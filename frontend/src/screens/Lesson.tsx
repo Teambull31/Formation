@@ -100,7 +100,7 @@ function Catalog({ onOpen }: { onOpen: (id: string) => void }) {
     <section className="screen wrap">
       <h1>Leçons</h1>
       {/* une seule suite proposée ; les modules hors de la leçon en cours restent repliés (pas un mur de 67 boutons) */}
-      {nxt && <button className="btn term" onClick={() => onOpen(nxt.id)}>▶ Continuer : {nxt.title} · {nxt.minutes} min</button>}
+      {nxt && <button className="btn term" onClick={() => onOpen(nxt.id)}>▶ Continuer : {nxt.title} · {nxt.read_min ? `lecture ≈ ${nxt.read_min} min` : `${nxt.minutes} min`}</button>}
       {mods.some((m) => m.fiche) && (
         <button className="btn" onClick={() => saveFiches(mods.filter((m) => m.fiche).map((m) => m.id), 'fiches-revision.html')}>
           Télécharger toutes les fiches de révision
@@ -265,7 +265,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
       {banner && <p className="fb" role="alert">{banner}</p>}
       {counted && <p className="fb ok" role="status">Page lue : la journée compte ✓</p>}
       <h1>{les.title}</h1>
-      <p className="time">{les.minutes} min</p>
+      <p className="time">{les.read_min ? `lecture ≈ ${les.read_min} min` : `${les.minutes} min`}</p>
       {/* un but concret avant de lire : la panne de fin de leçon, qu'on lit pour pouvoir la réparer */}
       {les.debug && !done.includes('lesson') && <p className="note">Objectif : à la fin, réparer « {les.debug.title} » ({les.debug.file}).</p>}
       {les.qcm.length > 0 && !done.includes('lesson') && (!kind || kind === 'lesson') && <PreQuestions qs={les.qcm} />}

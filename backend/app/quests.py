@@ -43,8 +43,8 @@ def _is_done(db: sqlite3.Connection, kind: str, lesson_id: str) -> bool:
     ).fetchone() is not None
 
 
-def _step(db: sqlite3.Connection, kind: str, lesson_id: str) -> Step:
-    return Step(kind, lesson_id, MINUTES[kind], XP[kind], _is_done(db, kind, lesson_id))
+def _step(db: sqlite3.Connection, kind: str, lesson_id: str, minutes: int | None = None) -> Step:
+    return Step(kind, lesson_id, minutes or MINUTES[kind], XP[kind], _is_done(db, kind, lesson_id))
 
 
 def applicable_kinds(lesson, local: bool = True) -> tuple[str, ...]:
@@ -79,7 +79,7 @@ def build_daily_quest(db: sqlite3.Connection, module: Module, today: date, minut
     if not todo:
         return Quest(today, [], None, topic)
     i = todo[0]
-    steps = [_step(db, k, ids[i]) for k in kinds[i]]
+    steps = [_step(db, k, ids[i], module.lessons[i].read_min if k == "lesson" else None) for k in kinds[i]]
     bonus = _step(db, "bonus", ids[i + 1]) if minutes >= 60 and i + 1 < len(ids) else None
     return Quest(today, steps, bonus, topic)
 

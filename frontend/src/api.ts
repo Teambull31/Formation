@@ -57,7 +57,7 @@ export interface Quest {
   away?: number; plan_late?: number // retour après une pause
 }
 export interface Lesson {
-  id: string; title: string; minutes: number; body_md: string
+  id: string; title: string; minutes: number; read_min?: number; body_md: string
   page?: number // page la plus loin atteinte, tous appareils confondus
   qcm: { id: string; text: string; options: string[] }[]
   tp: { id: string; title: string; instructions_md: string; timeout_s: number; real?: boolean } | null
@@ -79,7 +79,7 @@ export const getQuest = (minutes: 30 | 60 = 30) => call<Quest>('GET', `/api/ques
 export const completeStep = (kind: StepKind, lesson_id: string) => call<Ok>('POST', '/api/quest/step', { kind, lesson_id })
 export const announceRest = () => call<Ok>('POST', '/api/rest')
 export const setTopic = (topic: string | null) => call<Ok>('POST', '/api/topic', { topic })
-export interface LessonIndex { id: string; title: string; fiche: boolean; lessons: { id: string; title: string; minutes: number; done?: boolean; next?: boolean }[] }
+export interface LessonIndex { id: string; title: string; fiche: boolean; lessons: { id: string; title: string; minutes: number; read_min?: number; done?: boolean; next?: boolean }[] }
 export const getLessons = () => call<LessonIndex[]>('GET', '/api/lessons')
 export interface Fiche { id: string; title: string; body_md: string }
 export const getFiche = (id: string) => call<Fiche>('GET', `/api/fiche/${encodeURIComponent(id)}`)

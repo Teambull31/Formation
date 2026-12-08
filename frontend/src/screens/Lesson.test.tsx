@@ -176,12 +176,12 @@ test('tourner une page fait compter la journée ; la reprise vient du serveur su
 
 test('catalogue : « Continuer » vers la suite, ✓ sur les leçons faites, autres modules repliés', async () => {
   vi.mocked(api.getLessons).mockResolvedValue([
-    { id: 'm1', title: 'M1', fiche: false, lessons: [{ id: 'a', title: 'A', minutes: 5, done: true }, { id: 'b', title: 'B', minutes: 7, next: true }] },
+    { id: 'm1', title: 'M1', fiche: false, lessons: [{ id: 'a', title: 'A', minutes: 5, done: true }, { id: 'b', title: 'B', minutes: 7, read_min: 2, next: true }] },
     { id: 'm2', title: 'M2', fiche: false, lessons: [{ id: 'c', title: 'C', minutes: 5 }] },
   ])
   const onOpen = vi.fn()
   render(<Lesson id={null} onOpen={onOpen} />)
-  fireEvent.click(await screen.findByText('▶ Continuer : B · 7 min'))
+  fireEvent.click(await screen.findByText('▶ Continuer : B · lecture ≈ 2 min')) // le temps de lire, pas 7 min de leçon+QCM+TP
   expect(onOpen).toHaveBeenCalledWith('b')
   expect(screen.getByText('✓ A · 5 min')).toBeTruthy()
   const [m1, m2] = Array.from(document.querySelectorAll('details'))

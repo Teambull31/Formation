@@ -26,11 +26,16 @@ def finish_all(db, demo, day, lesson="l1"):
         complete_step(db, day, k, lesson, "demo")
 
 
-def test_default_quest_has_three_steps_30min(db, demo):
+def test_default_quest_has_three_steps(db, demo):
     q = build_daily_quest(db, demo, D1)
     assert [s.kind for s in q.steps] == ["lesson", "qcm", "tp"]
-    assert sum(s.minutes for s in q.steps) == 30 and q.bonus is None
+    assert [s.minutes for s in q.steps] == [demo.lessons[0].read_min, 5, 15] and q.bonus is None
     assert [s.xp for s in q.steps] == [20, 40, 80]
+
+
+def test_lesson_step_shows_real_reading_time(db, demo):
+    demo.lessons[0].body_md = "mot " * 900  # 900 mots ≈ 5 min, pas le forfait de 10
+    assert build_daily_quest(db, demo, D1).steps[0].minutes == 5
 
 
 def test_60min_adds_bonus(db, demo):
