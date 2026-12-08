@@ -411,9 +411,19 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
             "qcm": [{"id": q.id, "text": q.text, "options": q.options} for q in les.qcm],
             "tp": {"id": les.tp.id, "title": les.tp.title, "instructions_md": les.tp.instructions_md,
                    "timeout_s": les.tp.timeout_s, "real": (d / "lessons" / "_real.sh").is_file()} if les.tp else None,
-            "debug": {"title": les.debug.title, "file": les.debug.file, "symptom": les.debug.symptom,
-                      "seen_in": les.debug.seen_in, "hints": les.debug.hints, "broken": les.debug.broken} if les.debug else None,
+            "debug": debug_payload(les.debug) if les.debug else None,
         }
+
+    def debug_payload(d) -> dict:  # jamais la version réparée : c'est la réponse
+        return {"title": d.title, "file": d.file, "symptom": d.symptom, "seen_in": d.seen_in, "hints": d.hints, "broken": d.broken}
+
+    @app.get("/api/debug")
+    def debug_list(db=Depends(get_db)):
+        """Les pannes des leçons déjà lues, dans l'ordre du cours : on ne débugue que ce qu'on a vu."""
+        done = {r[0] for r in db.execute("SELECT lesson_id FROM quest_steps WHERE kind = 'lesson' AND done = 1")}
+        return [{"lesson_id": les.id, "lesson_title": les.title,
+                 "passed": setting(db, f"debug_passed:{les.id}") is not None, **debug_payload(les.debug)}
+                for _, m in modules() for les in m.lessons if les.id in done and les.debug]
 
     @app.post("/api/debug/{lesson_id}")
     def debug_check(lesson_id: str, body: DebugIn, db=Depends(get_db)):

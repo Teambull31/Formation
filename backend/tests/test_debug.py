@@ -71,3 +71,23 @@ def test_debug_endpoint_works_from_phone_and_awards_xp_once(tmp_path):
     assert c.post("/api/debug/l1", json={"text": FIXED}).json()["passed"] is True
     assert c.post("/api/debug/l1", json={"text": FIXED}).json()["passed"] is True
     assert xp() == before + 30
+
+
+def test_debug_list_only_lessons_already_read(tmp_path):
+    import json
+    from tests.conftest import app_client
+
+    c = app_client(tmp_path, "192.168.1.20")
+    d = tmp_path / "content" / "modules" / "demo" / "lessons" / "l1.debug"
+    d.mkdir()
+    seen = (d.parent / "l1.md").read_text(encoding="utf-8").split("\n")[0]
+    (d / "debug.json").write_text(json.dumps({"title": "t", "file": "ci.yml", "symptom": "s", "seen_in": seen, "hints": ["h"]}))
+    (d / "casse").write_text(FIXED.replace('"3.10"', "3.10"))
+    (d / "repare").write_text(FIXED)
+    assert c.get("/api/debug").json() == []  # leçon pas lue : sa panne n'est pas encore proposée
+    c.post("/api/quest/step", json={"kind": "lesson", "lesson_id": "l1"})
+    [item] = c.get("/api/debug").json()
+    assert (item["lesson_id"], item["passed"], item["file"]) == ("l1", False, "ci.yml")
+    assert set(item) == {"lesson_id", "lesson_title", "passed", "title", "file", "symptom", "seen_in", "hints", "broken"}  # pas la réponse
+    c.post("/api/debug/l1", json={"text": FIXED})
+    assert c.get("/api/debug").json()[0]["passed"] is True

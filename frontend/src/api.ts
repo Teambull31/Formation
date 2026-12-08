@@ -115,6 +115,8 @@ export const checkTp =(tpId: string) =>
   call<{ passed: boolean; output: string }>('POST', `/api/tp/${encodeURIComponent(tpId)}/check`)
 export const checkDebug = (lessonId: string, text: string) =>
   call<{ passed: boolean; output: string }>('POST', `/api/debug/${encodeURIComponent(lessonId)}`, { text })
+export interface DebugItem extends DebugEx { lesson_id: string; lesson_title: string; passed: boolean }
+export const getDebugs = () => call<DebugItem[]>('GET', '/api/debug')
 export const realTp = (tpId: string) =>
   call<{ passed: boolean; output: string }>('POST', `/api/tp/${encodeURIComponent(tpId)}/real`)
 export interface Card { id: string; lesson_id: string; kind: 'piege' | 'terme' | 'panne'; front: string; back: string; box: number | null; choices?: string[] | null }

@@ -20,10 +20,11 @@ test('édite le fichier cassé, vérifie, révèle les indices un par un', async
   const area = screen.getByLabelText('ci.yml') as HTMLTextAreaElement
   expect(area.value).toBe(ex.broken)
   fireEvent.change(area, { target: { value: 'a:\n  b: 1\n' } })
+  expect(localStorage.getItem('debug:ci1')).toBe('a:\n  b: 1\n') // brouillon gardé tant que ce n'est pas réparé
   fireEvent.click(screen.getByText('Indice 1/2'))
   expect(screen.getByText('Indice 1 : un')).toBeTruthy()
   fireEvent.click(screen.getByText('Vérifier'))
   await waitFor(() => expect(onPassed).toHaveBeenCalled())
   expect(api.checkDebug).toHaveBeenCalledWith('ci1', 'a:\n  b: 1\n')
-  expect(localStorage.getItem('debug:ci1')).toBe('a:\n  b: 1\n')
+  expect(localStorage.getItem('debug:ci1')).toBeNull() // réparé : on repartira du fichier cassé
 })

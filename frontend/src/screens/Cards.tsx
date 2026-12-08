@@ -7,7 +7,7 @@ import { renderLesson } from '../renderLesson'
 import Panne from './Panne'
 
 // Cartes mémoire des leçons terminées : on se répond de tête, puis on dit honnêtement si on savait.
-export default function Cards({ onOpen, onContinue, limit }: { onOpen: (lessonId: string) => void; onContinue?: () => void; limit?: number }) {
+export default function Cards({ onOpen, onContinue, onDebug, limit }: { onOpen: (lessonId: string) => void; onContinue?: () => void; onDebug?: () => void; limit?: number }) {
   const [data, setData] = useState<C | null>(null)
   const [queue, setQueue] = useState<Card[]>([])
   const [shown, setShown] = useState(false)
@@ -92,6 +92,7 @@ export default function Cards({ onOpen, onContinue, limit }: { onOpen: (lessonId
           <p className="note">Les cartes reviennent après 1, 2, 4, 7, 14, 30 puis 60 jours.</p>
           {/* après un petit bloc (« J'ai 2 min », séance) : un pas concret vers la leçon, pas « la suite » entière */}
           {onContinue && <button className="btn term" onClick={onContinue}>{limit ? 'Encore 3 min ? Une page de la leçon du jour →' : 'Continuer la séance : leçon du jour →'}</button>}
+          {onDebug && <button className="btn ghost" onClick={onDebug}>Ou répare un fichier cassé →</button>}
           <button className="btn ghost" onClick={() => setTries((n) => n + 1)}>Actualiser</button>
         </div>
       )}

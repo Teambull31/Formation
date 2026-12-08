@@ -12,7 +12,12 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
   const verify = () => {
     setBusy(true)
     checkDebug(lessonId, text)
-      .then((r) => { setRes(r); if (r.passed) onPassed?.() })
+      .then((r) => {
+        setRes(r)
+        if (!r.passed) return
+        try { localStorage.removeItem(key) } catch { /* facultatif */ } // réparé : la prochaine fois, on repart du fichier cassé
+        onPassed?.()
+      })
       .catch((e: Error) => setRes({ passed: false, output: e.message }))
       .finally(() => setBusy(false))
   }
