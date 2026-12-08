@@ -670,9 +670,17 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         due = []
         boxes = dict(db.execute("SELECT question_id, box FROM mistakes").fetchall())
         questions = []
-        qs = all_questions()  # un seul parcours des modules, pas un par question due
+        qs, lesson_of = {}, {}
+        for _, m in modules():  # un seul parcours des modules, pas un par question due
+            for les in m.lessons:
+                for q in les.qcm:
+                    qs[q.id], lesson_of[q.id] = q, les.id
         order = due_reviews(db, date.today())
         random.Random(date.today().isoformat()).shuffle(order)  # mélange des modules, stable dans la journée
+        # leçons déjà vues d'abord : la séance plafonnée (5 à 10 questions) consolide ce qui a été appris ;
+        # une erreur d'examen sur une leçon pas encore lue passe derrière (toujours due, rien n'est perdu)
+        seen = {r[0] for r in db.execute("SELECT lesson_id FROM quest_steps WHERE kind IN ('lesson', 'qcm') AND done = 1")}
+        order.sort(key=lambda qid: lesson_of.get(qid) not in seen)  # tri stable : le mélange reste dans chaque groupe
         for qid in order:
             if (q := qs.get(qid)) is None:  # question removed from content: not due anymore
                 continue

@@ -426,6 +426,33 @@ def test_qcm_xp_full_when_first_try_right(client):
     assert client.get("/api/team").json()["xp"] == 20
 
 
+def test_reviews_serve_studied_lessons_first(client, monkeypatch):
+    """Séance plafonnée : une erreur d'examen sur une leçon pas encore lue passe après celles des leçons vues."""
+    from datetime import date, timedelta
+
+    import app.main as m
+
+    class Tomorrow(date):
+        @classmethod
+        def today(cls):
+            return date.today() + timedelta(days=1)
+
+    class NoShuffle:  # ordre de due_reviews (q1 avant q3) : sans le tri, q1 (leçon pas lue) passerait en tête
+        def __init__(self, seed):
+            pass
+
+        def shuffle(self, x):
+            pass
+
+    for qid in ("q1", "q3"):  # q1 dans l1 (pas lue), q3 dans l2 (lue) : deux erreurs, dues demain
+        client.post("/api/qcm/answer", json={"question_id": qid, "chosen": 0})
+    client.post("/api/quest/step", json={"kind": "lesson", "lesson_id": "l2"})
+    monkeypatch.setattr(m, "date", Tomorrow)
+    monkeypatch.setattr(m.random, "Random", NoShuffle)
+    r = client.get("/api/reviews").json()
+    assert [q["id"] for q in r["questions"]] == ["q3", "q1"] and r["due"] == ["q3", "q1"]
+
+
 def test_removed_question_not_counted_as_due(client, tmp_path):
     from app.db import connect
     db = connect(str(tmp_path / "t.db"))
