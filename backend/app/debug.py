@@ -55,6 +55,15 @@ def _lines(text: str, ext: str) -> list[tuple[int, str]]:
     return out
 
 
+def _gha(x):
+    """Formes que GitHub Actions lit pareil : `needs: test` = `needs: [test]`, `pull_request:` = `pull_request: {}`."""
+    if isinstance(x, dict):
+        return {k: {} if v is None else _gha(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return x[0] if len(x) == 1 and not isinstance(x[0], (dict, list)) else [_gha(v) for v in x]
+    return x
+
+
 def check(dbg: Debug, text: str) -> tuple[bool, str]:
     name = PurePath(dbg.file).name
     ext = PurePath(name).suffix.lower()
@@ -64,6 +73,8 @@ def check(dbg: Debug, text: str) -> tuple[bool, str]:
         except (YamlError, ValueError) as e:
             return False, f"{name} : le fichier ne se lit même pas.\n{e}"
         want = json.loads(dbg.fixed) if ext == ".json" else load_all(dbg.fixed)
+        if ".github/" in dbg.file or name in ("action.yml", "action.yaml"):  # pas Kubernetes : lui exige la liste
+            got, want = _gha(got), _gha(want)
         if ext == ".json" or len(got) != len(want):
             r = _first_diff(got, want, "")
         else:  # un document après l'autre, comme kubectl apply

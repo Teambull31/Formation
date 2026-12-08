@@ -91,3 +91,10 @@ def test_debug_list_only_lessons_already_read(tmp_path):
     assert set(item) == {"lesson_id", "lesson_title", "passed", "title", "file", "symptom", "seen_in", "hints", "broken"}  # pas la réponse
     c.post("/api/debug/l1", json={"text": FIXED})
     assert c.get("/api/debug").json()[0]["passed"] is True
+
+
+def test_github_actions_equivalent_forms_accepted_but_not_elsewhere():
+    fixed = "on:\n  pull_request:\njobs:\n  deploy:\n    needs: test\n"
+    alt = "on:\n  pull_request: {}\njobs:\n  deploy:\n    needs: [test]\n"  # la leçon ci2 montre needs: [test, lint]
+    assert check(dbg(".github/workflows/ci.yml", fixed), alt)[0]
+    assert not check(dbg("k8s/deploy.yaml", "args: [x]\n"), "args: x\n")[0]  # Kubernetes veut une liste
