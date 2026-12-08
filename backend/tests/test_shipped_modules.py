@@ -142,6 +142,20 @@ def check_answer_positions(mod_dir: Path) -> list[str]:
     return [f"{mod_dir.name}: {pos.count(top)}/{len(pos)} bonnes réponses en position {top}"]
 
 
+# bonne réponse = option la plus longue : 82 % en cicd avant reprise (17 % après), 25 % au hasard. Modules à reprendre
+# (allonger des distracteurs sans les rendre justes) ; on en retire un dès qu'il passe sous 40 %.
+LENGTH_TODO = {"ansible", "k8s", "linux", "projet", "secu", "terraform"}
+
+
+def check_answer_length(mod_dir: Path) -> list[str]:
+    """La bonne réponse ne se reconnaît pas à sa longueur : elle est la plus longue dans 40 % des questions au plus."""
+    qs = [q for f in sorted((mod_dir / "lessons").glob("*.qcm.json")) for q in json.loads(f.read_text(encoding="utf-8"))]
+    longest = [q["id"] for q in qs if (L := [len(o) for o in q["options"]])[q["answer"]] == max(L) and L.count(max(L)) == 1]
+    if len(qs) < 8 or len(longest) <= 0.4 * len(qs):
+        return []
+    return [f"{mod_dir.name}: bonne réponse la plus longue dans {len(longest)}/{len(qs)} questions"]
+
+
 def check_emails(mod_dir: Path) -> list[str]:
     errs = []
     for f in mod_dir.rglob("*"):
@@ -201,6 +215,13 @@ def test_module_loads(mod_dir):
 @pytest.mark.parametrize("mod_dir", _module_dirs(), ids=lambda p: p.name)
 def test_answer_positions_spread(mod_dir):
     assert check_answer_positions(mod_dir) == []
+
+
+@pytest.mark.parametrize("mod_dir", _module_dirs(), ids=lambda p: p.name)
+def test_answer_not_the_longest(mod_dir):
+    if mod_dir.name in LENGTH_TODO:
+        pytest.skip("distracteurs à reprendre (LENGTH_TODO)")
+    assert check_answer_length(mod_dir) == []
 
 
 @pytest.mark.parametrize("mod_dir,lid", _lesson_cases())

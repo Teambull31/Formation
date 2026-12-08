@@ -19,7 +19,7 @@
    "Parce que le titre est trop long pour echo",
    "Parce que echo est interdit dans les workflows",
    "Parce que le titre est inséré dans le script avant l'exécution : un titre contenant du shell s'exécute",
-   "Parce qu'il n'y a pas de guillemets autour de l'expression"
+   "Parce qu'il manque des guillemets simples autour de l'expression : avec eux, le titre serait lu comme du texte"
   ],
   "answer": 2,
   "explain": "GitHub remplace l'expression par sa valeur avant de lancer le shell. Le titre étant écrit par un tiers, il peut contenir une commande qui s'exécute avec les droits du job. Les guillemets ne protègent pas : ils font partie du texte à interpréter.",
@@ -31,7 +31,7 @@
   "options": [
    "Écrire l'expression en majuscules",
    "Mettre le workflow en lecture seule",
-   "Entourer l'expression de guillemets simples",
+   "Entourer l'expression de guillemets simples, pour que le shell la traite comme une simple chaîne",
    "Passer la valeur par une variable d'environnement (env:) et la lire avec $VARIABLE"
   ],
   "answer": 3,
@@ -43,7 +43,7 @@
   "text": "Pourquoi épingler une action tierce sur un SHA de commit plutôt que sur @main ?",
   "options": [
    "Parce que le SHA se télécharge plus vite",
-   "Parce que @main est interdit par GitHub",
+   "Parce que GitHub interdit @main pour les actions tierces et n'accepte que des SHA dans les dépôts publics",
    "Parce qu'un SHA est immuable, alors que son auteur peut publier du nouveau code sur la branche",
    "Parce que le SHA permet d'utiliser plusieurs actions en même temps"
   ],
@@ -56,7 +56,7 @@
   "text": "Quel risque présente pull_request_target associé au checkout du code d'un fork ?",
   "options": [
    "Il exécute du code non fiable avec accès aux secrets et à un jeton en écriture",
-   "Il supprime la branche du fork",
+   "Il supprime la branche du fork dès que la demande de fusion est acceptée sur le dépôt de base",
    "Il ralentit la CI",
    "Il désactive les tests"
   ],

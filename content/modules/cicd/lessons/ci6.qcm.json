@@ -5,7 +5,7 @@
   "options": [
    "Rien, les jobs partagent le disque",
    "upload-artifact dans le premier, download-artifact avec le même name dans le second",
-   "Utiliser une variable d'environnement",
+   "Exporter le chemin de dist/ dans une variable d'environnement que le second job lira au démarrage",
    "Commiter dist/ dans le dépôt"
   ],
   "answer": 1,
@@ -18,7 +18,7 @@
   "options": [
    "Le chiffrement des journaux",
    "Une clé plus longue",
-   "La possibilité de déployer depuis un fork",
+   "La possibilité de déployer depuis une pull request venue d'un fork, avec les droits du dépôt de base",
    "Des identifiants temporaires obtenus à chaque run, sans aucun secret stocké dans GitHub"
   ],
   "answer": 3,
@@ -44,7 +44,7 @@
   "options": [
    "Le SHA de l'action",
    "La politique de confiance du rôle, qui restreint le dépôt et la branche ou le tag autorisés",
-   "Rien, c'est le principe d'OIDC",
+   "Rien : tout dépôt GitHub qui connaît le nom du rôle peut l'assumer, c'est le principe d'OIDC",
    "Le paramètre aws-region"
   ],
   "answer": 1,

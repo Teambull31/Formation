@@ -4,7 +4,7 @@
   "text": "Que fait cache: pip dans actions/setup-python ?",
   "options": [
    "Il garde les variables d'environnement d'un job à l'autre",
-   "Il met en cache le résultat des tests",
+   "Il met en cache le résultat des tests pour ne relancer que ceux dont le code a changé depuis le dernier run",
    "Il installe Python en avance sur le runner",
    "Il conserve les paquets téléchargés entre deux exécutions tant que requirements.txt ne change pas"
   ],
@@ -19,7 +19,7 @@
    "Une liste de secrets utilisés par le workflow",
    "Un tableau de résultats de tests",
    "Une déclaration qui crée un job par valeur, exécutés en parallèle",
-   "Un job qui attend tous les autres"
+   "Un job spécial qui attend la fin de tous les autres pour rassembler leurs résultats"
   ],
   "answer": 2,
   "explain": "La matrice génère un job par combinaison de valeurs (ici une par version de Python), en parallèle. On évite de copier le job ; les valeurs se lisent avec ${{ matrix.python-version }}.",
@@ -43,7 +43,7 @@
   "text": "Pourquoi déclarer permissions: contents: read au niveau du workflow ?",
   "options": [
    "Pour rendre le dépôt privé",
-   "Pour empêcher le workflow de lire les secrets",
+   "Pour empêcher le workflow de lire les secrets du dépôt, qui restent alors réservés aux administrateurs",
    "Pour limiter le jeton à la lecture du dépôt, ce qui réduit les dégâts si une action est compromise",
    "Pour accélérer le checkout"
   ],
@@ -57,7 +57,7 @@
   "options": [
    "Attendre le job précédent",
    "Changer le fuseau horaire des journaux",
-   "Retarder le démarrage du job",
+   "Retarder le démarrage du job de quelques minutes, le temps que le runner finisse de s'initialiser",
    "Arrêter un job bloqué avant qu'il ne consomme des minutes sans fin"
   ],
   "answer": 3,

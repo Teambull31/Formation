@@ -5,7 +5,7 @@
   "options": [
    "La première erreur de l'étape en échec, pas la dernière ligne",
    "Relancer jusqu'à ce que ça passe",
-   "Lire le workflow de haut en bas",
+   "Relire tout le fichier du workflow de haut en bas avant d'ouvrir le journal",
    "Supprimer le cache"
   ],
   "answer": 0,
@@ -29,7 +29,7 @@
   "id": "ci7-q3",
   "text": "Une pull request n'a lancé aucun check. Cause la plus probable ?",
   "options": [
-   "Le runner est saturé",
+   "Tous les runners hébergés sont saturés et le run attendra des heures en file",
    "Le cache est plein",
    "Le dépôt est privé",
    "Le bloc on: ne contient pas pull_request ou vise une mauvaise branche"
@@ -58,7 +58,7 @@
    "Contacter le support GitHub",
    "« Re-run jobs » avec « Enable debug logging », ou le secret ACTIONS_STEP_DEBUG à true",
    "Ajouter set -x partout et pousser",
-   "Lancer le workflow en local avec sudo"
+   "Relancer le workflow en local avec sudo pour voir les journaux complets du runner GitHub"
   ],
   "answer": 1,
   "explain": "Le mode débogage affiche les commandes internes des actions. Il se coupe ensuite pour ne pas alourdir les journaux.",

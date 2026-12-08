@@ -5,7 +5,7 @@
   "options": [
    "L'action composite regroupe des étapes dans un job ; le workflow réutilisable regroupe des jobs entiers",
    "Le workflow réutilisable ne peut pas recevoir d'entrées",
-   "L'action composite est plus rapide car elle n'utilise pas de runner",
+   "L'action composite est plus rapide car elle s'exécute sur les serveurs de GitHub, sans réserver de runner",
    "Il n'y en a aucune, ce sont deux noms pour la même chose"
   ],
   "answer": 0,
@@ -30,7 +30,7 @@
   "text": "Pourquoi l'étape uses: ./.github/actions/setup échoue-t-elle si elle est placée avant actions/checkout ?",
   "options": [
    "Parce que le fichier action.yml n'est pas encore présent sur le runner",
-   "Parce que les actions locales sont interdites sur ubuntu-latest",
+   "Parce que les actions locales sont interdites sur ubuntu-latest et demandent un runner auto-hébergé",
    "Parce qu'une action locale doit être épinglée sur un SHA",
    "Parce que setup est un nom réservé"
   ],
@@ -56,7 +56,7 @@
   "text": "Pourquoi préférer une liste explicite de secrets à secrets: inherit ?",
   "options": [
    "inherit est plus lent",
-   "inherit expose les secrets dans les journaux",
+   "inherit écrit en clair dans les journaux du run la valeur de chaque secret transmis au workflow appelé",
    "inherit ne fonctionne pas avec les matrices",
    "inherit transmet tous les secrets du dépôt, y compris ceux dont le workflow n'a pas besoin"
   ],

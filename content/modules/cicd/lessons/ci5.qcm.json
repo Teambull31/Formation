@@ -5,7 +5,7 @@
   "options": [
    "Parce que GitHub interdit deux builds dans un workflow",
    "Pour que ce qui part en production soit exactement ce qui a été testé",
-   "Parce que les environnements ne partagent pas de runner",
+   "Parce que la production et la préproduction ne peuvent pas partager le même runner pour construire",
    "Pour économiser des minutes de CI uniquement"
   ],
   "answer": 1,
@@ -19,7 +19,7 @@
    "export VERSION=1.0",
    "echo \"version=1.0\" >> \"$GITHUB_OUTPUT\", puis outputs: au niveau du job",
    "echo \"::set-output name=version::1.0\"",
-   "En l'écrivant dans un fichier du dépôt"
+   "En l'écrivant dans un fichier du dépôt, que l'autre job relit après son propre checkout"
   ],
   "answer": 1,
   "explain": "L'étape écrit dans $GITHUB_OUTPUT, le job la déclare dans outputs:, l'autre job la lit par needs.<job>.outputs.<nom>. ::set-output est désactivé, export ne survit pas au job.",
@@ -42,9 +42,9 @@
   "id": "ci5-q4",
   "text": "Quel intérêt d'un environnement GitHub production avec réviseurs obligatoires ?",
   "options": [
-   "Le job attend qu'une personne approuve, et ses secrets ne sont lisibles que par les jobs de cet environnement",
-   "Il accélère le déploiement",
-   "Il remplace les tests",
+   "Le job attend qu'une personne approuve, et les secrets de production ne sont lisibles que par ses jobs",
+   "Il accélère le déploiement en réservant aux jobs de production un runner plus puissant, sans file d'attente",
+   "Il remplace les tests automatiques par la relecture d'une personne avant chaque déploiement",
    "Il rend le dépôt privé"
   ],
   "answer": 0,
@@ -57,7 +57,7 @@
   "options": [
    "Pour garder les journaux plus longtemps",
    "Pour ne jamais couper un déploiement au milieu, ce qui laisserait la production dans un état inconnu",
-   "Pour lancer les déploiements en parallèle",
+   "Pour que plusieurs déploiements successifs tournent en parallèle au lieu de s'attendre les uns les autres",
    "Parce que true est interdit sur un environnement"
   ],
   "answer": 1,
