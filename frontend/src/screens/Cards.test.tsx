@@ -8,6 +8,7 @@ vi.mock('../api', async (orig) => {
 })
 import * as api from '../api'
 import Cards from './Cards'
+import { sessionCards } from '../sessionCards'
 
 const card = (id: string, front: string, back: string) => ({ id, lesson_id: 'k1', kind: 'terme' as const, front, back, box: null })
 afterEach(() => { cleanup(); vi.clearAllMocks() })
@@ -45,6 +46,15 @@ test('« J\'ai 2 min » : trois cartes au plus, puis la journée compte', async 
   }
   expect(await screen.findByText(/la journée compte/)).toBeTruthy()
   expect(api.answerCard).toHaveBeenCalledTimes(3)
+})
+
+test('séance plafonnée : les cartes dues gardent une place pour une carte nouvelle', () => {
+  const due = ['a', 'b', 'c', 'd'].map((x) => ({ ...card(x, x, x), box: 1 }))
+  const fresh = card('n', 'n', 'n') // box null : jamais vue
+  expect(sessionCards([...due, fresh], 3).map((c) => c.id)).toEqual(['a', 'b', 'n'])
+  expect(sessionCards([due[0], fresh, card('m', 'm', 'm')], 3).map((c) => c.id)).toEqual(['a', 'n', 'm']) // de la place : inchangé
+  expect(sessionCards(due, 3).map((c) => c.id)).toEqual(['a', 'b', 'c']) // aucune nouvelle : les plus en retard
+  expect(sessionCards([...due, fresh]).length).toBe(5) // sans plafond : tout
 })
 
 test('gestes : toucher montre la réponse, glisser à droite = je savais, flèche gauche = à revoir', async () => {

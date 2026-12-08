@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 const SWIPE_PX = 60
 const PER_DAY = [3, 5, 10, 15, 20] // peu les jours chargés, plus quand on a le temps
 import { answerCard, getCards, setCardsPerDay, type Card, type Cards as C } from '../api'
+import { sessionCards } from '../sessionCards'
 import { renderLesson } from '../renderLesson'
 import Panne from './Panne'
 
@@ -18,7 +19,7 @@ export default function Cards({ onOpen, onContinue, onDebug, limit }: { onOpen: 
 
   useEffect(() => {
     setErr(''); setData(null)
-    getCards().then((d) => { setData(d); setQueue(limit ? d.cards.slice(0, limit) : d.cards); setKnown(0); setShown(false); setPicked(null) }).catch((e: Error) => setErr(e.message || 'Erreur'))
+    getCards().then((d) => { setData(d); setQueue(sessionCards(d.cards, limit)); setKnown(0); setShown(false); setPicked(null) }).catch((e: Error) => setErr(e.message || 'Erreur'))
   }, [tries, limit])
 
   const c = queue[0]
