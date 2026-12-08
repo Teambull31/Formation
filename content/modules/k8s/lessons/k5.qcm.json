@@ -6,7 +6,7 @@
    "Un contrôleur d'Ingress installé dans le cluster (ingress-nginx, Traefik)",
    "Rien, Kubernetes le gère seul",
    "Une NetworkPolicy allow-all",
-   "Un Service de type LoadBalancer par application"
+   "Un Service de type LoadBalancer par application, vers lequel l'Ingress envoie le trafic"
   ],
   "answer": 0,
   "explain": "L'Ingress n'est qu'une configuration. Le contrôleur, choisi par ingressClassName, la lit et route réellement les requêtes.",
@@ -19,7 +19,7 @@
    "Parce que le trafic est mis en pause",
    "Parce que les anciens pods ne sont retirés qu'une fois les nouveaux déclarés prêts",
    "Parce que Kubernetes double la mémoire",
-   "Parce que l'Ingress met les requêtes en file"
+   "Parce que l'Ingress met les requêtes en file d'attente le temps que les nouveaux pods démarrent"
   ],
   "answer": 1,
   "explain": "Le Deployment crée un nouveau pod (maxSurge), attend qu'il passe sa readinessProbe, puis seulement retire un ancien. La capacité ne baisse jamais.",
@@ -42,10 +42,10 @@
   "id": "k5-q4",
   "text": "Pourquoi retirer spec.replicas d'un Deployment piloté par un HPA ?",
   "options": [
-   "Parce que c'est interdit par l'API",
+   "Parce que l'API refuse un Deployment qui fixe replicas quand un HPA le cible",
    "Pour économiser de la mémoire",
    "Pour activer le RollingUpdate",
-   "Parce que chaque kubectl apply remettrait le nombre fixe et écraserait la décision de l'HPA"
+   "Parce que chaque kubectl apply écraserait le nombre choisi par l'HPA"
   ],
   "answer": 3,
   "explain": "Le manifeste et l'HPA se battraient : l'HPA monte à 8 pendant un pic, un apply redescend à 3. Sans replicas, l'apply laisse la valeur de l'HPA.",
@@ -55,9 +55,9 @@
   "id": "k5-q5",
   "text": "À quoi sert un PodDisruptionBudget avec minAvailable: 1 ?",
   "options": [
-   "À forcer la répartition sur plusieurs zones",
+   "À forcer la répartition des pods sur plusieurs zones, pour qu'une panne de zone en laisse un",
    "À redémarrer les pods en échec",
-   "À empêcher qu'une maintenance volontaire (kubectl drain) n'expulse tous les pods en même temps",
+   "À empêcher qu'une maintenance volontaire (kubectl drain) expulse tous les pods à la fois",
    "À limiter le CPU"
   ],
   "answer": 2,

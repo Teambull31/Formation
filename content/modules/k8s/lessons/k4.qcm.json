@@ -5,8 +5,8 @@
   "options": [
    "emptyDir est en lecture seule",
    "emptyDir n'existe pas dans un StatefulSet",
-   "emptyDir est trop lent",
-   "emptyDir est détruit avec le pod : les données disparaissent au premier redémarrage"
+   "emptyDir est trop lent pour une base : chaque écriture traverse le réseau du cluster",
+   "emptyDir est détruit avec le pod, et les données avec lui"
   ],
   "answer": 3,
   "explain": "emptyDir vit et meurt avec le pod. Une donnée durable demande un PersistentVolumeClaim, que le StatefulSet crée par volumeClaimTemplates.",
@@ -31,7 +31,7 @@
   "options": [
    "Il expose le service sur Internet",
    "Il désactive le sélecteur",
-   "Il bloque tout le trafic",
+   "Il bloque tout le trafic vers les pods, faute d'adresse IP pour les joindre",
    "Il publie un nom DNS par pod au lieu d'une adresse virtuelle unique"
   ],
   "answer": 3,
@@ -53,15 +53,15 @@
  },
  {
   "id": "k4-q5",
-  "text": "Vous supprimez le StatefulSet db. Que deviennent ses PVC ?",
+  "text": "Vous supprimez le StatefulSet db (réglages par défaut). Que deviennent ses PVC ?",
   "options": [
-   "Ils restent : les données sont conservées tant qu'on ne supprime pas les PVC",
+   "Ils restent : les données survivent tant qu'on ne supprime pas les PVC",
    "Ils passent en lecture seule",
    "Ils sont rattachés au Deployment suivant",
-   "Ils sont supprimés avec lui"
+   "Ils sont supprimés avec lui, comme tous les autres objets que le StatefulSet a créés"
   ],
   "answer": 0,
-  "explain": "Kubernetes protège les données : les PVC créés par volumeClaimTemplates survivent au StatefulSet. On les supprime explicitement quand on est sûr.",
+  "explain": "Kubernetes protège les données : par défaut (persistentVolumeClaimRetentionPolicy whenDeleted: Retain), les PVC créés par volumeClaimTemplates survivent au StatefulSet. On les supprime explicitement quand on est sûr.",
   "remedial_lesson_id": "k4"
  }
 ]

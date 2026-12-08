@@ -6,7 +6,7 @@
    "Le conteneur n'a pas accès au réseau",
    "Kubernetes refuse de démarrer un conteneur dont le processus tournerait en root",
    "Le pod est invisible pour les autres pods",
-   "Le conteneur ne peut pas écrire sur le disque"
+   "Le conteneur ne peut plus écrire sur son système de fichiers, sauf dans les volumes montés"
   ],
   "answer": 1,
   "explain": "Si l'image démarre en root, le pod n'est pas lancé : on évite ainsi qu'une faille donne un accès root dans le conteneur. L'écriture sur le disque dépend de readOnlyRootFilesystem et le réseau des NetworkPolicy.",
@@ -16,9 +16,9 @@
   "id": "k3-q2",
   "text": "Pourquoi readOnlyRootFilesystem: true est-il utile ?",
   "options": [
-   "Parce qu'il remplace runAsNonRoot",
+   "Parce qu'il remplace runAsNonRoot : un conteneur qui ne peut rien écrire n'a plus besoin d'éviter root",
    "Parce qu'il interdit au conteneur de lire ses propres fichiers",
-   "Parce qu'un attaquant qui entre dans le conteneur ne peut plus y déposer d'outils ni modifier le code",
+   "Parce qu'un attaquant ne peut plus déposer d'outils ni modifier le code du conteneur",
    "Parce qu'il accélère les lectures de fichiers"
   ],
   "answer": 2,
@@ -29,8 +29,8 @@
   "id": "k3-q3",
   "text": "Pourquoi retirer le jeton du compte de service avec automountServiceAccountToken: false ?",
   "options": [
-   "Parce qu'une application web n'a pas besoin de parler à l'API Kubernetes, et un attaquant pourrait s'en servir",
-   "Parce que le jeton chiffre les données du pod",
+   "Parce qu'un attaquant pourrait s'en servir, et l'application n'appelle pas l'API du cluster",
+   "Parce que le jeton chiffre les données du pod, ce qui ralentit chaque écriture sur ses volumes",
    "Parce que Kubernetes ne le supporte plus",
    "Parce que le jeton ralentit le pod"
   ],
@@ -45,7 +45,7 @@
    "Elle bloque le trafic sortant",
    "Elle refuse tout le trafic entrant vers tous les pods du namespace",
    "Elle supprime les pods du namespace",
-   "Elle autorise tout le trafic entrant"
+   "Elle autorise tout le trafic entrant, puisqu'aucune règle ne vient le restreindre"
   ],
   "answer": 1,
   "explain": "Un sélecteur vide désigne tous les pods ; policyTypes: Ingress sans règle ne laisse entrer personne. C'est la base d'un réseau fermé par défaut, qu'on ouvre ensuite avec des politiques précises.",

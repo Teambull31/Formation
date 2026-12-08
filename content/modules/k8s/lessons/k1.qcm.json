@@ -3,7 +3,7 @@
   "id": "k1-q1",
   "text": "Quel est le rôle d'un Deployment ?",
   "options": [
-   "Il donne une adresse stable devant un groupe de pods",
+   "Il donne une adresse IP et un nom DNS stables devant un groupe de pods qui changent",
    "Il construit l'image du conteneur à partir du code",
    "Il stocke les mots de passe de l'application",
    "Il maintient le nombre voulu de copies d'un pod et gère leur mise à jour"
@@ -43,7 +43,7 @@
   "text": "Quelle est la différence entre resources.requests et resources.limits ?",
   "options": [
    "Il n'y en a aucune, ce sont deux noms pour la même chose",
-   "requests est le plafond, limits est le minimum",
+   "requests est le plafond que le conteneur ne peut pas dépasser, limits la quantité minimale qu'on lui garantit",
    "requests sert au planificateur pour choisir un nœud, limits fixe le plafond à ne pas dépasser",
    "requests concerne la mémoire, limits concerne le processeur"
   ],
@@ -55,8 +55,8 @@
   "id": "k1-q5",
   "text": "Pourquoi éviter image: web:latest dans un manifeste ?",
   "options": [
-   "Parce que la version peut changer sans modification du manifeste, et un redémarrage tirer du code non testé",
-   "Parce que Kubernetes interdit les tags",
+   "Parce que l'image désignée peut changer sans que le manifeste change",
+   "Parce que Kubernetes refuse les tags et n'accepte que des images désignées par leur digest",
    "Parce que latest ralentit le démarrage du pod",
    "Parce que latest n'existe pas dans les registres"
   ],

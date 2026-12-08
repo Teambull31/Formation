@@ -17,7 +17,7 @@
   "text": "Un pod est Pending depuis dix minutes. Où chercher ?",
   "options": [
    "Dans les Events de kubectl describe pod (FailedScheduling)",
-   "Dans kubectl logs",
+   "Dans kubectl logs <pod>, qui montre pourquoi le conteneur n'a pas démarré",
    "Dans le journal de l'Ingress",
    "Dans le registre d'images"
   ],
@@ -30,7 +30,7 @@
   "text": "Last State: Terminated, Reason: OOMKilled, Exit Code: 137. Que s'est-il passé ?",
   "options": [
    "L'image est introuvable",
-   "Le nœud a été vidé",
+   "Le nœud a été vidé par kubectl drain et le pod expulsé vers un autre nœud",
    "Le conteneur a dépassé limits.memory et le noyau l'a tué",
    "La readinessProbe a échoué"
   ],
@@ -42,7 +42,7 @@
   "id": "k6-q4",
   "text": "Les pods front tournent, mais kubectl get endpoints front affiche <none>. Cause ?",
   "options": [
-   "Le namespace est mal écrit dans l'Ingress",
+   "Le namespace est mal écrit dans l'Ingress, qui ne peut donc pas remplir les endpoints",
    "Le Service est en ClusterIP",
    "Le sélecteur du Service ne correspond aux étiquettes d'aucun pod prêt",
    "Les pods n'ont pas de limits"
@@ -56,9 +56,9 @@
   "text": "Vous corrigez un incident avec kubectl edit en production. Que reste-t-il à faire ?",
   "options": [
    "Redémarrer le cluster",
-   "Rien, la correction est faite",
+   "Rien : kubectl edit enregistre la correction dans le cluster, elle est donc définitive",
    "Supprimer le namespace",
-   "Reporter la correction dans le manifeste versionné, sinon le prochain déploiement la réécrase"
+   "Reporter la correction dans le manifeste versionné du dépôt"
   ],
   "answer": 3,
   "explain": "Le dépôt est la source de vérité : un changement fait à la main disparaît au prochain apply ou à la prochaine synchronisation GitOps.",

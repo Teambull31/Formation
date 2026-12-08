@@ -5,8 +5,8 @@
   "options": [
    "À installer un chart Helm",
    "À remplacer kubectl",
-   "À appliquer les différences d'un environnement (namespace, image, réplicas) sur une base commune",
-   "À chiffrer les manifestes"
+   "À décrire les écarts d'un environnement par rapport à une base commune",
+   "À chiffrer les manifestes d'un environnement avant de les pousser dans le dépôt"
   ],
   "answer": 2,
   "explain": "La base contient ce qui est commun. Chaque overlay (dev, prod) la référence et ne décrit que ses écarts : pas de copie à maintenir.",
@@ -30,8 +30,8 @@
   "text": "Quand préférer Helm à Kustomize ?",
   "options": [
    "Pour gérer le RBAC",
-   "Pour installer un logiciel tiers empaqueté (base, contrôleur d'Ingress, supervision), avec une --version épinglée",
-   "Pour vos propres microservices",
+   "Pour installer un logiciel tiers empaqueté, avec une --version épinglée",
+   "Pour vos propres microservices, que l'équipe modifie et déploie plusieurs fois par jour",
    "Jamais, Helm est obsolète"
   ],
   "answer": 1,
@@ -44,7 +44,7 @@
   "options": [
    "Aucune",
    "Un Role vaut dans un seul namespace, un ClusterRole dans tout le cluster",
-   "Un Role est pour les utilisateurs, un ClusterRole pour les pods",
+   "Un Role s'attribue aux utilisateurs, un ClusterRole aux comptes de service des pods",
    "Un ClusterRole ne peut pas être lié"
   ],
   "answer": 1,
