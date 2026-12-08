@@ -148,8 +148,12 @@ def test_question_of_day_reads_due_question(db, tmp_path):
     shutil.copytree(Path(__file__).parent / "fixtures" / "demo_module", tmp_path / "modules" / "demo")
     qid = _json_first_qid(tmp_path)
     assert question_of_day(db, tmp_path, date(2026, 1, 2)) is None
-    record_answer(db, qid, False, date(2026, 1, 1))
-    assert question_of_day(db, tmp_path, date(2026, 1, 2))
+    record_answer(db, qid, False, date(2026, 1, 1))  # l1, pas encore lue : erreur d'examen
+    record_answer(db, "q3", False, date(2026, 1, 1))  # l2
+    assert question_of_day(db, tmp_path, date(2026, 1, 2)) is None  # aucune des deux leçons n'est vue
+    db.execute("INSERT INTO quest_steps(day, kind, lesson_id, done) VALUES ('2026-01-01', 'lesson', 'l2', 1)")
+    db.commit()
+    assert question_of_day(db, tmp_path, date(2026, 1, 2)) == "Que faut-il éviter ?"  # q3, même si q1 est due avant
 
 
 def _json_first_qid(root):

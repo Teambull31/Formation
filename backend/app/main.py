@@ -29,7 +29,7 @@ from app.tp import child_env
 from app.progress import award_xp, get_profile, level_for_xp
 from app.quests import (XP, Quest, advanced, announce_rest, applicable_kinds, build_daily_quest, complete_step, current_streak,
                         pending_tps, set_imposed_topic, week_status)
-from app.review import INTERVALS, box_counts, due_reviews, record_answer
+from app.review import INTERVALS, box_counts, due_reviews, record_answer, studied_lessons
 from app.terminal import exec_ok, register_terminal, strictly_local
 from app.tp import run_check, seed_workspace
 from app.weekly import build_brief, import_module
@@ -679,7 +679,7 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         random.Random(date.today().isoformat()).shuffle(order)  # mélange des modules, stable dans la journée
         # leçons déjà vues d'abord : la séance plafonnée (5 à 10 questions) consolide ce qui a été appris ;
         # une erreur d'examen sur une leçon pas encore lue passe derrière (toujours due, rien n'est perdu)
-        seen = {r[0] for r in db.execute("SELECT lesson_id FROM quest_steps WHERE kind IN ('lesson', 'qcm') AND done = 1")}
+        seen = studied_lessons(db)
         order.sort(key=lambda qid: lesson_of.get(qid) not in seen)  # tri stable : le mélange reste dans chaque groupe
         for qid in order:
             if (q := qs.get(qid)) is None:  # question removed from content: not due anymore

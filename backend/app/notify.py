@@ -9,7 +9,7 @@ from app.db import connect
 from app.plan import load_plan, today_line
 from app.push import remind, streak_saver, tp_digest, weekly_digest
 from app.quests import current_streak, pending_tps
-from app.review import due_reviews
+from app.review import due_reviews, studied_lessons
 
 
 def modules(content: Path) -> list:
@@ -23,16 +23,14 @@ def modules(content: Path) -> list:
 
 
 def question_of_day(db, content: Path, today) -> str | None:
-    """Texte de la première question de révision due aujourd'hui, ou None."""
+    """Texte de la première question due d'une leçon déjà vue, ou None : une question d'examen sur une leçon
+    pas encore lue (k4 en plein module CI) ne se retrouve pas, elle ne ferait pas réviser en lisant le rappel."""
     due = due_reviews(db, today)
     if not due:
         return None
-    for mod in modules(content):
-        for les in mod.lessons:
-            for q in les.qcm:
-                if q.id == due[0]:
-                    return q.text
-    return None
+    seen = studied_lessons(db)
+    texts = {q.id: q.text for mod in modules(content) for les in mod.lessons if les.id in seen for q in les.qcm}
+    return next((texts[qid] for qid in due if qid in texts), None)
 
 
 def next_lesson(db, mods: list):

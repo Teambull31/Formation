@@ -37,6 +37,11 @@ def record_answer(db: sqlite3.Connection, question_id: str, correct: bool, today
     db.commit()
 
 
+def studied_lessons(db: sqlite3.Connection) -> set[str]:
+    """Leçons lues (ou leur QCM fait) : leurs questions passent avant une erreur d'examen sur une leçon pas encore vue."""
+    return {r[0] for r in db.execute("SELECT lesson_id FROM quest_steps WHERE kind IN ('lesson', 'qcm') AND done = 1")}
+
+
 def due_reviews(db: sqlite3.Connection, today: date) -> list[str]:
     rows = db.execute(
         "SELECT question_id FROM mistakes WHERE due <= ? ORDER BY due, question_id", (today.isoformat(),)
