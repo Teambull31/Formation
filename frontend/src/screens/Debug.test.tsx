@@ -22,8 +22,12 @@ test('édite le fichier cassé, vérifie, révèle les indices un par un', async
   expect(document.querySelector('.gutter')?.textContent).toBe('1\n2\n3') // numéros de ligne, comme dans le symptôme
   fireEvent.change(area, { target: { value: 'a:\n  b: 1\n' } })
   expect(localStorage.getItem('debug:ci1')).toBe('a:\n  b: 1\n') // brouillon gardé tant que ce n'est pas réparé
-  fireEvent.click(screen.getByText('Indice 1/2'))
-  expect(screen.getByText('Indice 1 : un')).toBeTruthy()
+  expect(screen.queryByText(/FAUX : with/)).toBeNull() // l'extrait (presque la réponse) attend qu'on ait cherché
+  fireEvent.click(screen.getByText('Indice 1/3'))
+  expect(screen.getByText(/Indice 1 : vu dans la leçon, « FAUX : with »/)).toBeTruthy()
+  fireEvent.click(screen.getByText('Indice 2/3'))
+  expect(screen.getByText('Indice 2 : un')).toBeTruthy()
+  expect(screen.queryByText('Indice 3 : deux')).toBeNull()
   fireEvent.click(screen.getByText('Vérifier'))
   await waitFor(() => expect(onPassed).toHaveBeenCalled())
   expect(api.checkDebug).toHaveBeenCalledWith('ci1', 'a:\n  b: 1\n')

@@ -21,6 +21,7 @@ test('propose d\'abord la panne pas réparée, renvoie à la leçon, passe à la
   render(<DebugDrill onOpen={onOpen} />)
   expect(await screen.findByText('Débug : panne ci2')).toBeTruthy()
   expect(screen.getByText('1/2 panne(s) réparée(s)')).toBeTruthy()
+  fireEvent.click(screen.getByText('Indice 1/2'))
   fireEvent.click(screen.getByText('Revoir'))
   expect(onOpen).toHaveBeenCalledWith('ci2', 'vu ci2')
   fireEvent.click(screen.getByText('Vérifier'))

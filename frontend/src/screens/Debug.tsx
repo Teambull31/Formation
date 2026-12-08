@@ -9,6 +9,8 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
   const [hints, setHints] = useState(0)
   const [busy, setBusy] = useState(false)
   const lines = text.split('\n').length
+  // chercher avant de voir la réponse fait retenir : l'extrait du cours est l'indice 1, puis du plus vague au plus précis
+  const total = ex.hints.length + 1
   const edit = (v: string) => { setText(v); try { localStorage.setItem(key, v) } catch { /* facultatif */ } }
   const verify = () => {
     setBusy(true)
@@ -27,7 +29,7 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
       <h2>Débug : {ex.title}</h2>
       <p className="tag">Symptôme</p>
       <pre className="out">{ex.symptom}</pre>
-      <p className="note">Vu dans la leçon : « {ex.seen_in} » <button className="btn ghost" onClick={onSeen}>Revoir</button></p>
+      <p className="note">Panne déjà vue dans la leçon. Cherche d'abord : l'extrait du cours est l'indice 1.</p>
       <label className="tag" htmlFor={`dbg-${lessonId}`}>{ex.file}</label>
       {/* numéros de ligne : le symptôme et la piste disent « ligne 7 » ; sur téléphone, on ne compte pas */}
       <div className="code-wrap">
@@ -45,10 +47,11 @@ export default function Debug({ lessonId, ex, onSeen, onPassed }: { lessonId: st
       </div>
       <div className="row wrapf">
         <button className="btn term" disabled={busy} onClick={verify}>Vérifier</button>
-        {hints < ex.hints.length && <button className="btn ghost" onClick={() => setHints(hints + 1)}>Indice {hints + 1}/{ex.hints.length}</button>}
+        {hints < total && <button className="btn ghost" onClick={() => setHints(hints + 1)}>Indice {hints + 1}/{total}</button>}
         <button className="btn ghost" onClick={() => { edit(ex.broken); setRes(null) }}>Recommencer</button>
       </div>
-      {ex.hints.slice(0, hints).map((h, i) => <p key={i} className="note">Indice {i + 1} : {h}</p>)}
+      {hints > 0 && <p className="note">Indice 1 : vu dans la leçon, « {ex.seen_in} » <button className="btn ghost" onClick={onSeen}>Revoir</button></p>}
+      {ex.hints.slice(0, Math.max(0, hints - 1)).map((h, i) => <p key={i} className="note">Indice {i + 2} : {h}</p>)}
       {res && <><p role="status">{res.passed ? 'Réparé.' : 'Pas encore.'}</p><pre className="out">{res.output}</pre></>}
     </div>
   )
