@@ -4,11 +4,11 @@
   "text": "Quelle est la différence entre une image et un conteneur ?",
   "options": [
    "L'image est une machine virtuelle complète avec son propre noyau, le conteneur n'est qu'un simple fichier texte de configuration",
+   "Il n'y a aucune différence : ce sont deux noms pour la même chose, selon que l'on parle de build ou de run",
    "Le conteneur est un modèle figé et partageable, l'image est son exécution en cours avec ses processus et son réseau",
-   "Une image est un modèle en lecture seule, un conteneur en est une instance en cours d'exécution",
-   "Il n'y a aucune différence : ce sont deux noms pour la même chose, selon que l'on parle de build ou de run"
+   "Une image est un modèle en lecture seule, un conteneur en est une instance en cours d'exécution"
   ],
-  "answer": 2,
+  "answer": 3,
   "explain": "L'image est le modèle figé (système de base, fichiers, commande de démarrage) ; le conteneur est ce modèle en train de tourner. D'une même image on lance autant de conteneurs qu'on veut. Piège : inverser les deux rôles, ou croire qu'un conteneur est une machine virtuelle.",
   "remedial_lesson_id": "dk1"
  },
@@ -29,12 +29,12 @@
   "id": "dk1-q3",
   "text": "Que fait EXPOSE 8000 dans un Dockerfile ?",
   "options": [
-   "Il documente le port d'écoute, sans l'ouvrir réellement vers l'extérieur",
-   "Il publie automatiquement le port 8000 sur la machine hôte dès le démarrage du conteneur",
    "Il démarre l'application sur le port 8000 si aucun autre port n'a été configuré dans le code",
-   "Il protège le port 8000 par un pare-feu intégré à l'image du conteneur"
+   "Il protège le port 8000 par un pare-feu intégré à l'image du conteneur",
+   "Il publie automatiquement le port 8000 sur la machine hôte dès le démarrage du conteneur",
+   "Il documente le port d'écoute, sans l'ouvrir réellement vers l'extérieur"
   ],
-  "answer": 0,
+  "answer": 3,
   "explain": "EXPOSE est une documentation : il indique le port prévu. Pour joindre le conteneur depuis la machine il faut publier le port au lancement (docker run -p 8000:8000). Beaucoup de débutants croient à tort que EXPOSE suffit.",
   "remedial_lesson_id": "dk1"
  },
@@ -42,12 +42,12 @@
   "id": "dk1-q4",
   "text": "Quelle ligne est un CMD en forme exec correcte ?",
   "options": [
-   "CMD python app.py",
-   "CMD ['python', 'app.py']",
    "CMD [\"python\", \"app.py\"]",
+   "CMD ['python', 'app.py']",
+   "CMD python app.py",
    "CMD (python, app.py)"
   ],
-  "answer": 2,
+  "answer": 0,
   "explain": "La forme exec est une liste JSON : guillemets doubles obligatoires. Elle lance directement le processus, qui reçoit alors les signaux d'arrêt. La forme texte passe par un shell, et les guillemets simples rendent le JSON invalide.",
   "remedial_lesson_id": "dk1"
  },
@@ -56,9 +56,9 @@
   "text": "Où mettre les données qui doivent survivre à la suppression d'un conteneur ?",
   "options": [
    "Dans un volume",
-   "Dans la couche d'écriture du conteneur, c'est suffisant",
+   "Dans le tag de l'image",
    "Dans une instruction RUN du Dockerfile",
-   "Dans le tag de l'image"
+   "Dans la couche d'écriture du conteneur, c'est suffisant"
   ],
   "answer": 0,
   "explain": "Ce qu'un conteneur écrit dans son propre système de fichiers disparaît avec lui. Un volume vit en dehors du conteneur et se rattache à un nouveau.",

@@ -3,12 +3,12 @@
   "id": "ci2-q1",
   "text": "Que fait cache: pip dans actions/setup-python ?",
   "options": [
-   "Il met en cache le résultat des tests",
-   "Il conserve les paquets téléchargés entre deux exécutions tant que requirements.txt ne change pas",
    "Il garde les variables d'environnement d'un job à l'autre",
-   "Il installe Python en avance sur le runner"
+   "Il met en cache le résultat des tests",
+   "Il installe Python en avance sur le runner",
+   "Il conserve les paquets téléchargés entre deux exécutions tant que requirements.txt ne change pas"
   ],
-  "answer": 1,
+  "answer": 3,
   "explain": "Le cache évite de retélécharger les mêmes dépendances à chaque run ; il est invalidé quand le fichier de dépendances change. Il ne mémorise pas les résultats de tests, qui doivent toujours être recalculés.",
   "remedial_lesson_id": "ci2"
  },
@@ -16,12 +16,12 @@
   "id": "ci2-q2",
   "text": "Qu'est-ce qu'une matrice de jobs (strategy: matrix) ?",
   "options": [
-   "Un tableau de résultats de tests",
    "Une liste de secrets utilisés par le workflow",
-   "Un job qui attend tous les autres",
-   "Une déclaration qui crée un job par valeur, exécutés en parallèle"
+   "Un tableau de résultats de tests",
+   "Une déclaration qui crée un job par valeur, exécutés en parallèle",
+   "Un job qui attend tous les autres"
   ],
-  "answer": 3,
+  "answer": 2,
   "explain": "La matrice génère un job par combinaison de valeurs (ici une par version de Python), en parallèle. On évite de copier le job ; les valeurs se lisent avec ${{ matrix.python-version }}.",
   "remedial_lesson_id": "ci2"
  },
@@ -30,11 +30,11 @@
   "text": "À quoi sert needs: test sur le job build ?",
   "options": [
    "À copier les fichiers du job test dans le job build",
+   "À limiter la durée du job test",
    "À faire attendre build jusqu'à la réussite de test",
-   "À exécuter test deux fois",
-   "À limiter la durée du job test"
+   "À exécuter test deux fois"
   ],
-  "answer": 1,
+  "answer": 2,
   "explain": "Sans needs, les jobs partent en parallèle et build s'exécuterait même si test échoue. needs crée la dépendance : build ne démarre qu'après la réussite de test. Il ne transfère pas de fichiers d'un job à l'autre.",
   "remedial_lesson_id": "ci2"
  },
@@ -42,10 +42,10 @@
   "id": "ci2-q4",
   "text": "Pourquoi déclarer permissions: contents: read au niveau du workflow ?",
   "options": [
-   "Pour accélérer le checkout",
+   "Pour rendre le dépôt privé",
    "Pour empêcher le workflow de lire les secrets",
    "Pour limiter le jeton à la lecture du dépôt, ce qui réduit les dégâts si une action est compromise",
-   "Pour rendre le dépôt privé"
+   "Pour accélérer le checkout"
   ],
   "answer": 2,
   "explain": "Le jeton GITHUB_TOKEN peut écrire dans le dépôt selon la configuration. En le limitant à la lecture, une action malveillante ne peut plus pousser de code. Les secrets restent lisibles là où le workflow les référence.",
@@ -55,12 +55,12 @@
   "id": "ci2-q5",
   "text": "Quel est l'intérêt de timeout-minutes sur un job ?",
   "options": [
-   "Arrêter un job bloqué avant qu'il ne consomme des minutes sans fin",
-   "Retarder le démarrage du job",
+   "Attendre le job précédent",
    "Changer le fuseau horaire des journaux",
-   "Attendre le job précédent"
+   "Retarder le démarrage du job",
+   "Arrêter un job bloqué avant qu'il ne consomme des minutes sans fin"
   ],
-  "answer": 0,
+  "answer": 3,
   "explain": "Sans limite, un job qui boucle ou attend une entrée tourne jusqu'à la limite maximale de GitHub (plusieurs heures), en consommant votre quota. Une borne raisonnable transforme le blocage en échec visible.",
   "remedial_lesson_id": "ci2"
  }

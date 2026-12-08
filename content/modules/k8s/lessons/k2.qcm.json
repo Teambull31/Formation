@@ -3,12 +3,12 @@
   "id": "k2-q1",
   "text": "À quoi servent port et targetPort dans un Service ?",
   "options": [
-   "port est le port exposé par le Service, targetPort celui du conteneur vers lequel il redirige",
    "port est celui du conteneur, targetPort celui de la machine hôte",
+   "port est réservé à HTTPS",
    "Les deux désignent le même port et doivent être identiques",
-   "port est réservé à HTTPS"
+   "port est le port exposé par le Service, targetPort celui du conteneur vers lequel il redirige"
   ],
-  "answer": 0,
+  "answer": 3,
   "explain": "Le Service reçoit sur port et transmet à targetPort sur les pods sélectionnés. Ils peuvent différer (80 vers 8000). Le Service ne publie rien sur la machine hôte : c'est le rôle d'un autre type de Service ou d'un Ingress.",
   "remedial_lesson_id": "k2"
  },
@@ -16,12 +16,12 @@
   "id": "k2-q2",
   "text": "Que se passe-t-il si le selector d'un Service ne correspond à aucun pod ?",
   "options": [
+   "Le Service se supprime après quelques minutes",
    "Kubernetes refuse de créer le Service",
    "Le Service est créé mais ne route vers aucun pod, sans message d'erreur",
-   "Le Service choisit des pods au hasard",
-   "Le Service se supprime après quelques minutes"
+   "Le Service choisit des pods au hasard"
   ],
-  "answer": 1,
+  "answer": 2,
   "explain": "Le Service reste valide : il n'a simplement aucun point de terminaison. Les requêtes échouent sans qu'aucune erreur ne soit signalée à la création. Vérifiez les étiquettes avec kubectl get endpoints.",
   "remedial_lesson_id": "k2"
  },
@@ -29,8 +29,8 @@
   "id": "k2-q3",
   "text": "Comment fournir un mot de passe à un conteneur sans l'écrire dans le manifeste du Deployment ?",
   "options": [
-   "Avec une variable value: dont le texte est encodé en base64",
    "En le mettant dans un ConfigMap, qui est fait pour ça",
+   "Avec une variable value: dont le texte est encodé en base64",
    "Avec valueFrom: secretKeyRef, qui référence un Secret créé hors du dépôt",
    "En l'écrivant dans le tag de l'image"
   ],
@@ -42,12 +42,12 @@
   "id": "k2-q4",
   "text": "Quelle est la différence entre readinessProbe et livenessProbe ?",
   "options": [
-   "readinessProbe redémarre le pod, livenessProbe arrête le Service",
-   "Il n'y a aucune différence entre les deux sondes",
+   "readinessProbe décide si le pod reçoit du trafic, livenessProbe décide s'il doit être redémarré",
    "readinessProbe teste la mémoire, livenessProbe teste le processeur",
-   "readinessProbe décide si le pod reçoit du trafic, livenessProbe décide s'il doit être redémarré"
+   "Il n'y a aucune différence entre les deux sondes",
+   "readinessProbe redémarre le pod, livenessProbe arrête le Service"
   ],
-  "answer": 3,
+  "answer": 0,
   "explain": "Tant que la disponibilité échoue, le pod est retiré du Service sans être tué. Un échec de vivacité redémarre le conteneur. Les deux peuvent viser la même URL mais répondent à des questions différentes.",
   "remedial_lesson_id": "k2"
  },
@@ -55,12 +55,12 @@
   "id": "k2-q5",
   "text": "Pourquoi régler initialDelaySeconds sur la sonde de vivacité ?",
   "options": [
-   "Pour accélérer le démarrage du pod",
    "Pour laisser le temps à l'application de démarrer avant d'être jugée morte et redémarrée",
+   "Pour changer le port testé",
    "Pour retarder la création du Service",
-   "Pour changer le port testé"
+   "Pour accélérer le démarrage du pod"
   ],
-  "answer": 1,
+  "answer": 0,
   "explain": "Une application lente à démarrer échouerait aux premiers tests de vivacité et serait redémarrée en boucle. Le délai initial repousse le premier test. Il n'accélère rien : il évite des redémarrages inutiles.",
   "remedial_lesson_id": "k2"
  }

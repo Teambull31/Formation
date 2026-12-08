@@ -112,3 +112,24 @@ def test_import_refuses_a_tp_id_already_taken_by_another_module(tmp_path):
     with pytest.raises(ModuleError, match="id de TP déjà pris"):
         import_module(DEMO, tmp_path)
     assert [p.name for p in tmp_path.iterdir()] == ["aaa"]
+
+
+def test_balance_answers_spreads_positions_and_keeps_right_answer():
+    from app.weekly import balance_answers
+
+    def make():
+        return [{"options": [f"faux{k}a", f"juste{k}", f"faux{k}b", f"faux{k}c"], "answer": 1} for k in range(20)]
+    qs = make()
+    balance_answers(qs, seed="m")
+    assert all(q["options"][q["answer"]] == f"juste{k}" for k, q in enumerate(qs))
+    assert sorted(q["answer"] for q in qs) == sorted([0, 1, 2, 3] * 5)  # 5 par position, plus 20 en 2e
+    again = make()
+    balance_answers(again, seed="m")
+    assert again == qs  # reproductible : même ordre d'un import à l'autre
+
+
+def test_import_spreads_answers_without_changing_them(tmp_path):
+    p = import_module(DEMO, tmp_path)
+    for src in sorted((Path(DEMO) / "lessons").glob("*.qcm.json")):
+        right = lambda f: {q["id"]: q["options"][q["answer"]] for q in json.loads(f.read_text(encoding="utf-8"))}  # noqa: E731
+        assert right(p / "lessons" / src.name) == right(src)

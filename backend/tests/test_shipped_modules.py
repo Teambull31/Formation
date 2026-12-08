@@ -132,6 +132,16 @@ def check_tp_solution(mod_dir: Path, lid: str, tmp: Path) -> list[str]:
     return errs
 
 
+def check_answer_positions(mod_dir: Path) -> list[str]:
+    """Bonne réponse répartie : une position ne porte pas plus de la moitié des réponses du module, sinon on la devine
+    sans savoir (le contenu généré la mettait en 2e : 100 % de projet, 91 % d'ansible). Correction : weekly.balance_module."""
+    pos = [q["answer"] for f in sorted((mod_dir / "lessons").glob("*.qcm.json")) for q in json.loads(f.read_text(encoding="utf-8"))]
+    top = max(set(pos), key=pos.count) if pos else 0
+    if len(pos) < 8 or pos.count(top) <= len(pos) / 2:
+        return []
+    return [f"{mod_dir.name}: {pos.count(top)}/{len(pos)} bonnes réponses en position {top}"]
+
+
 def check_emails(mod_dir: Path) -> list[str]:
     errs = []
     for f in mod_dir.rglob("*"):
@@ -186,6 +196,11 @@ def test_module_loads(mod_dir):
     if not _listed(mod_dir):
         pytest.skip("no lessons yet")
     assert check_load(mod_dir) == []
+
+
+@pytest.mark.parametrize("mod_dir", _module_dirs(), ids=lambda p: p.name)
+def test_answer_positions_spread(mod_dir):
+    assert check_answer_positions(mod_dir) == []
 
 
 @pytest.mark.parametrize("mod_dir,lid", _lesson_cases())

@@ -3,12 +3,12 @@
   "id": "ci7-q1",
   "text": "Un job échoue avec 50 lignes de journal rouge. Par où commencer ?",
   "options": [
-   "Relancer jusqu'à ce que ça passe",
    "La première erreur de l'étape en échec, pas la dernière ligne",
-   "Supprimer le cache",
-   "Lire le workflow de haut en bas"
+   "Relancer jusqu'à ce que ça passe",
+   "Lire le workflow de haut en bas",
+   "Supprimer le cache"
   ],
-  "answer": 1,
+  "answer": 0,
   "explain": "Les erreurs suivantes sont souvent des conséquences de la première. On cherche la première ligne Error de l'étape rouge.",
   "remedial_lesson_id": "ci7"
  },
@@ -30,11 +30,11 @@
   "text": "Une pull request n'a lancé aucun check. Cause la plus probable ?",
   "options": [
    "Le runner est saturé",
-   "Le bloc on: ne contient pas pull_request ou vise une mauvaise branche",
+   "Le cache est plein",
    "Le dépôt est privé",
-   "Le cache est plein"
+   "Le bloc on: ne contient pas pull_request ou vise une mauvaise branche"
   ],
-  "answer": 1,
+  "answer": 3,
   "explain": "Aucun run du tout signifie que le déclencheur ne correspond pas : on:, branches, paths ou un workflow placé hors de .github/workflows.",
   "remedial_lesson_id": "ci7"
  },
@@ -43,11 +43,11 @@
   "text": "HTTP 403 « Resource not accessible by integration » sur gh release create. Que corriger ?",
   "options": [
    "Créer un jeton personnel avec tous les droits",
+   "Désactiver la protection de branche",
    "Donner permissions: contents: write au job qui publie",
-   "Rendre le dépôt public",
-   "Désactiver la protection de branche"
+   "Rendre le dépôt public"
   ],
-  "answer": 1,
+  "answer": 2,
   "explain": "Le GITHUB_TOKEN n'a que les droits déclarés. On ajoute contents: write au seul job qui en a besoin, le reste reste en lecture.",
   "remedial_lesson_id": "ci7"
  },
@@ -55,10 +55,10 @@
   "id": "ci7-q5",
   "text": "Comment obtenir des journaux plus détaillés d'un run en échec ?",
   "options": [
-   "Ajouter set -x partout et pousser",
+   "Contacter le support GitHub",
    "« Re-run jobs » avec « Enable debug logging », ou le secret ACTIONS_STEP_DEBUG à true",
-   "Lancer le workflow en local avec sudo",
-   "Contacter le support GitHub"
+   "Ajouter set -x partout et pousser",
+   "Lancer le workflow en local avec sudo"
   ],
   "answer": 1,
   "explain": "Le mode débogage affiche les commandes internes des actions. Il se coupe ensuite pour ne pas alourdir les journaux.",

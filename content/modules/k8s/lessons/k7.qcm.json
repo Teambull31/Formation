@@ -3,12 +3,12 @@
   "id": "k7-q1",
   "text": "Dans Kustomize, à quoi sert un overlay ?",
   "options": [
-   "À chiffrer les manifestes",
-   "À appliquer les différences d'un environnement (namespace, image, réplicas) sur une base commune",
    "À installer un chart Helm",
-   "À remplacer kubectl"
+   "À remplacer kubectl",
+   "À appliquer les différences d'un environnement (namespace, image, réplicas) sur une base commune",
+   "À chiffrer les manifestes"
   ],
-  "answer": 1,
+  "answer": 2,
   "explain": "La base contient ce qui est commun. Chaque overlay (dev, prod) la référence et ne décrit que ses écarts : pas de copie à maintenir.",
   "remedial_lesson_id": "k7"
  },
@@ -29,10 +29,10 @@
   "id": "k7-q3",
   "text": "Quand préférer Helm à Kustomize ?",
   "options": [
-   "Pour vos propres microservices",
+   "Pour gérer le RBAC",
    "Pour installer un logiciel tiers empaqueté (base, contrôleur d'Ingress, supervision), avec une --version épinglée",
-   "Jamais, Helm est obsolète",
-   "Pour gérer le RBAC"
+   "Pour vos propres microservices",
+   "Jamais, Helm est obsolète"
   ],
   "answer": 1,
   "explain": "Les éditeurs publient des charts Helm paramétrables. Pour vos services, Kustomize reste plus simple à relire. Sans --version, Helm prend la dernière version du chart.",
@@ -56,11 +56,11 @@
   "text": "Comment vérifier que le compte deployer ne peut pas lire les secrets de prod ?",
   "options": [
    "kubectl get secrets",
-   "kubectl auth can-i get secrets -n prod --as=system:serviceaccount:prod:deployer",
+   "helm status",
    "kubectl describe role deployer",
-   "helm status"
+   "kubectl auth can-i get secrets -n prod --as=system:serviceaccount:prod:deployer"
   ],
-  "answer": 1,
+  "answer": 3,
   "explain": "kubectl auth can-i interroge le RBAC en se faisant passer pour le sujet. On vérifie ce qui est permis et ce qui doit être refusé.",
   "remedial_lesson_id": "k7"
  }

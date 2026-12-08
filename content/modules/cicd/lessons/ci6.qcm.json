@@ -5,8 +5,8 @@
   "options": [
    "Rien, les jobs partagent le disque",
    "upload-artifact dans le premier, download-artifact avec le même name dans le second",
-   "Commiter dist/ dans le dépôt",
-   "Utiliser une variable d'environnement"
+   "Utiliser une variable d'environnement",
+   "Commiter dist/ dans le dépôt"
   ],
   "answer": 1,
   "explain": "Chaque job a sa machine. Les artefacts transportent des fichiers entre jobs ; le name doit être identique des deux côtés.",
@@ -16,12 +16,12 @@
   "id": "ci6-q2",
   "text": "Qu'apporte OIDC par rapport à une clé d'accès stockée dans les secrets ?",
   "options": [
-   "Une clé plus longue",
-   "Des identifiants temporaires obtenus à chaque run, sans aucun secret stocké dans GitHub",
    "Le chiffrement des journaux",
-   "La possibilité de déployer depuis un fork"
+   "Une clé plus longue",
+   "La possibilité de déployer depuis un fork",
+   "Des identifiants temporaires obtenus à chaque run, sans aucun secret stocké dans GitHub"
   ],
-  "answer": 1,
+  "answer": 3,
   "explain": "GitHub signe un jeton décrivant le workflow ; le cloud le vérifie et donne des droits valables quelques minutes. Rien de durable ne peut fuir.",
   "remedial_lesson_id": "ci6"
  },
@@ -29,12 +29,12 @@
   "id": "ci6-q3",
   "text": "Où placer id-token: write ?",
   "options": [
-   "Au niveau du workflow, pour tous les jobs",
-   "Au niveau du seul job qui se connecte au cloud",
    "Dans les secrets du dépôt",
-   "Dans le with: de checkout"
+   "Dans le with: de checkout",
+   "Au niveau du seul job qui se connecte au cloud",
+   "Au niveau du workflow, pour tous les jobs"
   ],
-  "answer": 1,
+  "answer": 2,
   "explain": "Moindre privilège : seul le job qui demande un jeton OIDC en a besoin. Les autres jobs, qui exécutent des tests ou du code tiers, ne doivent pas pouvoir l'obtenir.",
   "remedial_lesson_id": "ci6"
  },
@@ -42,9 +42,9 @@
   "id": "ci6-q4",
   "text": "Côté cloud, qu'est-ce qui empêche n'importe quel dépôt GitHub d'assumer votre rôle OIDC ?",
   "options": [
-   "Rien, c'est le principe d'OIDC",
-   "La politique de confiance du rôle, qui restreint le dépôt et la branche ou le tag autorisés",
    "Le SHA de l'action",
+   "La politique de confiance du rôle, qui restreint le dépôt et la branche ou le tag autorisés",
+   "Rien, c'est le principe d'OIDC",
    "Le paramètre aws-region"
   ],
   "answer": 1,
@@ -55,12 +55,12 @@
   "id": "ci6-q5",
   "text": "Vous avez publié v1.2.0 avec un bug. Quelle est la bonne pratique ?",
   "options": [
+   "Modifier les fichiers de la release à la main",
    "Supprimer et recréer le tag v1.2.0 sur le correctif",
    "Publier v1.2.1 avec la correction",
-   "Publier v1.2.0-fix sur la même release",
-   "Modifier les fichiers de la release à la main"
+   "Publier v1.2.0-fix sur la même release"
   ],
-  "answer": 1,
+  "answer": 2,
   "explain": "Un tag publié ne bouge pas : d'autres l'ont peut-être déjà téléchargé. La correction prend un nouveau numéro de correctif selon SemVer.",
   "remedial_lesson_id": "ci6"
  }
