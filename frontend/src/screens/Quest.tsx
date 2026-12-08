@@ -5,10 +5,12 @@ import Onboarding from './Onboarding'
 import { announceRest, getPushKey, getQuest, getReviews, getTeam, rebasePlan, setTopic, type Quest as Q, type Step, type StepKind, type Suggestion, type Team } from '../api'
 import TodayRecap from './TodayRecap'
 
-export type Go = (tab: 'Révisions' | 'Écoute' | 'Équipe' | 'Boss', sub?: 'qcm' | 'cartes' | 'examen' | 'entretien', session?: boolean) => void
+export interface Caps { qcm: number; cards: number }
+export type Go = (tab: 'Révisions' | 'Écoute' | 'Équipe' | 'Boss', sub?: 'qcm' | 'cartes' | 'examen' | 'entretien', session?: Caps) => void
 // séance : 10 questions + 5 cartes au plus avant la leçon ; un tas de 47 révisions ne doit plus barrer la route du cours
-export const SESSION_QCM = 10
-export const SESSION_CARDS = 5
+export const SESSION: Caps = { qcm: 10, cards: 5 }
+// plus de 85 % de réussite : les révisions sont acquises, la séance arrive plus vite à la leçon (8 au lieu de 15)
+export const SESSION_FAST: Caps = { qcm: 5, cards: 3 }
 
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 const LABEL: Record<string, string> = { lesson: 'Leçon', qcm: 'QCM', tp: 'TP', bonus: 'Bonus' }
@@ -66,10 +68,11 @@ export default function Quest({ onStart, onGo }: { onStart: (lessonId: string, k
   const nextStep = quest?.steps.find((s) => !s.done)
   const reviewFirst = !!(quest?.review && quest.review.due > 0 && !quest.review.done)
   // durée du premier bloc seulement (≈ 30 s par révision) : s'engager sur 8 minutes, pas sur 38 ; la séance enchaîne ensuite seule
-  const reviewN = quest?.review ? (nextStep ? Math.min(quest.review.due, SESSION_QCM + SESSION_CARDS) : quest.review.due) : 0
+  const caps = quest?.pace === 'fast' ? SESSION_FAST : SESSION
+  const reviewN = quest?.review ? (nextStep ? Math.min(quest.review.due, caps.qcm + caps.cards) : quest.review.due) : 0
   const reviewMin = Math.max(1, Math.ceil(reviewN * REVIEW_S / 60))
   const startSession = () => {
-    if (reviewFirst && onGo) onGo('Révisions', due > 0 ? 'qcm' : 'cartes', !!nextStep)
+    if (reviewFirst && onGo) onGo('Révisions', due > 0 ? 'qcm' : 'cartes', nextStep ? caps : undefined)
     else if (nextStep) onStart(nextStep.lesson_id, nextStep.kind, false)
   }
 
@@ -117,7 +120,7 @@ export default function Quest({ onStart, onGo }: { onStart: (lessonId: string, k
           <p className="fb">Jour de consolidation conseillé : moins de 60 % de bonnes réponses en révision cette semaine.
             Fais les révisions et réécoute un épisode avant d'avancer.</p>
         )}
-        {quest?.pace === 'fast' && <p className="fb ok">Plus de 85 % en révision : tu peux accélérer (format 60 min, leçon bonus).</p>}
+        {quest?.pace === 'fast' && <p className="fb ok">Plus de 85 % en révision : séance raccourcie (8 révisions au plus), place à la leçon. Tu peux aussi accélérer (format 60 min, leçon bonus).</p>}
         {quest?.review && (
           <div className="step">
             <span className={'dot' + (quest.review.done ? ' done' : '')} aria-hidden>{quest.review.done ? '✓' : ''}</span>

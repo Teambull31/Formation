@@ -98,7 +98,15 @@ def reminder_due(db: sqlite3.Connection, today: date) -> bool:
                           (day, day)).fetchone()
 
 
-SESSION_REVIEWS = 15  # = SESSION_QCM + SESSION_CARDS côté appli
+SESSION_REVIEWS = 15  # = SESSION côté appli (10 questions + 5 cartes)
+SESSION_FAST = 8  # = SESSION_FAST côté appli : révisions acquises, on arrive plus vite à la leçon
+
+
+def session_reviews(db: sqlite3.Connection, today: date) -> int:
+    """Révisions avant la leçon, comme le bouton de séance : 8 au-dessus de 85 % sur 7 jours (même règle que pace dans la quête)."""
+    n, ok = db.execute("SELECT COUNT(*), COALESCE(SUM(correct), 0) FROM review_log WHERE day > ?",
+                       ((today - timedelta(days=7)).isoformat(),)).fetchone()
+    return SESSION_FAST if n >= 10 and round(100 * ok / n) > 85 else SESSION_REVIEWS
 
 # deux boutons au plus sur Android : l'audio, ou le minimum qui fait compter la journée
 ACTIONS = [{"action": "ecoute", "title": "🎧 Écoute"}, {"action": "mini", "title": "⏱ J'ai 2 min"}]
@@ -115,7 +123,7 @@ def remind(db: sqlite3.Connection, today: date, streak: int, *, sender=webpush, 
     due = db.execute("SELECT (SELECT COUNT(*) FROM mistakes WHERE due <= ?) + (SELECT COUNT(*) FROM cards WHERE due <= ?)",
                      (day, day)).fetchone()[0]
     if due and next_lesson:  # comme le bouton de séance : 15 révisions au plus, puis la leçon (pas un tas de 40)
-        n = min(due, SESSION_REVIEWS)
+        n = min(due, session_reviews(db, today))
         effort = f"{n} révision(s) (≈ {max(1, -(-n // 2))} min) puis la leçon « {next_lesson} »"
     elif due:  # un effort chiffré et petit se lance plus facilement qu'un vague « 15 minutes »
         effort = f"{due} révision(s) en attente, ≈ {max(1, -(-due // 2))} min"  # ≈ 30 s par révision

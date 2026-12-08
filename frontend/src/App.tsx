@@ -13,7 +13,7 @@ import Exam from './screens/Exam'
 import Listen from './screens/Listen'
 import OfflineBanner from './screens/OfflineBanner'
 import { getQuest, type StepKind } from './api'
-import { SESSION_CARDS, SESSION_QCM } from './screens/Quest'
+import { type Caps } from './screens/Quest'
 
 import { TABS, saveLast, startAt, type Sub, type Tab } from './deeplink'
 const MINI_CARDS = 3 // « J'ai 2 min » : trois cartes, et la journée compte
@@ -24,7 +24,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(start.tab)
   const [lesson, setLesson] = useState<Opened | null>(start.lessonId ? { id: start.lessonId, kind: start.step, done: false, n: 1 } : null)
   const [sub, setSub] = useState<Sub>(start.sub)
-  const [session, setSession] = useState(false) // lancé par « Ma séance du jour » : révisions plafonnées, puis la leçon
+  const [session, setSession] = useState<Caps | null>(null) // lancé par « Ma séance du jour » : révisions plafonnées, puis la leçon
   useEffect(() => { saveLast({ tab, sub, lessonId: lesson?.id ?? null }) }, [tab, sub, lesson?.id])
   const open = (id: string, kind: StepKind | null = null, done = false, focus?: string) => {
     setLesson((l) => ({ id, kind, done, n: (l?.n ?? 0) + 1, focus }))
@@ -40,7 +40,7 @@ export default function App() {
     <>
       <main>
         <OfflineBanner />
-        {tab === 'Quête' && <Quest onStart={open} onGo={(t, sb, s) => { if (sb) setSub(sb); setSession(!!s); setTab(t) }} />}
+        {tab === 'Quête' && <Quest onStart={open} onGo={(t, sb, s) => { if (sb) setSub(sb); setSession(s ?? null); setTab(t) }} />}
         {tab === 'Leçon' && (
           <Lesson key={lesson?.n} id={lesson?.id ?? null} kind={lesson?.kind} done={lesson?.done} focus={lesson?.focus} onOpen={(id) => open(id)} />
         )}
@@ -53,8 +53,8 @@ export default function App() {
                 <button key={k} className="chip" aria-pressed={sub === k} onClick={() => setSub(k)}>{label}</button>
               ))}
             </div>
-            {sub === 'qcm' && <Review onOpen={(id, focus) => open(id, null, false, focus)} onContinue={() => setSub('cartes')} limit={session ? SESSION_QCM : undefined} />}
-            {sub === 'cartes' && <Cards onOpen={(id) => open(id)} onContinue={toLesson} onDebug={() => setSub('debug')} limit={start.mini ? MINI_CARDS : session ? SESSION_CARDS : undefined} />}
+            {sub === 'qcm' && <Review onOpen={(id, focus) => open(id, null, false, focus)} onContinue={() => setSub('cartes')} limit={session?.qcm} />}
+            {sub === 'cartes' && <Cards onOpen={(id) => open(id)} onContinue={toLesson} onDebug={() => setSub('debug')} limit={start.mini ? MINI_CARDS : session?.cards} />}
             {sub === 'debug' && <DebugDrill onOpen={(id, focus) => open(id, null, false, focus)} />}
             {sub === 'examen' && <Exam onOpen={(id, focus) => open(id, null, false, focus)} />}
             {sub === 'entretien' && <Interview />}

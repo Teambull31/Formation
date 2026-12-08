@@ -216,6 +216,10 @@ def test_reminder_counts_due_reviews(db):
     db.execute("INSERT INTO mistakes(question_id, box, due) SELECT 'm' || value, 0, '2026-11-26' FROM json_each('[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]')")
     assert push.remind(db, date(2026, 11, 27), 4, sender=s, next_lesson="Workflows réutilisables") == 1
     assert "15 révision(s) (≈ 8 min) puis la leçon « Workflows réutilisables »" in sent[1]["body"]
+    db.execute("INSERT INTO review_log(day, correct) SELECT '2026-11-27', 1 FROM json_each('[1,2,3,4,5,6,7,8,9,10]')")
+    db.execute("DELETE FROM settings WHERE key = 'last_reminder'")
+    assert push.remind(db, date(2026, 11, 27), 4, sender=s, next_lesson="Workflows réutilisables") == 1
+    assert "8 révision(s) (≈ 4 min) puis la leçon" in sent[2]["body"]  # 10/10 justes : la séance va plus vite à la leçon
 
 
 def test_next_lesson_follows_module_of_last_lesson_done(db):

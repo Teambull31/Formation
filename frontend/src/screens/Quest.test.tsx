@@ -7,7 +7,7 @@ vi.mock('../api', async (orig) => {
   return { ...real, getQuest: vi.fn(), getTeam: vi.fn(), getReviews: vi.fn(), getPushKey: vi.fn(), getPlan: vi.fn() }
 })
 import * as api from '../api'
-import Quest from './Quest'
+import Quest, { SESSION, SESSION_FAST } from './Quest'
 
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 
@@ -53,7 +53,7 @@ test('« Ma séance du jour » commence par les révisions, puis la première é
   const onGo = vi.fn()
   const { unmount } = render(<Quest onStart={onStart} onGo={onGo} />)
   fireEvent.click(await screen.findByText(/Ma séance du jour · 2 révisions \(≈ 1 min\) puis ci4/))
-  expect(onGo).toHaveBeenCalledWith('Révisions', 'cartes', true)
+  expect(onGo).toHaveBeenCalledWith('Révisions', 'cartes', SESSION)
   unmount()
   render(<Quest onStart={onStart} onGo={onGo} />)
   fireEvent.click(await screen.findByText(/Ma séance du jour · QCM ci4 \(≈ 5 min\)/))
@@ -103,6 +103,19 @@ test('séance : un gros tas de révisions est plafonné à 15 avant la leçon', 
   const onGo = vi.fn()
   render(<Quest onStart={() => {}} onGo={onGo} />)
   fireEvent.click(await screen.findByText(/Ma séance du jour · 15 révisions \(≈ 8 min\) puis ci4/))
-  expect(onGo).toHaveBeenCalledWith('Révisions', 'cartes', true) // aucune question due : les cartes d'abord
+  expect(onGo).toHaveBeenCalledWith('Révisions', 'cartes', SESSION) // aucune question due : les cartes d'abord
   expect(screen.getByText(/≈ 24 min · \+15 XP/)).toBeTruthy() // la ligne Révisions donne la durée de tout le tas
+})
+
+test('révisions à plus de 85 % : la séance passe plus vite à la leçon (8 au lieu de 15)', async () => {
+  vi.mocked(api.getQuest).mockResolvedValue({ day: '2026-12-08', imposed_topic: null, bonus: null, pending_tp: [], suggestions: [], pace: 'fast',
+    steps: [{ kind: 'lesson' as const, lesson_id: 'ci4', minutes: 10, xp: 20, done: false }], review: { due: 27, done: false } })
+  vi.mocked(api.getTeam).mockResolvedValue({ xp: 0, level: 1, rank: 'R', rank_capped: false, skills: {}, skill_levels: {}, tokens: 0, streak: 0, inventory: [] } as never)
+  vi.mocked(api.getReviews).mockResolvedValue({ due: ['q1'], questions: [{ id: 'q1' }], boxes: [], intervals: [] } as never)
+  vi.mocked(api.getPushKey).mockResolvedValue({ key: 'k', subscribed: true, hour: 19 })
+  vi.mocked(api.getPlan).mockResolvedValue({ started: false, start: null, today: null, days: [], late: 0 })
+  const onGo = vi.fn()
+  render(<Quest onStart={() => {}} onGo={onGo} />)
+  fireEvent.click(await screen.findByText(/Ma séance du jour · 8 révisions \(≈ 4 min\) puis ci4/))
+  expect(onGo).toHaveBeenCalledWith('Révisions', 'qcm', SESSION_FAST)
 })
