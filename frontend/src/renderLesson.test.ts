@@ -56,3 +56,8 @@ test('code : un commentaire aligné en fin de ligne est isolé (il passe sous le
   expect(renderLesson('```\nname: x     # niveau 0\nurl: https://a.b/#c\n```')).toContain(
     'name: x<span class="pad">     </span><span class="cm"># niveau 0</span></span><span class="cl" style="--i:0">url: https://a.b/#c</span>')
 })
+
+test('code : un retrait très profond (schéma, paramètres alignés) se replie à 20 sur téléphone', () => {
+  expect(renderLesson('```\n' + ' '.repeat(30) + 'x\n```')).toContain(
+    `<span class="cl" style="--i:20">${' '.repeat(20)}<span class="pad">${' '.repeat(10)}</span>x</span>`)
+})

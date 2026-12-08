@@ -18,12 +18,17 @@ function inline(escaped: string): string {
 
 // une ligne de code = un bloc à retrait suspendu (.cl dans index.css) : sur téléphone, la ligne trop longue passe à la ligne
 // sous son propre retrait au lieu de déborder à droite, où les commentaires « ← … » restaient cachés ; les espaces restent au copier-coller
+const DEEP = 20
 const codeLine = (l: string) => {
+  const n = l.length - l.trimStart().length
+  const t = l.slice(n)
   // commentaire aligné en fin de ligne (« code     # … », « ← … ») : sur téléphone, il passe sous le code, en gris (.cm),
   // sinon ses espaces d'alignement le cassaient en morceaux qui ressemblaient à du YAML
-  const m = /^(.*?\S)(\s{2,})((?:#|\/\/|←)\s.*)$/.exec(l)
-  const body = m ? `${m[1]}<span class="pad">${m[2]}</span><span class="cm">${m[3]}</span>` : l || ' '
-  return `<span class="cl" style="--i:${l.length - l.trimStart().length}">${body}</span>`
+  const m = /^(.*?\S)(\s{2,})((?:#|\/\/|←)\s.*)$/.exec(t)
+  const body = m ? `${m[1]}<span class="pad">${m[2]}</span><span class="cm">${m[3]}</span>` : t
+  // retrait plus profond que DEEP (schémas, paramètres C alignés) : replié sur téléphone, sinon il débordait à lui seul
+  const lead = n > DEEP ? `${l.slice(0, DEEP)}<span class="pad">${l.slice(DEEP, n)}</span>` : l.slice(0, n)
+  return `<span class="cl" style="--i:${Math.min(n, DEEP)}">${lead}${body || (n ? '' : ' ')}</span>`
 }
 
 export function renderLesson(md: string): string {
