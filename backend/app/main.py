@@ -270,10 +270,13 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         return len(due_reviews(db, date.today())) + len(card_session(db)["cards"])
 
     def review_progress(db) -> None:
-        """Une révision vient d'être faite : jour actif ; révisions du jour toutes faites = XP, une fois par jour."""
+        """Une révision vient d'être faite : jour actif ; tas vidé ou séance faite = révisions du jour, XP une fois par jour."""
         today = date.today().isoformat()
         db.execute("INSERT OR IGNORE INTO activity_days(day) VALUES (?)", (today,))
-        if review_due(db) == 0 and setting(db, f"review_done:{today}") is None:
+        n = db.execute("SELECT COUNT(*) FROM review_log WHERE day = ?", (today,)).fetchone()[0]
+        # la séance plafonnée (15, ou 8 au-dessus de 85 %) faite compte : sinon, tas plus gros que la séance = jamais ✓ ni XP,
+        # et « Ma séance du jour » relance les révisions au lieu d'ouvrir la leçon
+        if (review_due(db) == 0 or n >= push.session_reviews(db, date.today())) and setting(db, f"review_done:{today}") is None:
             put(db, f"review_done:{today}")
             award_xp(db, "revision", REVIEW_XP)  # commits
         db.commit()

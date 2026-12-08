@@ -44,6 +44,25 @@ def test_plan_rebase_removes_the_lateness(client, tmp_path):
     assert p["today"] == 2 and p["late"] == 0
 
 
+def test_session_done_counts_even_if_pile_remains(client):
+    import app.main as m
+    import pytest
+    for q in client.get("/api/lesson/l1").json()["qcm"]:  # 2 questions ratées : dues demain
+        next(i for i in range(len(q["options"]))
+             if not client.post("/api/qcm/answer", json={"question_id": q["id"], "chosen": i}).json()["correct"])
+    tomorrow = date.today() + timedelta(days=1)
+    mp = pytest.MonkeyPatch()
+    mp.setattr(m, "date", type("D", (), {"today": staticmethod(lambda: tomorrow), "fromisoformat": staticmethod(date.fromisoformat)}))
+    mp.setattr(m.push, "session_reviews", lambda db, today: 1)  # séance d'une révision, tas de 2
+    try:
+        assert client.get("/api/quest").json()["review"] == {"due": 2, "done": False}
+        q = client.get("/api/lesson/l1").json()["qcm"][0]
+        client.post("/api/qcm/answer", json={"question_id": q["id"], "chosen": 0})
+        assert client.get("/api/quest").json()["review"] == {"due": 1, "done": True}  # séance faite : ✓, la leçon passe devant
+    finally:
+        mp.undo()
+
+
 def test_review_step_and_daily_xp(client):
     q = client.get("/api/lesson/l1").json()["qcm"][0]
     wrong = next(i for i in range(len(q["options"]))
