@@ -53,7 +53,12 @@ export default function App() {
                 <button key={k} className="chip" aria-pressed={sub === k} onClick={() => setSub(k)}>{label}</button>
               ))}
             </div>
-            {sub === 'qcm' && <Review onOpen={(id, focus) => open(id, null, false, focus)} onContinue={() => setSub('cartes')} limit={session?.qcm} />}
+            {sub === 'qcm' && <Review onOpen={(id, focus) => open(id, null, false, focus)} onContinue={(served) => {
+              // places de questions pas prises (moins de questions dues que de places) : aux cartes, pour que la séance
+              // fasse le nombre annoncé et soit cochée (sinon 7 questions + 5 cartes = 12 sur 15, jamais ✓)
+              if (session) setSession({ ...session, cards: session.cards + Math.max(0, session.qcm - served) })
+              setSub('cartes')
+            }} limit={session?.qcm} />}
             {sub === 'cartes' && <Cards onOpen={(id) => open(id)} onContinue={toLesson} onDebug={() => setSub('debug')} limit={start.mini ? MINI_CARDS : session?.cards} />}
             {sub === 'debug' && <DebugDrill onOpen={(id, focus) => open(id, null, false, focus)} />}
             {sub === 'examen' && <Exam onOpen={(id, focus) => open(id, null, false, focus)} />}

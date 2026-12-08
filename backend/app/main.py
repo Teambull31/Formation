@@ -273,7 +273,10 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         """Une révision vient d'être faite : jour actif ; tas vidé ou séance faite = révisions du jour, XP une fois par jour."""
         today = date.today().isoformat()
         db.execute("INSERT OR IGNORE INTO activity_days(day) VALUES (?)", (today,))
-        n = db.execute("SELECT COUNT(*) FROM review_log WHERE day = ?", (today,)).fetchone()[0]
+        # + les cartes nouvelles répondues aujourd'hui : la séance leur garde une place (sessionCards), sans elles
+        # 5 questions + 2 cartes dues + 1 nouvelle = 7 sur 8 et la séance faite ne serait jamais cochée
+        n = db.execute("SELECT (SELECT COUNT(*) FROM review_log WHERE day = ?) + (SELECT COUNT(*) FROM cards WHERE intro = ?)",
+                       (today, today)).fetchone()[0]
         # la séance plafonnée (15, ou 8 au-dessus de 85 %) faite compte : sinon, tas plus gros que la séance = jamais ✓ ni XP,
         # et « Ma séance du jour » relance les révisions au lieu d'ouvrir la leçon
         if (review_due(db) == 0 or n >= push.session_reviews(db, date.today())) and setting(db, f"review_done:{today}") is None:
@@ -362,9 +365,8 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         q.suggestions = suggestions(db, mods, mid, local)
         out = asdict(q)
         out["week"] = week_status(db, today)
-        r = retention_stats(db)
-        # rythme adaptatif : au-dessus de 85 % on peut accélérer, sous 60 % on consolide avant d'avancer
-        out["pace"] = "normal" if r["answered7"] < 10 else "fast" if r["rate7"] > 85 else "consolidate" if r["rate7"] < 60 else "normal"
+        # rythme adaptatif : au-dessus de 85 % on peut accélérer, sous 60 % on consolide avant d'avancer (fixé pour la journée)
+        out["pace"] = push.pace(db, today)
         # retour après une pause : l'accueil le dit sans reproche et propose d'effacer le retard du plan
         day = today.isoformat()
         last = db.execute("SELECT MAX(day) FROM (SELECT day FROM activity_days UNION SELECT day FROM rest_days) WHERE day < ?",

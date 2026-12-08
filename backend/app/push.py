@@ -102,11 +102,21 @@ SESSION_REVIEWS = 15  # = SESSION côté appli (10 questions + 5 cartes)
 SESSION_FAST = 8  # = SESSION_FAST côté appli : révisions acquises, on arrive plus vite à la leçon
 
 
+def pace(db: sqlite3.Connection, today: date) -> str:
+    """Rythme du jour, d'après les 7 jours d'avant : fast au-dessus de 85 %, consolidate sous 60 %, normal sinon
+    (ou moins de 10 réponses). Pas les réponses du jour : une séance ratée changeait l'objectif en route (8 puis 15),
+    et la séance faite n'était jamais cochée."""
+    n, ok = db.execute("SELECT COUNT(*), COALESCE(SUM(correct), 0) FROM review_log WHERE day >= ? AND day < ?",
+                       ((today - timedelta(days=7)).isoformat(), today.isoformat())).fetchone()
+    if n < 10:
+        return "normal"
+    rate = round(100 * ok / n)
+    return "fast" if rate > 85 else "consolidate" if rate < 60 else "normal"
+
+
 def session_reviews(db: sqlite3.Connection, today: date) -> int:
-    """Révisions avant la leçon, comme le bouton de séance : 8 au-dessus de 85 % sur 7 jours (même règle que pace dans la quête)."""
-    n, ok = db.execute("SELECT COUNT(*), COALESCE(SUM(correct), 0) FROM review_log WHERE day > ?",
-                       ((today - timedelta(days=7)).isoformat(),)).fetchone()
-    return SESSION_FAST if n >= 10 and round(100 * ok / n) > 85 else SESSION_REVIEWS
+    """Révisions avant la leçon, comme le bouton de séance : 8 au rythme rapide, 15 sinon."""
+    return SESSION_FAST if pace(db, today) == "fast" else SESSION_REVIEWS
 
 # deux boutons au plus sur Android : l'audio, ou le minimum qui fait compter la journée
 ACTIONS = [{"action": "ecoute", "title": "🎧 Écoute"}, {"action": "mini", "title": "⏱ J'ai 2 min"}]

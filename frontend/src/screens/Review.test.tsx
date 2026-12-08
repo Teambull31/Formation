@@ -113,11 +113,13 @@ test('erreur : correction tout de suite, explication du modèle quand elle arriv
 test('dans la séance, la fin des questions ne dit pas « Séance terminée » : la suite est annoncée', async () => {
   vi.mocked(api.getReviews).mockResolvedValue({ ...data, due: [], questions: [], ahead: [data.questions[0]] })
   vi.mocked(api.answerQcm).mockResolvedValue({ correct: true, explanation: 'touch crée un fichier.', remedial_lesson_id: null })
-  render(<Review onOpen={() => {}} onContinue={() => {}} />)
+  const go = vi.fn()
+  render(<Review onOpen={() => {}} onContinue={go} limit={5} />)
   fireEvent.click(await screen.findByText("Réviser 1 question d'avance"))
   fireEvent.keyDown(window, { key: '2' })
   expect(await screen.findByText(/touch crée un fichier/)).toBeTruthy()
   await waitFor(() => { fireEvent.keyDown(window, { key: 'Enter' }); expect(screen.getByText('Questions faites ✓')).toBeTruthy() })
   expect(screen.queryByText('Séance terminée')).toBeNull()
-  expect(screen.getByText('Continuer la séance : cartes →')).toBeTruthy()
+  fireEvent.click(screen.getByText('Continuer la séance : cartes →'))
+  expect(go).toHaveBeenCalledWith(1) // une question faite sur 5 places : les 4 autres iront aux cartes
 })

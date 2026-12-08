@@ -4,7 +4,7 @@ import { correction, explainLater, optClass } from '../qcm'
 import Confidence, { sureWrongNote } from './Confidence'
 
 // Leitner boxes: a wrong answer sends a question to box 1, right answers climb up to mastery.
-export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonId: string, focus?: string) => void; onContinue?: () => void; limit?: number }) {
+export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonId: string, focus?: string) => void; onContinue?: (served: number) => void; limit?: number }) {
   const [data, setData] = useState<Reviews | null>(null)
   const [err, setErr] = useState('')
   const [i, setI] = useState(0)
@@ -78,7 +78,7 @@ export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonI
         {!!data.ahead?.length && (
           <button className="btn term" onClick={() => setEarly(true)}>Réviser {data.ahead.length} question{data.ahead.length > 1 ? 's' : ''} d'avance</button>
         )}
-        {onContinue && <button className="btn" onClick={onContinue}>Continuer la séance : cartes →</button>}
+        {onContinue && <button className="btn" onClick={() => onContinue(0)}>Continuer la séance : cartes →</button>}
         {boxes}
       </section>
     )
@@ -93,7 +93,7 @@ export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonI
           <h2>{right} / {qs.length} correctes</h2>
           <p className="note">{right === qs.length ? 'Sans faute, bravo !' : 'Les erreurs reviennent dans la boîte 1.'}</p>
         </div>
-        {onContinue && <button className="btn" onClick={onContinue}>Continuer la séance : cartes →</button>}
+        {onContinue && <button className="btn" onClick={() => onContinue(qs.length)}>Continuer la séance : cartes →</button>}
         <button className="btn ghost" onClick={() => { setI(0); setRight(0); setRes(null); setTries((n) => n + 1) }}>Actualiser</button>
       </section>
     )

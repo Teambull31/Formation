@@ -63,6 +63,29 @@ def test_session_done_counts_even_if_pile_remains(client):
         mp.undo()
 
 
+def test_new_card_counts_toward_the_session(client):
+    """La carte nouvelle de la séance (sessionCards lui garde une place) compte : sinon séance faite jamais cochée."""
+    import app.main as m
+    import pytest
+    client.post("/api/quest/step", json={"kind": "lesson", "lesson_id": "l1"})  # leçon vue : ses cartes arrivent
+    for q in client.get("/api/lesson/l1").json()["qcm"]:  # 2 questions ratées : dues demain
+        next(i for i in range(len(q["options"]))
+             if not client.post("/api/qcm/answer", json={"question_id": q["id"], "chosen": i}).json()["correct"])
+    tomorrow = date.today() + timedelta(days=1)
+    mp = pytest.MonkeyPatch()
+    mp.setattr(m, "date", type("D", (), {"today": staticmethod(lambda: tomorrow), "fromisoformat": staticmethod(date.fromisoformat)}))
+    mp.setattr(m.push, "session_reviews", lambda db, today: 2)  # séance : une question, une carte nouvelle
+    try:
+        q = client.get("/api/lesson/l1").json()["qcm"][0]
+        client.post("/api/qcm/answer", json={"question_id": q["id"], "chosen": 0})
+        assert client.get("/api/quest").json()["review"]["done"] is False
+        new = next(c for c in client.get("/api/cards").json()["cards"] if c["box"] is None)
+        client.post(f"/api/cards/{new['id']}", json={"known": True})
+        assert client.get("/api/quest").json()["review"]["done"] is True
+    finally:
+        mp.undo()
+
+
 def test_review_step_and_daily_xp(client):
     q = client.get("/api/lesson/l1").json()["qcm"][0]
     wrong = next(i for i in range(len(q["options"]))
@@ -213,7 +236,12 @@ def test_relisten_spaced(client, tmp_path):
 def test_pace_from_retention(client, tmp_path):
     assert client.get("/api/quest").json()["pace"] == "normal"
     con = sqlite3.connect(next(tmp_path.glob("*.db")))
-    con.executemany("INSERT INTO review_log(day, correct) VALUES (?, ?)", [(date.today().isoformat(), 0)] * 8 + [(date.today().isoformat(), 1)] * 2)
+    y = (date.today() - timedelta(days=1)).isoformat()
+    con.executemany("INSERT INTO review_log(day, correct) VALUES (?, ?)", [(y, 0)] * 8 + [(y, 1)] * 2)
+    con.commit()
+    assert client.get("/api/quest").json()["pace"] == "consolidate"
+    # les réponses du jour ne changent pas le rythme en pleine séance (sinon objectif 8 puis 15, séance jamais cochée)
+    con.executemany("INSERT INTO review_log(day, correct) VALUES (?, ?)", [(date.today().isoformat(), 1)] * 40)
     con.commit()
     con.close()
     assert client.get("/api/quest").json()["pace"] == "consolidate"
