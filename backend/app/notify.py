@@ -45,6 +45,13 @@ def next_lesson(db, mods: list):
     return None
 
 
+def panne_of_day(db, mods: list) -> str | None:
+    """Titre de la première panne d'une leçon lue pas encore réparée : de quoi varier le rappel."""
+    done = {r[0] for r in db.execute("SELECT lesson_id FROM quest_steps WHERE kind = 'lesson' AND done = 1")}
+    return next((les.debug.title for m in mods for les in m.lessons if les.id in done and les.debug
+                 and not db.execute("SELECT 1 FROM settings WHERE key = ?", (f"debug_passed:{les.id}",)).fetchone()), None)
+
+
 def main() -> int:
     db = connect(os.environ.get("FORMATION_DB", str(Path.home() / ".formation" / "formation.db")))
     now = datetime.now(ZoneInfo(os.environ.get("FORMATION_TZ", "Europe/Paris")))
@@ -54,9 +61,11 @@ def main() -> int:
         line = today_line(db, load_plan(content), today)
     except (OSError, ValueError):  # plan illisible : le rappel part quand même
         line = None
-    nxt = next_lesson(db, modules(content))
+    mods = modules(content)
+    nxt = next_lesson(db, mods)
     n = remind(db, today, current_streak(db, today), plan_line=line, hour=now.hour,
-               question=question_of_day(db, content, today), next_lesson=nxt.title if nxt else None)
+               question=question_of_day(db, content, today), next_lesson=nxt.title if nxt else None,
+               panne=panne_of_day(db, mods))
     n += weekly_digest(db, today, hour=now.hour)
     n += streak_saver(db, today, current_streak(db, today), hour=now.hour)
     n += tp_digest(db, today, [lid for m in modules(content) for lid in pending_tps(db, m)], hour=now.hour)

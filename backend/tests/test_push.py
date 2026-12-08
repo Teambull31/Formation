@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from pywebpush import WebPushException
@@ -230,3 +230,29 @@ def test_next_lesson_follows_module_of_last_lesson_done(db):
     assert next_lesson(db, mods) is None
     db.execute("INSERT INTO quest_steps VALUES ('2026-11-21', 'lesson', 'ci1', 1), ('2026-11-22', 'lesson', 'ci2', 1)")
     assert next_lesson(db, mods).title == "CI 3"
+
+
+def test_reminder_alternates_question_and_panne_of_the_day(db):
+    import json as _json
+    push.subscribe(db, SUB)
+    sent = []
+    s = lambda *a, **k: sent.append(_json.loads(k["data"]))  # noqa: E731
+    odd = next(date(2026, 12, d) for d in (8, 9) if date(2026, 12, d).toordinal() % 2)
+    push.remind(db, odd, 0, sender=s, question="Où vit un workflow ?", panne="la CI qui ne démarre jamais")
+    assert sent[0]["title"] == "Formation · panne du jour" and sent[0]["url"] == "/?tab=revisions&sub=debug"
+    assert sent[0]["body"].startswith("« la CI qui ne démarre jamais » : un fichier cassé à réparer, 2 min.")
+    push.remind(db, odd + timedelta(days=1), 0, sender=s, question="Où vit un workflow ?", panne="la CI")
+    assert sent[1]["title"].endswith("question du jour")  # le lendemain : la question
+    push.remind(db, odd + timedelta(days=2), 0, sender=s, panne="la CI")
+    assert sent[2]["url"] == "/?tab=revisions&sub=debug"  # pas de question : la panne, quel que soit le jour
+
+
+def test_panne_of_day_is_first_unrepaired_of_a_read_lesson(db):
+    from types import SimpleNamespace as N
+    from app.notify import panne_of_day
+    mods = [N(lessons=[N(id="ci1", debug=N(title="la CI")), N(id="ci2", debug=N(title="le déploiement")), N(id="ci3", debug=None)])]
+    assert panne_of_day(db, mods) is None  # rien de lu
+    db.execute("INSERT INTO quest_steps VALUES ('2026-11-21', 'lesson', 'ci1', 1), ('2026-11-22', 'lesson', 'ci2', 1)")
+    assert panne_of_day(db, mods) == "la CI"
+    db.execute("INSERT INTO settings(key, value) VALUES ('debug_passed:ci1', '1')")
+    assert panne_of_day(db, mods) == "le déploiement"

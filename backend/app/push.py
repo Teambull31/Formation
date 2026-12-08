@@ -113,7 +113,8 @@ ACTIONS = [{"action": "ecoute", "title": "🎧 Écoute"}, {"action": "mini", "ti
 
 
 def remind(db: sqlite3.Connection, today: date, streak: int, *, sender=webpush, plan_line: str | None = None,
-           hour: int | None = None, question: str | None = None, next_lesson: str | None = None) -> int:
+           hour: int | None = None, question: str | None = None, next_lesson: str | None = None,
+           panne: str | None = None) -> int:
     """`hour` : heure locale courante ; le timer tourne chaque heure et seul le créneau choisi envoie (None : pas de filtre)."""
     if hour is not None and hour != remind_hour(db):
         return 0
@@ -135,11 +136,12 @@ def remind(db: sqlite3.Connection, today: date, streak: int, *, sender=webpush, 
         body = f"{cue} → lance l'épisode du jour ou la révision express. {body}"
     if plan_line:
         body = f"{plan_line}. {body}"
-    title = "Formation : quête du jour"
-    if question:  # une vraie question dans la notification : on révise déjà en la lisant
-        title, body = "Formation · question du jour", f"{question[:160]}\n{body}"
-    n = send_all(db, title, body, sender=sender,
-                 extra={"url": "/?tab=revisions" if question else "/?tab=quete", "actions": ACTIONS})
+    title, url = "Formation : quête du jour", "/?tab=quete"
+    if panne and (not question or today.toordinal() % 2):  # un jour sur deux avec la question : la nouveauté accroche
+        title, body, url = "Formation · panne du jour", f"« {panne} » : un fichier cassé à réparer, 2 min.\n{body}", "/?tab=revisions&sub=debug"
+    elif question:  # une vraie question dans la notification : on révise déjà en la lisant
+        title, body, url = "Formation · question du jour", f"{question[:160]}\n{body}", "/?tab=revisions"
+    n = send_all(db, title, body, sender=sender, extra={"url": url, "actions": ACTIONS})
     if n:
         _put(db, "last_reminder", today.isoformat())
         db.commit()
