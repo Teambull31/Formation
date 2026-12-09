@@ -3,10 +3,10 @@
   "id": "pr1-q1",
   "text": "Pourquoi un projet fil rouge plutôt que des exercices isolés ?",
   "options": [
-   "Parce que GitHub l'exige",
+   "Parce que les recruteurs ne regardent qu'un seul dépôt par candidat",
    "Pour gagner du temps : un seul projet se termine plus vite que des exercices séparés, un par outil",
    "Les briques s'emboîtent : l'image de la CI tourne dans Kubernetes, Terraform nourrit Ansible",
-   "Pour éviter les tests"
+   "Pour n'avoir qu'un langage à apprendre : tout s'écrit en YAML"
   ],
   "answer": 2,
   "explain": "En entreprise, la difficulté est l'assemblage. Un seul dépôt cohérent montre que vous savez relier les outils.",
@@ -18,11 +18,11 @@
   "options": [
    "pull_request et push sur main",
    "Seulement push sur main",
-   "schedule",
-   "workflow_dispatch seul"
+   "schedule : un passage chaque nuit sur main",
+   "pull_request seul : le code est testé avant d'arriver sur main"
   ],
   "answer": 0,
-  "explain": "pull_request teste avant la fusion ; push sur main vérifie le résultat fusionné.",
+  "explain": "pull_request teste avant la fusion ; push sur main vérifie le résultat fusionné. Un passage nocturne (schedule) ne voit la casse qu'après la fusion.",
   "remedial_lesson_id": "pr1"
  },
  {
@@ -30,21 +30,21 @@
   "text": "Pourquoi écrire python-version: \"3.12\" entre guillemets ?",
   "options": [
    "Sans guillemets, YAML lit un nombre : 3.10 deviendrait 3.1",
-   "GitHub l'impose",
-   "Pour activer le cache",
-   "Pour le style"
+   "GitHub refuse les nombres sous with, où chaque entrée doit être une chaîne",
+   "Pour épingler exactement 3.12.0, au lieu de la dernière 3.12.x",
+   "Sans guillemets, YAML lit le point comme un séparateur de clés"
   ],
   "answer": 0,
-  "explain": "Toute version est une chaîne en YAML.",
+  "explain": "Écrivez toute version comme une chaîne : YAML lit 3.10 comme le nombre 3.1, et c'est 3.1 que setup-python reçoit. GitHub accepte un nombre, et 3.12 désigne la dernière 3.12.x avec ou sans guillemets : le piège, c'est le zéro final.",
   "remedial_lesson_id": "pr1"
  },
  {
   "id": "pr1-q4",
   "text": "À quoi sert de casser volontairement un test dans une PR ?",
   "options": [
-   "Gagner de l'XP",
+   "Vérifier qu'un e-mail part quand la CI échoue",
    "À rien d'utile : un test cassé exprès ne dit rien du vrai code",
-   "Tester le cache",
+   "Vérifier que le cache est invalidé quand un test change",
    "Vérifier que la CI bloque vraiment une régression"
   ],
   "answer": 3,
@@ -56,8 +56,8 @@
   "text": "Que doit contenir un dépôt vitrine pour un recruteur ?",
   "options": [
    "Une CI verte, un README clair et un historique de commits lisible",
-   "Des secrets de démonstration",
-   "Du code sans explication",
+   "Les clés d'API de test, pour qu'il lance le projet sans rien configurer",
+   "Un historique réduit à un seul commit, pour paraître propre",
    "Le plus de technologies possible, pour montrer qu'on sait tout utiliser"
   ],
   "answer": 0,

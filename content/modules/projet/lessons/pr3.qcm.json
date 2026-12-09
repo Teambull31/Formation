@@ -3,10 +3,10 @@
   "id": "pr3-q1",
   "text": "La CI publie ghcr.io/moi/commandes:3f2a9c1. Que mettre dans le Deployment ?",
   "options": [
-   "commandes:latest",
+   "ghcr.io/moi/commandes:latest",
    "Exactement cette image, avec ce SHA",
-   "Une image Docker Hub",
-   "Rien, Kubernetes devine"
+   "La même image, reconstruite par kubectl depuis le Dockerfile",
+   "ghcr.io/moi/commandes sans tag : Kubernetes choisit la bonne version"
   ],
   "answer": 1,
   "explain": "Le Deployment référence l'artefact construit et testé par la CI : c'est le lien entre les deux.",
@@ -17,12 +17,12 @@
   "text": "Pourquoi une readinessProbe sur /healthz ?",
   "options": [
    "Pour redémarrer le pod dès que /healthz ne répond plus",
-   "Pour la mémoire",
+   "Pour que l'HPA ajoute des pods quand /healthz ralentit",
    "Pour n'envoyer du trafic qu'aux pods prêts",
-   "Pour les journaux"
+   "Pour vérifier une seule fois, au démarrage, que l'application tourne"
   ],
   "answer": 2,
-  "explain": "Readiness filtre le trafic ; liveness redémarre un conteneur bloqué.",
+  "explain": "Readiness filtre le trafic ; liveness redémarre un conteneur bloqué. La sonde tourne pendant toute la vie du pod : un pod qui ne répond plus sort du Service, puis y revient.",
   "remedial_lesson_id": "pr3"
  },
  {
@@ -31,8 +31,8 @@
   "options": [
    "Le sélecteur du Service face aux étiquettes du modèle de pod",
    "Le nombre de nœuds : un Service ne voit que les pods de son propre nœud",
-   "Le registre",
-   "La version de Kubernetes"
+   "Le port : port et targetPort doivent avoir la même valeur",
+   "Le type du Service : seul un NodePort voit les pods"
   ],
   "answer": 0,
   "explain": "Un sélecteur qui ne correspond pas donne un Service sans endpoints.",
@@ -42,10 +42,10 @@
   "id": "pr3-q4",
   "text": "À quoi sert kustomization.yaml ici ?",
   "options": [
-   "À chiffrer",
-   "À remplacer le Deployment par un format plus court que Kubernetes convertit au déploiement",
+   "À chiffrer les Secrets avant de les committer",
+   "À remplacer le Deployment par un format plus court, converti à l'apply",
    "À lister les manifestes pour kubectl apply -k, et à les décliner par environnement",
-   "À créer le cluster"
+   "À décrire le cluster kind à créer : nœuds, ports, version"
   ],
   "answer": 2,
   "explain": "Kustomize assemble les ressources et superpose des différences par environnement.",
@@ -56,9 +56,9 @@
   "text": "Pourquoi kind pour ce TP ?",
   "options": [
    "Un vrai cluster Kubernetes local, dans Docker, jetable",
-   "Il n'a pas d'API",
+   "Il simule Kubernetes sans API server, donc plus léger",
    "Il remplace kubectl par des commandes plus simples, adaptées aux débutants",
-   "Il est payant"
+   "Il est le seul à tourner sans Docker ni machine virtuelle"
   ],
   "answer": 0,
   "explain": "kind crée un cluster complet en une commande, idéal pour tester.",

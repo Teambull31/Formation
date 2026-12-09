@@ -3,21 +3,21 @@
   "id": "pr2-q1",
   "text": "Pourquoi un build multi-stage pour l'image du projet ?",
   "options": [
-   "Parce que Docker l'impose",
+   "Pour que l'image tourne à la fois sur Intel et sur ARM",
    "Pour publier deux images, une pour compiler et une pour exécuter, et choisir au déploiement",
-   "Pour aller plus vite à l'exécution",
+   "Pour lancer l'application en non-root, impossible en une seule étape",
    "L'image finale ne garde pas les outils de build : plus petite, moins de failles"
   ],
   "answer": 3,
-  "explain": "Moins de paquets dans l'image finale = moins de surface d'attaque et un pull plus rapide.",
+  "explain": "Moins de paquets dans l'image finale = moins de surface d'attaque et un pull plus rapide. Viser Intel et ARM relève du build multi-plateforme (--platform), pas du multi-stage ; USER suffit pour le non-root.",
   "remedial_lesson_id": "pr2"
  },
  {
   "id": "pr2-q2",
   "text": "Comment étiqueter l'image publiée par la CI ?",
   "options": [
-   "La date du jour",
-   "latest",
+   "La date et l'heure du build, pour classer les images",
+   "latest seul : le cluster prend toujours la dernière version",
    "Le SHA du commit, pour savoir exactement quel code tourne",
    "Le nom de la branche, pour savoir de quelle fonctionnalité vient l'image"
   ],
@@ -29,9 +29,9 @@
   "id": "pr2-q3",
   "text": "Quelles permissions pour le job qui pousse sur ghcr.io ?",
   "options": [
-   "Aucune",
+   "Aucune : le GITHUB_TOKEN écrit toujours dans les packages du dépôt",
    "packages: write sur ce job seulement, le reste en lecture",
-   "Un jeton personnel admin",
+   "Un jeton personnel admin, stocké en secret",
    "permissions: write-all au niveau du workflow, pour que chaque job puisse publier"
   ],
   "answer": 1,
@@ -43,9 +43,9 @@
   "text": "Pourquoi ne publier l'image que depuis main ?",
   "options": [
    "Une PR, a fortiori venue d'un fork, ne doit pas publier d'image de production",
-   "Pour économiser du disque",
-   "Pour aller plus vite",
-   "Parce que les runners lancés pour une pull request n'ont pas Docker installé par défaut"
+   "Parce que ghcr.io refuse une image poussée depuis une autre branche",
+   "Parce qu'une PR n'a pas encore de SHA tant qu'elle n'est pas fusionnée",
+   "Parce que les runners de pull request n'ont pas Docker"
   ],
   "answer": 0,
   "explain": "La publication est une action de confiance, réservée au code relu et fusionné.",
@@ -55,13 +55,13 @@
   "id": "pr2-q5",
   "text": "Le HEALTHCHECK de l'image sert à…",
   "options": [
-   "Remplacer les tests",
+   "Redémarrer le conteneur tout seul dès qu'il devient unhealthy",
    "Ouvrir le port de l'application et le publier sur l'hôte pour qu'on puisse la joindre",
-   "Accélérer le démarrage",
+   "Servir de readinessProbe : Kubernetes lit le HEALTHCHECK de l'image",
    "Indiquer à Docker si l'application répond, pas seulement si le processus tourne"
   ],
   "answer": 3,
-  "explain": "Un processus vivant n'est pas une application qui répond.",
+  "explain": "Un processus vivant n'est pas une application qui répond. Docker marque alors le conteneur unhealthy sans le redémarrer : restart ne réagit qu'à l'arrêt du processus. Kubernetes ignore ce HEALTHCHECK et utilise ses propres sondes.",
   "remedial_lesson_id": "pr2"
  }
 ]

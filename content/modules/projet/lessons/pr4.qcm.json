@@ -3,10 +3,10 @@
   "id": "pr4-q1",
   "text": "Pourquoi un backend distant même pour un projet personnel ?",
   "options": [
-   "Parce que local ne marche pas",
+   "Parce que Terraform refuse un state local avec un provider cloud",
    "Le state ne vit pas sur un seul poste, il est verrouillé et chiffré",
    "Pour la vitesse : terraform plan lit un state distant plus vite qu'un fichier local",
-   "Pour éviter le plan"
+   "Pour que le state soit versionné dans Git, avec le code"
   ],
   "answer": 1,
   "explain": "Un state local se perd avec le poste et ne se partage pas.",
@@ -16,10 +16,10 @@
   "id": "pr4-q2",
   "text": "Quel fichier doit rester versionné dans infra/ ?",
   "options": [
-   "Les tfvars de production",
+   "Le plan enregistré (tfplan), pour rejouer le même apply",
    "Le fichier de verrouillage .terraform.lock.hcl",
    "terraform.tfstate, pour que toute l'équipe parte du même état",
-   "Le dossier .terraform/"
+   "Le dossier .terraform/, pour ne pas retélécharger les providers"
   ],
   "answer": 1,
   "explain": "Le lock fige les versions des providers pour toute l'équipe.",
@@ -29,10 +29,10 @@
   "id": "pr4-q3",
   "text": "Comment Ansible saura-t-il quels serveurs configurer ?",
   "options": [
-   "En les devinant",
-   "Par Docker",
+   "Par hosts: all, qui vise toute machine joignable en SSH",
+   "Par ~/.ssh/known_hosts : les serveurs déjà connus du poste",
    "Par un output Terraform (ou un inventaire dynamique)",
-   "Par le README"
+   "Par les adresses écrites en dur dans chaque tâche"
   ],
   "answer": 2,
   "explain": "L'output est le contrat entre l'infrastructure et la configuration.",
@@ -42,10 +42,10 @@
   "id": "pr4-q4",
   "text": "Pourquoi valider var.environment ?",
   "options": [
-   "Pour accélérer",
-   "Pour le style",
+   "Pour que Terraform crée un workspace par environnement",
+   "Pour masquer la valeur dans la sortie du plan",
    "Une faute de frappe (production au lieu de prod) échoue dès le plan",
-   "Terraform l'exige pour toute variable de type string, sinon init échoue"
+   "Terraform l'exige pour toute variable string, sinon init échoue"
   ],
   "answer": 2,
   "explain": "La validation arrête une erreur avant qu'elle ne crée des ressources mal nommées.",
@@ -57,8 +57,8 @@
   "options": [
    "Dans un tfvars versionné, avec la variable marquée sensitive",
    "Dans l'environnement ou via OIDC, jamais dans le code",
-   "Dans main.tf",
-   "Dans le README"
+   "Dans le bloc backend : Terraform les chiffre au moment de l'init",
+   "Dans un fichier .env versionné, chargé avant terraform init"
   ],
   "answer": 1,
   "explain": "Un identifiant dans le code finit dans Git et dans le state.",

@@ -3,13 +3,13 @@
   "id": "pr5-q1",
   "text": "Pourquoi serial: 1 dans le playbook du projet ?",
   "options": [
-   "Pour les journaux",
-   "C'est obligatoire",
-   "Pour aller plus vite : Ansible n'ouvre qu'une connexion SSH et la réutilise pour tous",
+   "Pour que les journaux de chaque serveur ne se mélangent pas",
+   "Parce qu'Ansible ne sait pas modifier deux serveurs à la fois",
+   "Pour aller plus vite : une seule connexion SSH, réutilisée partout",
    "Un seul serveur à la fois : une mauvaise version n'arrête pas tout le service"
   ],
   "answer": 3,
-  "explain": "Le déploiement progressif limite l'impact d'une erreur.",
+  "explain": "Le déploiement progressif limite l'impact d'une erreur. Sans serial, chaque tâche s'exécute sur tous les serveurs, 5 en parallèle par défaut (forks).",
   "remedial_lesson_id": "pr5"
  },
  {
@@ -17,21 +17,21 @@
   "text": "Le service n'est pas redémarré après le changement du template. Cause probable ?",
   "options": [
    "Le notify ne correspond pas exactement au name du handler",
-   "Le serveur est en Debian",
-   "Le README",
-   "Docker absent"
+   "Il faut relancer le playbook : le handler tourne au passage suivant",
+   "Un handler ne sait pas redémarrer : il faut une tâche service à la fin",
+   "Le service tournait déjà : Ansible ne redémarre pas un service actif"
   ],
   "answer": 0,
-  "explain": "La correspondance est exacte, majuscules comprises.",
+  "explain": "La correspondance est exacte, majuscules comprises. Un handler notifié tourne une fois, en fin de play, et state: restarted redémarre même un service actif.",
   "remedial_lesson_id": "pr5"
  },
  {
   "id": "pr5-q3",
   "text": "Que doit dire la section Déployer du README ?",
   "options": [
-   "Les mots de passe",
+   "Un lien vers la doc officielle de chaque outil, sans recopier les étapes",
    "L'historique de tous les déploiements passés, avec leur date et leur auteur",
-   "Rien",
+   "Rien : le pipeline déploie tout seul, donc la section Déployer est inutile",
    "Les étapes réelles, dans l'ordre : CI, Kubernetes, Terraform, Ansible"
   ],
   "answer": 3,
@@ -43,8 +43,8 @@
   "text": "Dans un entretien, comment présenter ce projet ?",
   "options": [
    "Lire le code ligne à ligne, pour prouver qu'on a écrit soi-même chaque fichier du dépôt",
-   "Dire que tout est parfait",
-   "Montrer seulement le README",
+   "Insister sur ce qui marche et taire les difficultés",
+   "Énumérer tous les outils et leurs versions, pour montrer l'étendue",
    "Le problème, l'architecture, un choix difficile et ce que vous feriez ensuite"
   ],
   "answer": 3,
@@ -55,9 +55,9 @@
   "id": "pr5-q5",
   "text": "Quelle est la meilleure preuve que le projet fonctionne ?",
   "options": [
-   "Le nombre de lignes",
+   "Un badge de couverture de tests à 100 %",
    "Une CI verte sur main et une commande de vérification qui répond (curl /healthz)",
-   "Un long README",
+   "Un README détaillé qui décrit chaque étape du déploiement",
    "Des captures d'écran de chaque étape, du pipeline vert jusqu'à la page qui s'affiche"
   ],
   "answer": 1,
