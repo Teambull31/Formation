@@ -57,7 +57,7 @@
   "options": [
    "-8 %, car c'est le résultat du calcul",
    "9 %, car 0,3 V sur 3,3 V donne 9 %",
-   "0 %, car on borne le résultat à 0",
+   "0 %, car on borne le résultat à 0, au lieu d'afficher -8 %",
    "10 %, car 0,3 V sur 3,0 V donne 10 %"
   ],
   "answer": 2,

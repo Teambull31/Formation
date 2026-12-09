@@ -3,7 +3,7 @@
   "id": "l05-q1",
   "text": "Quel est l'intérêt principal de cacher la source de mails derrière l'interface MailSource ?",
   "options": [
-   "Changer de source sans toucher au reste",
+   "Changer de source sans toucher au reste, comme l'affichage des mails",
    "Rendre la lecture des mails plus rapide grâce à un cache interne",
    "Chiffrer automatiquement les mails lus depuis la source",
    "Éviter d'écrire des tests, puisque l'interface vérifie tout"
@@ -32,7 +32,7 @@
    "Python n'accepte pas deux boucles pour le même usage dans un fichier",
    "Le JSON est plus lent que mbox, donc le premier bloc ralentira tout",
    "Aucun, c'est la bonne pratique : une branche par format de source",
-   "L'affichage est dupliqué et finira par diverger"
+   "L'affichage est dupliqué : les deux branches finiront par diverger"
   ],
   "answer": 3,
   "explain": "Seule la création de la source dépend du format ; l'affichage doit être écrit une fois, sur les objets Mail. Deux copies donnent un jour deux formats de sortie différents pour les mêmes mails.",

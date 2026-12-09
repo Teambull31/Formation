@@ -4,7 +4,7 @@
   "text": "Votre script quotidien est lancé deux fois par erreur le même jour. Quel résultat prouve qu'il est idempotent ?",
   "options": [
    "Le fichier du jour contient chaque mail en double après la 2e exécution",
-   "Le fichier du jour reste identique",
+   "Le fichier du jour reste identique, sans doublon ni ligne en plus",
    "Le script affiche un message d'avertissement à chaque lancement",
    "Le script met deux fois plus de temps à la 2e exécution"
   ],
@@ -43,7 +43,7 @@
   "text": "Que doit contenir une ligne du journal quotidien ?",
   "options": [
    "L'objet et le résumé de chaque mail traité, pour garder une trace",
-   "Des compteurs, l'heure et l'état du modèle",
+   "Des compteurs, l'heure et l'état du modèle, sans contenu de mail",
    "Le corps des mails en erreur, pour comprendre le problème",
    "Le jeton d'accès, pour pouvoir relancer le script seul"
   ],

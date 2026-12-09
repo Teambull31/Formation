@@ -18,7 +18,7 @@
   "options": [
    "Python coupe l'appel au bout de 5 secondes et lève une exception",
    "Le script reçoit automatiquement une erreur 408 du serveur",
-   "Il peut attendre sans fin et bloquer la tâche",
+   "Il peut attendre sans fin et bloquer la tâche, planifiée ou non",
    "Le script réessaie tout seul trois fois avant d'abandonner"
   ],
   "answer": 2,
@@ -56,7 +56,7 @@
   "text": "Quel appel est sûr à relancer automatiquement, au sens de l'idempotence vue en leçon 2 ?",
   "options": [
    "POST /tasks, qui crée une tâche à chaque appel",
-   "GET /tasks, qui lit la liste",
+   "GET /tasks, qui lit la liste sans rien créer ni envoyer",
    "POST /factures, qui envoie une facture au client",
    "POST /mails, qui envoie un mail à un destinataire"
   ],

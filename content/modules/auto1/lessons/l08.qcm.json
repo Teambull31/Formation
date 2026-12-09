@@ -44,7 +44,7 @@
   "options": [
    "Rien, il vaut mieux marquer trop de mails que d'en laisser passer un",
    "Suivre le lien pour vérifier qu'il est sûr avant de classer le mail",
-   "Un lien est suspect seulement avec un appel à agir",
+   "Un lien n'est suspect qu'accompagné d'un appel à agir : celui-ci est normal",
    "Supprimer toutes les signatures avant l'analyse, elles contiennent des liens"
   ],
   "answer": 2,

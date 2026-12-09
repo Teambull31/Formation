@@ -5,7 +5,7 @@
   "options": [
    "Pour mesurer le niveau avec plus de précision",
    "Pour remplir la piscine deux fois plus vite",
-   "Pour que le relais ne batte pas sans arrêt",
+   "Pour que le relais ne batte pas sans arrêt, autour d'un seul seuil",
    "Pour économiser de la mémoire dans le programme"
   ],
   "answer": 2,

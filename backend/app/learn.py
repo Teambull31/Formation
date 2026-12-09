@@ -27,6 +27,13 @@ def oral_match(transcript: str, expected: str) -> bool:
     return hit / len(want) >= (1 if len(want) <= 2 else 0.6)
 
 
+
+def oral_option(transcript: str, option: str) -> bool:
+    """Une option de QCM dite à l'oral : l'option entière, ou sans sa dernière précision (après « , » ou « : »)."""
+    return oral_match(transcript, option) or any(
+        sep in option and oral_match(transcript, option.rsplit(sep, 1)[0]) for sep in (", ", " : "))
+
+
 def load_missions(content_dir: Path) -> list[dict]:
     path = Path(content_dir) / "missions.json"
     if not path.is_file():

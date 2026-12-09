@@ -57,7 +57,7 @@
   "options": [
    "Parce que Markdown refuse les listes qui ne sont pas triées alphabétiquement",
    "Parce que Python plante sinon à la deuxième exécution sur les mêmes données",
-   "Pour obtenir un rapport identique à chaque relance",
+   "Pour obtenir un rapport identique à chaque relance, qu'on peut comparer",
    "Parce que cela accélère le script de moitié sur de gros fichiers"
   ],
   "answer": 2,

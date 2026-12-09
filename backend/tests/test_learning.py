@@ -282,3 +282,11 @@ def test_lesson_lists_its_done_steps(client):
     assert client.get("/api/lesson/l1").json()["done"] == []
     client.post("/api/quest/step", json={"kind": "lesson", "lesson_id": "l1"})
     assert client.get("/api/lesson/l1").json()["done"] == ["lesson"]  # l'écran ne repropose pas « Terminer »
+
+
+def test_oral_option_accepts_the_answer_without_its_last_detail():
+    from app import learn
+    opt = "Le fichier du jour reste identique, sans doublon ni ligne en plus"
+    assert learn.oral_option("le fichier du jour reste identique", opt)
+    assert learn.oral_option("rien, ce sont des compteurs", "Rien : kube-proxy lit les Ingress")
+    assert not learn.oral_option("le fichier contient chaque mail en double", opt)

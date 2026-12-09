@@ -4,7 +4,7 @@
   "text": "Pourquoi envoyer `\"stream\": false` à /api/generate ?",
   "options": [
    "Pour que le modèle réponde plus vite en sautant l'étape de génération",
-   "Pour recevoir une seule réponse JSON complète",
+   "Pour recevoir une seule réponse JSON complète, au lieu d'un flux",
    "Pour désactiver la mémoire du modèle entre deux requêtes successives",
    "Pour chiffrer la requête envoyée au serveur local"
   ],

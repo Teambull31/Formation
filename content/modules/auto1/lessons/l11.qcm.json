@@ -4,7 +4,7 @@
   "text": "Quel droit Gmail demander pour un digest qui ne fait que lire les mails ?",
   "options": [
    "gmail.modify, pour pouvoir marquer les mails comme lus",
-   "gmail.readonly, le moindre privilège",
+   "gmail.readonly, le moindre privilège suffisant pour lire",
    "https://mail.google.com/, l'accès complet, plus simple",
    "gmail.send, au cas où on voudrait répondre un jour"
   ],
@@ -19,7 +19,7 @@
    "Écrit en clair dans le script, avec un commentaire d'avertissement",
    "Passé en argument de la ligne de commande, à chaque lancement",
    "Chiffré en base64 dans un fichier à côté du script",
-   "Lu dans une variable d'environnement"
+   "Lu dans une variable d'environnement, hors du code et de l'historique"
   ],
   "answer": 3,
   "explain": "Le script ne contient que le nom de la variable ; le secret vit hors du code. Un argument de ligne de commande est visible dans la liste des processus, et le base64 n'est pas du chiffrement : n'importe qui le décode.",

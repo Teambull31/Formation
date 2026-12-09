@@ -5,7 +5,7 @@
   "options": [
    "À accélérer la réponse du modèle en allégeant le prompt",
    "À chiffrer le contenu du mail avant son envoi au modèle",
-   "À séparer les consignes de la donnée",
+   "À séparer les consignes de la donnée à résumer",
    "À limiter le résumé à une seule phrase courte"
   ],
   "answer": 2,
@@ -32,7 +32,7 @@
    "Je l'envoie en entier, le modèle se débrouillera avec sa fenêtre",
    "Je saute ce mail et je n'écris aucune entrée pour lui dans le digest",
    "Je coupe le début et je garde la fin, plus récente",
-   "Je garde le début et je coupe le reste"
+   "Je garde le début et je coupe le reste, puisque l'essentiel est en tête"
   ],
   "answer": 3,
   "explain": "Le début d'un mail contient presque toujours l'essentiel, et un prompt énorme est lent ou dépasse la fenêtre de contexte. Sauter le mail casserait la règle une entrée par mail ; couper le début perdrait l'information principale.",
@@ -57,7 +57,7 @@
   "options": [
    "L'accepter telle quelle, c'est plus précis que haute",
    "Faire planter le script pour signaler le problème au plus vite",
-   "La rejeter et utiliser le secours",
+   "La rejeter et utiliser le secours, comme toute réponse invalide",
    "Redemander au modèle sans limite jusqu'à obtenir une valeur correcte"
   ],
   "answer": 2,

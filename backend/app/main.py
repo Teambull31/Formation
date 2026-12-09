@@ -892,7 +892,7 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         said = learn.norm(body.transcript)
         letter = re.search(r"\b(?:reponse|lettre)\s+([a-f])\b", said)
         chosen = "abcdef".index(letter.group(1)) if letter else \
-            next((i for i, o in enumerate(q.options) if learn.oral_match(body.transcript, o)), -1)
+            next((i for i, o in enumerate(q.options) if learn.oral_option(body.transcript, o)), -1)
         ok = chosen == q.answer
         was_due = q.id in due_reviews(db, date.today())
         active_today(db)  # validé par le commit de record_answer

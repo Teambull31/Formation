@@ -147,12 +147,14 @@ def check_answer_positions(mod_dir: Path) -> list[str]:
 
 
 def check_answer_length(mod_dir: Path) -> list[str]:
-    """La bonne réponse ne se reconnaît pas à sa longueur : elle est la plus longue dans 40 % des questions au plus."""
+    """La bonne réponse ne se reconnaît pas à sa longueur : ni la plus longue ni la plus courte dans plus de 40 % des questions."""
     qs = [q for f in sorted((mod_dir / "lessons").glob("*.qcm.json")) for q in json.loads(f.read_text(encoding="utf-8"))]
-    longest = [q["id"] for q in qs if (L := [len(o) for o in q["options"]])[q["answer"]] == max(L) and L.count(max(L)) == 1]
-    if len(qs) < 8 or len(longest) <= 0.4 * len(qs):
-        return []
-    return [f"{mod_dir.name}: bonne réponse la plus longue dans {len(longest)}/{len(qs)} questions"]
+    errs = []
+    for name, pick in (("longue", max), ("courte", min)):  # « toujours la plus courte » se devine aussi bien
+        n = sum(1 for q in qs if (L := [len(o) for o in q["options"]])[q["answer"]] == pick(L) and L.count(pick(L)) == 1)
+        if len(qs) >= 8 and n > 0.4 * len(qs):
+            errs.append(f"{mod_dir.name}: bonne réponse la plus {name} dans {n}/{len(qs)} questions")
+    return errs
 
 
 def check_emails(mod_dir: Path) -> list[str]:
