@@ -144,7 +144,7 @@ def check_answer_positions(mod_dir: Path) -> list[str]:
 
 # bonne réponse = option la plus longue : 82 % en cicd avant reprise (17 % après), 25 % au hasard. Modules à reprendre
 # (allonger des distracteurs sans les rendre justes) ; on en retire un dès qu'il passe sous 40 %.
-LENGTH_TODO = {"ansible", "linux", "projet", "secu", "terraform"}
+LENGTH_TODO = {"ansible", "linux", "secu", "terraform"}
 
 
 def check_answer_length(mod_dir: Path) -> list[str]:

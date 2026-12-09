@@ -5,7 +5,7 @@
   "options": [
    "Pour les journaux",
    "C'est obligatoire",
-   "Pour aller plus vite",
+   "Pour aller plus vite : Ansible n'ouvre qu'une connexion SSH et la réutilise pour tous",
    "Un seul serveur à la fois : une mauvaise version n'arrête pas tout le service"
   ],
   "answer": 3,
@@ -30,7 +30,7 @@
   "text": "Que doit dire la section Déployer du README ?",
   "options": [
    "Les mots de passe",
-   "L'historique Git",
+   "L'historique de tous les déploiements passés, avec leur date et leur auteur",
    "Rien",
    "Les étapes réelles, dans l'ordre : CI, Kubernetes, Terraform, Ansible"
   ],
@@ -42,7 +42,7 @@
   "id": "pr5-q4",
   "text": "Dans un entretien, comment présenter ce projet ?",
   "options": [
-   "Lire le code ligne à ligne",
+   "Lire le code ligne à ligne, pour prouver qu'on a écrit soi-même chaque fichier du dépôt",
    "Dire que tout est parfait",
    "Montrer seulement le README",
    "Le problème, l'architecture, un choix difficile et ce que vous feriez ensuite"
@@ -58,7 +58,7 @@
    "Le nombre de lignes",
    "Une CI verte sur main et une commande de vérification qui répond (curl /healthz)",
    "Un long README",
-   "Des captures d'écran"
+   "Des captures d'écran de chaque étape, du pipeline vert jusqu'à la page qui s'affiche"
   ],
   "answer": 1,
   "explain": "Une preuve exécutable vaut mieux qu'une description.",

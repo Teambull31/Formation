@@ -4,8 +4,8 @@
   "text": "Pourquoi un projet fil rouge plutôt que des exercices isolés ?",
   "options": [
    "Parce que GitHub l'exige",
-   "C'est plus court",
-   "Les briques doivent s'emboîter : l'image de la CI est celle de Kubernetes, l'output Terraform nourrit Ansible",
+   "Pour gagner du temps : un seul projet se termine plus vite que des exercices séparés, un par outil",
+   "Les briques s'emboîtent : l'image de la CI tourne dans Kubernetes, Terraform nourrit Ansible",
    "Pour éviter les tests"
   ],
   "answer": 2,
@@ -43,7 +43,7 @@
   "text": "À quoi sert de casser volontairement un test dans une PR ?",
   "options": [
    "Gagner de l'XP",
-   "À rien",
+   "À rien d'utile : un test cassé exprès ne dit rien du vrai code",
    "Tester le cache",
    "Vérifier que la CI bloque vraiment une régression"
   ],
@@ -58,7 +58,7 @@
    "Une CI verte, un README clair et un historique de commits lisible",
    "Des secrets de démonstration",
    "Du code sans explication",
-   "Le plus de fichiers possible"
+   "Le plus de technologies possible, pour montrer qu'on sait tout utiliser"
   ],
   "answer": 0,
   "explain": "Le recruteur lit le README, regarde la CI et parcourt l'historique.",

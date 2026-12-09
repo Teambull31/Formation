@@ -5,7 +5,7 @@
   "options": [
    "Parce que local ne marche pas",
    "Le state ne vit pas sur un seul poste, il est verrouillé et chiffré",
-   "Pour la vitesse",
+   "Pour la vitesse : terraform plan lit un state distant plus vite qu'un fichier local",
    "Pour éviter le plan"
   ],
   "answer": 1,
@@ -18,7 +18,7 @@
   "options": [
    "Les tfvars de production",
    "Le fichier de verrouillage .terraform.lock.hcl",
-   "terraform.tfstate",
+   "terraform.tfstate, pour que toute l'équipe parte du même état",
    "Le dossier .terraform/"
   ],
   "answer": 1,
@@ -44,8 +44,8 @@
   "options": [
    "Pour accélérer",
    "Pour le style",
-   "Une faute de frappe (production au lieu de prod) échoue tout de suite au plan",
-   "Terraform l'exige"
+   "Une faute de frappe (production au lieu de prod) échoue dès le plan",
+   "Terraform l'exige pour toute variable de type string, sinon init échoue"
   ],
   "answer": 2,
   "explain": "La validation arrête une erreur avant qu'elle ne crée des ressources mal nommées.",
@@ -55,7 +55,7 @@
   "id": "pr4-q5",
   "text": "Où mettre les identifiants du cloud pour le backend ?",
   "options": [
-   "Dans un tfvars versionné",
+   "Dans un tfvars versionné, avec la variable marquée sensitive",
    "Dans l'environnement ou via OIDC, jamais dans le code",
    "Dans main.tf",
    "Dans le README"

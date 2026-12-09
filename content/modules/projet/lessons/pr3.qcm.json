@@ -16,7 +16,7 @@
   "id": "pr3-q2",
   "text": "Pourquoi une readinessProbe sur /healthz ?",
   "options": [
-   "Pour redémarrer le pod",
+   "Pour redémarrer le pod dès que /healthz ne répond plus",
    "Pour la mémoire",
    "Pour n'envoyer du trafic qu'aux pods prêts",
    "Pour les journaux"
@@ -30,7 +30,7 @@
   "text": "Le Service ne trouve aucun pod. Première vérification ?",
   "options": [
    "Le sélecteur du Service face aux étiquettes du modèle de pod",
-   "Le nombre de nœuds",
+   "Le nombre de nœuds : un Service ne voit que les pods de son propre nœud",
    "Le registre",
    "La version de Kubernetes"
   ],
@@ -43,8 +43,8 @@
   "text": "À quoi sert kustomization.yaml ici ?",
   "options": [
    "À chiffrer",
-   "À remplacer le Deployment",
-   "Lister les manifestes et permettre kubectl apply -k, puis des variantes par environnement",
+   "À remplacer le Deployment par un format plus court que Kubernetes convertit au déploiement",
+   "À lister les manifestes pour kubectl apply -k, et à les décliner par environnement",
    "À créer le cluster"
   ],
   "answer": 2,
@@ -57,7 +57,7 @@
   "options": [
    "Un vrai cluster Kubernetes local, dans Docker, jetable",
    "Il n'a pas d'API",
-   "Il remplace kubectl",
+   "Il remplace kubectl par des commandes plus simples, adaptées aux débutants",
    "Il est payant"
   ],
   "answer": 0,
