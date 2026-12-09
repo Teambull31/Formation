@@ -18,7 +18,7 @@
   "options": [
    "Dans les Events de kubectl describe pod (FailedScheduling)",
    "Dans kubectl logs <pod>, qui montre pourquoi le conteneur n'a pas démarré",
-   "Dans le journal de l'Ingress",
+   "Dans kubectl top pod, pour voir s'il manque de mémoire",
    "Dans le registre d'images"
   ],
   "answer": 0,
@@ -29,35 +29,35 @@
   "id": "k6-q3",
   "text": "Last State: Terminated, Reason: OOMKilled, Exit Code: 137. Que s'est-il passé ?",
   "options": [
-   "L'image est introuvable",
+   "La livenessProbe a échoué trop de fois, et le kubelet l'a redémarré",
    "Le nœud a été vidé par kubectl drain et le pod expulsé vers un autre nœud",
    "Le conteneur a dépassé limits.memory et le noyau l'a tué",
-   "La readinessProbe a échoué"
+   "Le conteneur a dépassé limits.cpu, et le noyau l'a tué"
   ],
   "answer": 2,
-  "explain": "137 = 128 + 9 : tué par SIGKILL. Avec OOMKilled, c'est la limite mémoire. Augmentez-la si le besoin est réel, sinon cherchez la fuite.",
+  "explain": "137 = 128 + 9 : tué par SIGKILL. Avec OOMKilled, c'est la limite mémoire : une limite CPU ne tue pas, elle ralentit. Augmentez-la si le besoin est réel, sinon cherchez la fuite.",
   "remedial_lesson_id": "k6"
  },
  {
   "id": "k6-q4",
   "text": "Les pods front tournent, mais kubectl get endpoints front affiche <none>. Cause ?",
   "options": [
-   "Le namespace est mal écrit dans l'Ingress, qui ne peut donc pas remplir les endpoints",
-   "Le Service est en ClusterIP",
+   "Le namespace est mal écrit dans l'Ingress",
+   "Le Service est en ClusterIP, qui ne crée pas d'endpoints",
    "Le sélecteur du Service ne correspond aux étiquettes d'aucun pod prêt",
-   "Les pods n'ont pas de limits"
+   "Les pods n'ont pas de readinessProbe : ils ne sont jamais prêts"
   ],
   "answer": 2,
-  "explain": "Un Service sans endpoints ne trouve aucun pod prêt avec ses étiquettes. Comparez son selector avec kubectl get pods --show-labels.",
+  "explain": "Un Service sans endpoints ne trouve aucun pod prêt avec ses étiquettes. Comparez son selector avec kubectl get pods --show-labels. Sans readinessProbe, un pod est prêt dès que ses conteneurs tournent.",
   "remedial_lesson_id": "k6"
  },
  {
   "id": "k6-q5",
   "text": "Vous corrigez un incident avec kubectl edit en production. Que reste-t-il à faire ?",
   "options": [
-   "Redémarrer le cluster",
+   "Relancer kubectl edit sur chaque cluster pour garder les environnements alignés",
    "Rien : kubectl edit enregistre la correction dans le cluster, elle est donc définitive",
-   "Supprimer le namespace",
+   "Attendre la prochaine synchronisation GitOps, qui recopiera la correction dans le dépôt",
    "Reporter la correction dans le manifeste versionné du dépôt"
   ],
   "answer": 3,

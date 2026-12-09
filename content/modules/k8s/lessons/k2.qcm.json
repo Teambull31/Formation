@@ -22,7 +22,7 @@
    "Le Service se rabat sur tous les pods du namespace"
   ],
   "answer": 2,
-  "explain": "Le Service reste valide : il n'a simplement aucun point de terminaison. Les requêtes échouent sans qu'aucune erreur ne soit signalée à la création. Vérifiez les étiquettes avec kubectl get endpoints.",
+  "explain": "Le Service reste valide : il n'a simplement aucun point de terminaison. Les requêtes échouent sans qu'aucune erreur ne soit signalée à la création. Comparez son selector avec kubectl get pods --show-labels.",
   "remedial_lesson_id": "k2"
  },
  {

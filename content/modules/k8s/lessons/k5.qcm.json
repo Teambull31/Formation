@@ -4,21 +4,21 @@
   "text": "Que faut-il, en plus du manifeste Ingress, pour qu'il route du trafic ?",
   "options": [
    "Un contrôleur d'Ingress installé dans le cluster (Traefik, par exemple)",
-   "Rien, Kubernetes le gère seul",
-   "Une NetworkPolicy allow-all",
+   "Rien : kube-proxy lit les Ingress et route le trafic HTTP sur chaque nœud",
+   "Une annotation kubernetes.io/ingress.class posée sur chaque Service ciblé",
    "Un Service de type LoadBalancer par application, vers lequel l'Ingress envoie le trafic"
   ],
   "answer": 0,
-  "explain": "L'Ingress n'est qu'une configuration. Le contrôleur, choisi par ingressClassName, la lit et route réellement les requêtes.",
+  "explain": "L'Ingress n'est qu'une configuration. Le contrôleur, choisi par ingressClassName, la lit et route réellement les requêtes. kube-proxy, lui, ne gère que les Services.",
   "remedial_lesson_id": "k5"
  },
  {
   "id": "k5-q2",
   "text": "Pourquoi maxUnavailable: 0 avec une readinessProbe donne-t-il une mise à jour sans coupure ?",
   "options": [
-   "Parce que le trafic est mis en pause",
+   "Parce que les nouveaux pods reprennent les connexions encore ouvertes sur les anciens pods",
    "Parce que les anciens pods ne sont retirés qu'une fois les nouveaux déclarés prêts",
-   "Parce que Kubernetes double la mémoire",
+   "Parce que la readinessProbe redémarre les anciens pods un par un",
    "Parce que l'Ingress met les requêtes en file d'attente le temps que les nouveaux pods démarrent"
   ],
   "answer": 1,
@@ -30,9 +30,9 @@
   "text": "Un HPA cible 70 % de CPU mais ne fait jamais rien. Cause la plus probable ?",
   "options": [
    "Le conteneur n'a pas de requests.cpu, le pourcentage n'a pas de base",
-   "maxReplicas trop haut",
-   "Le Service est en ClusterIP",
-   "Le PodDisruptionBudget bloque"
+   "maxReplicas trop haut : l'HPA attend d'avoir atteint ce plafond pour agir",
+   "Le Service est en ClusterIP : l'HPA ne mesure que le trafic venu de l'extérieur",
+   "Le PodDisruptionBudget interdit d'ajouter des pods au-delà de minAvailable"
   ],
   "answer": 0,
   "explain": "L'utilisation est calculée par rapport à requests.cpu. Sans requests (ou sans metrics-server), l'HPA affiche <unknown> et n'agit pas.",
@@ -43,8 +43,8 @@
   "text": "Pourquoi retirer spec.replicas d'un Deployment piloté par un HPA ?",
   "options": [
    "Parce que l'API refuse un Deployment qui fixe replicas quand un HPA le cible",
-   "Pour économiser de la mémoire",
-   "Pour activer le RollingUpdate",
+   "Pour que l'HPA puisse descendre en dessous de la valeur écrite dans replicas",
+   "Parce que replicas sert alors de plafond, et l'HPA ne peut plus monter au-delà",
    "Parce que chaque kubectl apply écraserait le nombre choisi par l'HPA"
   ],
   "answer": 3,
@@ -56,9 +56,9 @@
   "text": "À quoi sert un PodDisruptionBudget avec minAvailable: 1 ?",
   "options": [
    "À forcer la répartition des pods sur plusieurs zones, pour qu'une panne de zone en laisse un",
-   "À redémarrer les pods en échec",
+   "À garder un pod en vie même si son nœud tombe en panne",
    "À empêcher qu'une maintenance volontaire (kubectl drain) expulse tous les pods à la fois",
-   "À limiter le CPU"
+   "À empêcher l'HPA de descendre sous un pod"
   ],
   "answer": 2,
   "explain": "Le PDB protège des perturbations volontaires : le drain attend qu'un pod soit disponible ailleurs avant d'expulser le dernier. Il ne protège pas d'une panne de nœud.",

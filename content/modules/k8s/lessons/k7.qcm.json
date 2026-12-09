@@ -3,8 +3,8 @@
   "id": "k7-q1",
   "text": "Dans Kustomize, à quoi sert un overlay ?",
   "options": [
-   "À installer un chart Helm",
-   "À remplacer kubectl",
+   "À installer un chart Helm à la place des manifestes de la base",
+   "À garder une copie complète des manifestes pour chaque environnement",
    "À décrire les écarts d'un environnement par rapport à une base commune",
    "À chiffrer les manifestes d'un environnement avant de les pousser dans le dépôt"
   ],
@@ -29,10 +29,10 @@
   "id": "k7-q3",
   "text": "Quand préférer Helm à Kustomize ?",
   "options": [
-   "Pour gérer le RBAC",
+   "Pour gérer le RBAC, que Kustomize ne sait pas générer",
    "Pour installer un logiciel tiers empaqueté, avec une --version épinglée",
    "Pour vos propres microservices, que l'équipe modifie et déploie plusieurs fois par jour",
-   "Jamais, Helm est obsolète"
+   "Dès qu'il y a plusieurs environnements, ce que Kustomize ne sait pas gérer"
   ],
   "answer": 1,
   "explain": "Les éditeurs publient des charts Helm paramétrables. Pour vos services, Kustomize reste plus simple à relire. Sans --version, Helm prend la dernière version du chart.",
@@ -42,13 +42,13 @@
   "id": "k7-q4",
   "text": "Quelle différence entre un Role et un ClusterRole ?",
   "options": [
-   "Aucune",
+   "Un ClusterRole donne toujours tous les droits, comme cluster-admin",
    "Un Role vaut dans un seul namespace, un ClusterRole dans tout le cluster",
    "Un Role s'attribue aux utilisateurs, un ClusterRole aux comptes de service des pods",
-   "Un ClusterRole ne peut pas être lié"
+   "Un ClusterRole ne s'applique qu'aux nœuds, un Role aux pods"
   ],
   "answer": 1,
-  "explain": "Le Role et son RoleBinding confinent les droits à un namespace. Un ClusterRoleBinding étend les droits à tous les namespaces.",
+  "explain": "Le Role et son RoleBinding confinent les droits à un namespace. Un ClusterRoleBinding étend les droits à tous les namespaces. Un ClusterRole ne donne que les droits qu'il liste.",
   "remedial_lesson_id": "k7"
  },
  {
@@ -56,12 +56,12 @@
   "text": "Comment vérifier que le compte deployer ne peut pas lire les secrets de prod ?",
   "options": [
    "kubectl get secrets",
-   "helm status",
+   "kubectl get secrets -n prod --as=deployer",
    "kubectl describe role deployer",
    "kubectl auth can-i get secrets -n prod --as=system:serviceaccount:prod:deployer"
   ],
   "answer": 3,
-  "explain": "kubectl auth can-i interroge le RBAC en se faisant passer pour le sujet. On vérifie ce qui est permis et ce qui doit être refusé.",
+  "explain": "kubectl auth can-i interroge le RBAC en se faisant passer pour le sujet. On vérifie ce qui est permis et ce qui doit être refusé. --as=deployer viserait un utilisateur nommé deployer, pas le compte de service.",
   "remedial_lesson_id": "k7"
  }
 ]
