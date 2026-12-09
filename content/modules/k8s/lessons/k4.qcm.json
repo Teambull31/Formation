@@ -3,13 +3,13 @@
   "id": "k4-q1",
   "text": "Pourquoi une base de données sur un volume emptyDir est-elle une erreur ?",
   "options": [
-   "emptyDir est en lecture seule",
-   "emptyDir n'existe pas dans un StatefulSet",
+   "emptyDir est partagé par tous les réplicas : deux bases écriraient le même fichier",
+   "emptyDir est vidé à chaque redémarrage du conteneur",
    "emptyDir est trop lent pour une base : chaque écriture traverse le réseau du cluster",
    "emptyDir est détruit avec le pod, et les données avec lui"
   ],
   "answer": 3,
-  "explain": "emptyDir vit et meurt avec le pod. Une donnée durable demande un PersistentVolumeClaim, que le StatefulSet crée par volumeClaimTemplates.",
+  "explain": "emptyDir vit et meurt avec le pod : il survit au redémarrage d'un conteneur, pas à la suppression du pod. Une donnée durable demande un PersistentVolumeClaim, que le StatefulSet crée par volumeClaimTemplates.",
   "remedial_lesson_id": "k4"
  },
  {
@@ -17,38 +17,38 @@
   "text": "Qu'apporte un StatefulSet par rapport à un Deployment ?",
   "options": [
    "Des pods à identité stable (db-0, db-1) avec chacun leur propre disque persistant",
-   "Un équilibrage de charge intégré",
-   "Plus de réplicas",
-   "Une mise à jour plus rapide"
+   "Un équilibrage de charge intégré, sans Service à déclarer",
+   "La réplication des données entre ses pods, gérée par Kubernetes",
+   "Des mises à jour plus rapides : tous les pods sont remplacés en même temps"
   ],
   "answer": 0,
-  "explain": "Les pods d'un StatefulSet gardent leur nom et leur PVC quand ils sont recréés, et démarrent dans l'ordre. C'est ce dont une base répliquée a besoin.",
+  "explain": "Les pods d'un StatefulSet gardent leur nom et leur PVC quand ils sont recréés, et démarrent dans l'ordre. C'est ce dont une base répliquée a besoin, mais la réplication reste son travail : Kubernetes ne copie pas les données.",
   "remedial_lesson_id": "k4"
  },
  {
   "id": "k4-q3",
   "text": "Que fait un Service avec clusterIP: None ?",
   "options": [
-   "Il expose le service sur Internet",
-   "Il désactive le sélecteur",
+   "Il expose chaque pod directement sur Internet, avec sa propre adresse publique",
+   "Il réserve une adresse IP fixe par pod, que le pod garde à vie",
    "Il bloque tout le trafic vers les pods, faute d'adresse IP pour les joindre",
    "Il publie un nom DNS par pod au lieu d'une adresse virtuelle unique"
   ],
   "answer": 3,
-  "explain": "Un Service headless ne répartit pas : il donne l'adresse de chaque pod (db-0.db). Le StatefulSet le désigne par serviceName.",
+  "explain": "Un Service headless ne répartit pas : il donne l'adresse de chaque pod (db-0.db). Le StatefulSet le désigne par serviceName. Le nom reste, l'adresse IP change quand le pod est recréé.",
   "remedial_lesson_id": "k4"
  },
  {
   "id": "k4-q4",
-  "text": "La sauvegarde de la nuit dure parfois plus de 24 h. Quel réglage évite d'en avoir deux en même temps ?",
+  "text": "La sauvegarde de la nuit dure parfois plus de 24 h. Quel réglage évite d'en lancer une autre tant qu'elle tourne ?",
   "options": [
    "restartPolicy: Never",
    "backoffLimit: 0",
    "concurrencyPolicy: Forbid",
-   "schedule: \"@daily\""
+   "concurrencyPolicy: Replace"
   ],
   "answer": 2,
-  "explain": "Forbid saute le nouveau Job tant que le précédent tourne. activeDeadlineSeconds tue en plus une sauvegarde bloquée.",
+  "explain": "Forbid saute le nouveau Job tant que le précédent tourne. activeDeadlineSeconds tue en plus une sauvegarde bloquée. Replace tuerait la sauvegarde en cours pour en lancer une neuve.",
   "remedial_lesson_id": "k4"
  },
  {
@@ -56,8 +56,8 @@
   "text": "Vous supprimez le StatefulSet db (réglages par défaut). Que deviennent ses PVC ?",
   "options": [
    "Ils restent : les données survivent tant qu'on ne supprime pas les PVC",
-   "Ils passent en lecture seule",
-   "Ils sont rattachés au Deployment suivant",
+   "Ils restent, mais vides : le stockage est remis à zéro pour le prochain pod",
+   "Ils restent quelques minutes, puis le ramasse-miettes du cluster les supprime",
    "Ils sont supprimés avec lui, comme tous les autres objets que le StatefulSet a créés"
   ],
   "answer": 0,

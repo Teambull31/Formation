@@ -3,13 +3,13 @@
   "id": "k3-q1",
   "text": "Que garantit securityContext.runAsNonRoot: true ?",
   "options": [
-   "Le conteneur n'a pas accès au réseau",
+   "Le processus est lancé sous l'utilisateur nobody, quel que soit le USER de l'image",
    "Kubernetes refuse de démarrer un conteneur dont le processus tournerait en root",
-   "Le pod est invisible pour les autres pods",
+   "Le conteneur ne peut plus demander de droits supplémentaires avec sudo",
    "Le conteneur ne peut plus écrire sur son système de fichiers, sauf dans les volumes montés"
   ],
   "answer": 1,
-  "explain": "Si l'image démarre en root, le pod n'est pas lancé : on évite ainsi qu'une faille donne un accès root dans le conteneur. L'écriture sur le disque dépend de readOnlyRootFilesystem et le réseau des NetworkPolicy.",
+  "explain": "Si l'image démarre en root, le pod n'est pas lancé : on évite ainsi qu'une faille donne un accès root dans le conteneur. L'écriture sur le disque dépend de readOnlyRootFilesystem et le réseau des NetworkPolicy. Le réglage ne choisit pas l'utilisateur, il vérifie seulement que ce n'est pas root ; bloquer sudo et les binaires setuid, c'est allowPrivilegeEscalation: false.",
   "remedial_lesson_id": "k3"
  },
  {
@@ -19,7 +19,7 @@
    "Parce qu'il remplace runAsNonRoot : un conteneur qui ne peut rien écrire n'a plus besoin d'éviter root",
    "Parce qu'il interdit au conteneur de lire ses propres fichiers",
    "Parce qu'un attaquant ne peut plus déposer d'outils ni modifier le code du conteneur",
-   "Parce qu'il accélère les lectures de fichiers"
+   "Parce qu'il empêche aussi l'écriture dans les volumes montés, emptyDir compris"
   ],
   "answer": 2,
   "explain": "Un système de fichiers en lecture seule limite ce qu'un attaquant peut installer. Le conteneur lit toujours ses fichiers ; pour les données temporaires on monte un volume emptyDir. Le réglage ne remplace pas les autres.",
@@ -31,34 +31,34 @@
   "options": [
    "Parce qu'un attaquant pourrait s'en servir, et l'application n'appelle pas l'API du cluster",
    "Parce que le jeton chiffre les données du pod, ce qui ralentit chaque écriture sur ses volumes",
-   "Parce que Kubernetes ne le supporte plus",
-   "Parce que le jeton ralentit le pod"
+   "Parce que sans ce réglage, chaque pod reçoit les droits d'administrateur sur tout le cluster",
+   "Parce que le jeton expire et fait planter le pod au bout d'une heure"
   ],
   "answer": 0,
-  "explain": "Le jeton monté dans chaque pod permet d'appeler l'API du cluster avec les droits du compte. S'il est inutile, l'enlever supprime une cible. Il ne chiffre rien et ne pèse pas sur les performances.",
+  "explain": "Le jeton monté dans chaque pod permet d'appeler l'API du cluster avec les droits du compte. S'il est inutile, l'enlever supprime une cible. Il ne chiffre rien, et le kubelet le renouvelle avant qu'il expire.",
   "remedial_lesson_id": "k3"
  },
  {
   "id": "k3-q4",
   "text": "Que fait une NetworkPolicy avec podSelector: {} et policyTypes: [Ingress] sans aucune règle ?",
   "options": [
-   "Elle bloque le trafic sortant",
+   "Elle bloque le trafic qui arrive par l'objet Ingress, mais pas celui entre pods",
    "Elle refuse tout le trafic entrant vers tous les pods du namespace",
-   "Elle supprime les pods du namespace",
+   "Elle refuse le trafic entrant, sauf celui des pods qui tournent sur le même nœud",
    "Elle autorise tout le trafic entrant, puisqu'aucune règle ne vient le restreindre"
   ],
   "answer": 1,
-  "explain": "Un sélecteur vide désigne tous les pods ; policyTypes: Ingress sans règle ne laisse entrer personne. C'est la base d'un réseau fermé par défaut, qu'on ouvre ensuite avec des politiques précises.",
+  "explain": "Un sélecteur vide désigne tous les pods ; policyTypes: Ingress sans règle ne laisse entrer personne. C'est la base d'un réseau fermé par défaut, qu'on ouvre ensuite avec des politiques précises. Ingress désigne ici le trafic entrant, pas l'objet Ingress.",
   "remedial_lesson_id": "k3"
  },
  {
   "id": "k3-q5",
   "text": "Pourquoi un volume hostPath est-il dangereux ?",
   "options": [
-   "Il n'est pas supporté par les conteneurs Linux",
+   "Il efface le dossier du nœud quand le pod s'arrête",
    "Il donne au pod un accès au disque du nœud qui l'héberge",
-   "Il est toujours plus lent qu'un emptyDir",
-   "Il chiffre les fichiers du pod"
+   "Il partage les fichiers entre tous les pods du cluster, sur tous les nœuds",
+   "Il oblige le pod à tourner en root pour lire le dossier"
   ],
   "answer": 1,
   "explain": "Monter un dossier du nœud permet de lire, voire de modifier, ses fichiers : un pod compromis peut alors s'échapper vers la machine. Pour du stockage on préfère emptyDir ou un volume persistant géré par le cluster.",

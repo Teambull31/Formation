@@ -4,7 +4,7 @@
   "text": "Quel est le rôle d'un Deployment ?",
   "options": [
    "Il donne une adresse IP et un nom DNS stables devant un groupe de pods qui changent",
-   "Il construit l'image du conteneur à partir du code",
+   "Il construit l'image du conteneur à partir du code, à chaque kubectl apply",
    "Il stocke les mots de passe de l'application",
    "Il maintient le nombre voulu de copies d'un pod et gère leur mise à jour"
   ],
@@ -29,20 +29,20 @@
   "id": "k1-q3",
   "text": "Pourquoi prévoir au moins deux réplicas ?",
   "options": [
-   "Parce que le sélecteur ne fonctionne qu'avec deux pods",
-   "Parce que Kubernetes refuse un seul pod",
+   "Parce qu'avec un seul pod, la livenessProbe ne peut pas le redémarrer",
+   "Parce qu'un Deployment à un seul réplica ne peut pas faire de mise à jour progressive",
    "Parce que deux pods vont deux fois plus vite sans autre changement",
    "Parce que si un nœud tombe, l'autre copie continue de servir"
   ],
   "answer": 3,
-  "explain": "Avec un seul pod, la panne de son nœud coupe le service le temps qu'il soit recréé ailleurs. Avec deux pods répartis, le service continue. Le gain de vitesse n'est pas garanti : tout dépend de l'application.",
+  "explain": "Avec un seul pod, la panne de son nœud coupe le service le temps qu'il soit recréé ailleurs. Avec deux pods répartis, le service continue. Le gain de vitesse n'est pas garanti : tout dépend de l'application. Une mise à jour progressive marche dès un réplica : le pod neuf démarre avant l'arrêt de l'ancien.",
   "remedial_lesson_id": "k1"
  },
  {
   "id": "k1-q4",
   "text": "Quelle est la différence entre resources.requests et resources.limits ?",
   "options": [
-   "Il n'y en a aucune, ce sont deux noms pour la même chose",
+   "requests vaut pour le démarrage du pod, limits pour la suite de sa vie",
    "requests est le plafond que le conteneur ne peut pas dépasser, limits la quantité minimale qu'on lui garantit",
    "requests sert au planificateur pour choisir un nœud, limits fixe le plafond à ne pas dépasser",
    "requests concerne la mémoire, limits concerne le processeur"
@@ -57,8 +57,8 @@
   "options": [
    "Parce que l'image désignée peut changer sans que le manifeste change",
    "Parce que Kubernetes refuse les tags et n'accepte que des images désignées par leur digest",
-   "Parce que latest ralentit le démarrage du pod",
-   "Parce que latest n'existe pas dans les registres"
+   "Parce que latest n'est accepté que par Docker : Kubernetes exige une version",
+   "Parce que le tag latest est réservé aux images officielles publiées sur Docker Hub"
   ],
   "answer": 0,
   "explain": "latest désigne ce qui a été publié en dernier : deux nœuds peuvent exécuter deux versions différentes et un redémarrage change le comportement. Un tag précis rend le déploiement reproductible et le retour en arrière possible.",
