@@ -10,14 +10,14 @@ Ces trois mots forment une hiérarchie, et le YAML la dessine avec l'indentation
 
 ```
 workflow (le fichier)
-└── jobs
-    └── test            ← un job, nommé librement
-        ├── runs-on     ← sur quelle machine
-        └── steps       ← la liste ordonnée des étapes
-            ├── étape 1 (uses: checkout)
-            ├── étape 2 (uses: setup-python)
-            ├── étape 3 (run: pip install)
-            └── étape 4 (run: pytest)
+└ jobs
+  └ test      ← un job, nom libre
+    ├ runs-on ← sur quelle machine
+    └ steps   ← étapes, dans l'ordre
+      ├ 1. uses: checkout
+      ├ 2. uses: setup-python
+      ├ 3. run: pip install
+      └ 4. run: pytest
 ```
 
 ## Le fichier complet, ligne par ligne
