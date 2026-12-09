@@ -45,7 +45,7 @@
    "Le job attend qu'une personne approuve, et les secrets de production ne sont lisibles que par ses jobs",
    "Il accélère le déploiement en réservant aux jobs de production un runner plus puissant, sans file d'attente",
    "Il remplace les tests automatiques par la relecture d'une personne avant chaque déploiement",
-   "Il rend le dépôt privé"
+   "Il chiffre les secrets de production, que les autres environnements gardent en clair"
   ],
   "answer": 0,
   "explain": "L'environnement apporte une porte d'approbation, une restriction de branches et des secrets dédiés : le jeton de production n'est pas accessible aux autres workflows.",

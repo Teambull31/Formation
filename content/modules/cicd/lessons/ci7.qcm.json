@@ -6,7 +6,7 @@
    "La première erreur de l'étape en échec, pas la dernière ligne",
    "Relancer jusqu'à ce que ça passe",
    "Relire tout le fichier du workflow de haut en bas avant d'ouvrir le journal",
-   "Supprimer le cache"
+   "Supprimer le cache et relancer, au cas où il serait corrompu"
   ],
   "answer": 0,
   "explain": "Les erreurs suivantes sont souvent des conséquences de la première. On cherche la première ligne Error de l'étape rouge.",
@@ -30,8 +30,8 @@
   "text": "Une pull request n'a lancé aucun check. Cause la plus probable ?",
   "options": [
    "Tous les runners hébergés sont saturés et le run attendra des heures en file",
-   "Le cache est plein",
-   "Le dépôt est privé",
+   "Les tests durent trop longtemps : GitHub ne lance pas un run de plus de 6 heures",
+   "Le dépôt est privé : les pull requests n'y lancent pas de checks",
    "Le bloc on: ne contient pas pull_request ou vise une mauvaise branche"
   ],
   "answer": 3,
@@ -55,7 +55,7 @@
   "id": "ci7-q5",
   "text": "Comment obtenir des journaux plus détaillés d'un run en échec ?",
   "options": [
-   "Contacter le support GitHub",
+   "Passer le job sur un runner auto-hébergé, seul à garder les journaux complets",
    "« Re-run jobs » avec « Enable debug logging », ou le secret ACTIONS_STEP_DEBUG à true",
    "Ajouter set -x partout et pousser",
    "Relancer le workflow en local avec sudo pour voir les journaux complets du runner GitHub"

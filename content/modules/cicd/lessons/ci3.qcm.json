@@ -29,13 +29,13 @@
   "id": "ci3-q3",
   "text": "Quelle est la parade à l'injection de commande par une expression ?",
   "options": [
-   "Écrire l'expression en majuscules",
-   "Mettre le workflow en lecture seule",
+   "La passer à printf %q dans le script pour échapper ses caractères spéciaux",
+   "Mettre le jeton du workflow en lecture seule avec permissions: contents: read",
    "Entourer l'expression de guillemets simples, pour que le shell la traite comme une simple chaîne",
    "Passer la valeur par une variable d'environnement (env:) et la lire avec $VARIABLE"
   ],
   "answer": 3,
-  "explain": "Avec env:, la valeur est donnée au processus comme donnée, jamais comme code du script : le shell la lit sans l'interpréter. Les guillemets et la casse ne changent rien, puisque la substitution précède le shell.",
+  "explain": "Avec env:, la valeur est donnée au processus comme donnée, jamais comme code du script : le shell la lit sans l'interpréter. Ni les guillemets ni un échappement dans le script ne changent rien, puisque la substitution précède le shell ; un jeton en lecture seule limite les dégâts, mais la commande injectée s'exécute quand même.",
   "remedial_lesson_id": "ci3"
  },
  {
@@ -57,8 +57,8 @@
   "options": [
    "Il exécute du code non fiable avec accès aux secrets et à un jeton en écriture",
    "Il supprime la branche du fork dès que la demande de fusion est acceptée sur le dépôt de base",
-   "Il ralentit la CI",
-   "Il désactive les tests"
+   "Il lance le workflow deux fois, une par dépôt, et double les minutes facturées",
+   "Il n'expose les secrets que si le fork est lui-même un dépôt privé"
   ],
   "answer": 0,
   "explain": "Ce déclencheur s'exécute dans le contexte du dépôt de base, donc avec ses secrets. Si le workflow récupère puis exécute le code du fork, un inconnu peut utiliser ces secrets. Pour une CI classique, pull_request convient et reste isolé.",

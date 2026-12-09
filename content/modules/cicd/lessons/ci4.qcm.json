@@ -32,7 +32,7 @@
    "Parce que le fichier action.yml n'est pas encore présent sur le runner",
    "Parce que les actions locales sont interdites sur ubuntu-latest et demandent un runner auto-hébergé",
    "Parce qu'une action locale doit être épinglée sur un SHA",
-   "Parce que setup est un nom réservé"
+   "Parce que setup est un nom réservé aux actions officielles de GitHub"
   ],
   "answer": 0,
   "explain": "Le runner démarre vide. Une action locale est lue dans les fichiers du dépôt : tant que checkout n'a pas tourné, le dossier .github/actions n'existe pas.",
@@ -55,7 +55,7 @@
   "id": "ci4-q5",
   "text": "Pourquoi préférer une liste explicite de secrets à secrets: inherit ?",
   "options": [
-   "inherit est plus lent",
+   "inherit ne transmet que les secrets de l'organisation, pas ceux du dépôt",
    "inherit écrit en clair dans les journaux du run la valeur de chaque secret transmis au workflow appelé",
    "inherit ne fonctionne pas avec les matrices",
    "inherit transmet tous les secrets du dépôt, y compris ceux dont le workflow n'a pas besoin"

@@ -16,8 +16,8 @@
   "id": "ci6-q2",
   "text": "Qu'apporte OIDC par rapport à une clé d'accès stockée dans les secrets ?",
   "options": [
-   "Le chiffrement des journaux",
-   "Une clé plus longue",
+   "Un secret qui se renouvelle tout seul chaque mois dans les réglages du dépôt",
+   "Une clé d'accès unique, partagée par tous les dépôts de l'organisation",
    "La possibilité de déployer depuis une pull request venue d'un fork, avec les droits du dépôt de base",
    "Des identifiants temporaires obtenus à chaque run, sans aucun secret stocké dans GitHub"
   ],
@@ -42,10 +42,10 @@
   "id": "ci6-q4",
   "text": "Côté cloud, qu'est-ce qui empêche n'importe quel dépôt GitHub d'assumer votre rôle OIDC ?",
   "options": [
-   "Le SHA de l'action",
+   "Le secret AWS_ROLE_ARN : seul votre dépôt connaît le nom du rôle",
    "La politique de confiance du rôle, qui restreint le dépôt et la branche ou le tag autorisés",
    "Rien : tout dépôt GitHub qui connaît le nom du rôle peut l'assumer, c'est le principe d'OIDC",
-   "Le paramètre aws-region"
+   "La région donnée dans aws-region, qui doit être celle où le rôle a été créé"
   ],
   "answer": 1,
   "explain": "Le jeton contient le dépôt, la branche ou le tag. La politique de confiance doit filtrer ces champs ; sans filtre, tout GitHub peut assumer le rôle.",
