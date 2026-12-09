@@ -208,4 +208,10 @@ Autres erreurs fréquentes :
 
 ## À retenir
 
-**À retenir :** une entrée se configure avec `mode = GPIO_MODE_INPUT` ; `pull_up_en = GPIO_PULLUP_ENABLE` active la résistance de rappel interne (absente sur les broches 34 à 39), qui fait lire 1 au repos : la logique est **inversée**, appui = 0 ; les contacts rebondissent, donc on n'accepte un niveau que s'il est **stable** assez longtemps (compteur `since_ms` remis à zéro à chaque changement) ; on sonde à période fixe, plus courte que le plus court des appuis (ici 10 ms) ; on réagit au **front** (le changement accepté vers 0), pas au niveau, pour un seul changement de la LED par appui.
+**À retenir :**
+
+- Une entrée se configure avec `mode = GPIO_MODE_INPUT`.
+- `pull_up_en = GPIO_PULLUP_ENABLE` active la résistance de rappel interne (absente sur les broches 34 à 39), qui fait lire 1 au repos : la logique est **inversée**, appui = 0.
+- Les contacts rebondissent, donc on n'accepte un niveau que s'il est **stable** assez longtemps (compteur `since_ms` remis à zéro à chaque changement).
+- On sonde à période fixe, plus courte que le plus court des appuis (ici 10 ms).
+- On réagit au **front** (le changement accepté vers 0), pas au niveau, pour un seul changement de la LED par appui.

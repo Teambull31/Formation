@@ -132,7 +132,9 @@ Mini-référence :
 - `void vTaskDelay(const TickType_t xTicksToDelay)` : endort la tâche appelante pendant ce nombre de ticks. Ne renvoie rien, pas d'erreur possible.
 - `pdMS_TO_TICKS(ms)` : macro qui convertit des millisecondes en ticks. Attention, elle arrondit vers le bas : `pdMS_TO_TICKS(5)` vaut 0 pour un tick de 10 ms, donc aucune attente.
 
-Il y a une seconde raison de ne jamais boucler sans dormir : le **watchdog** (« chien de garde »). C'est un minuteur matériel qui surveille que chaque tâche rend la main de temps en temps. Si une tâche garde le processeur trop longtemps, le chien de garde conclut que le programme est bloqué et **le signale** : par défaut, un avertissement et la pile d'appels apparaissent dans le journal et le programme continue ; la carte ne redémarre que si la configuration (`CONFIG_ESP_TASK_WDT_PANIC`) le demande. Pendant ce temps, les autres tâches (Wi-Fi, tâche d'inactivité IDLE) n'ont plus la main. Une boucle qui contient un `vTaskDelay` n'a jamais ce problème. Le contrôle de ce TP signale d'ailleurs une tâche qui ne rend jamais la main.
+Il y a une seconde raison de ne jamais boucler sans dormir : le **watchdog** (« chien de garde »). C'est un minuteur matériel qui surveille que chaque tâche rend la main de temps en temps. Si une tâche garde le processeur trop longtemps, le chien de garde conclut que le programme est bloqué et **le signale** : par défaut, un avertissement et la pile d'appels apparaissent dans le journal et le programme continue ; la carte ne redémarre que si la configuration (`CONFIG_ESP_TASK_WDT_PANIC`) le demande.
+
+Pendant ce temps, les autres tâches (Wi-Fi, tâche d'inactivité IDLE) n'ont plus la main. Une boucle qui contient un `vTaskDelay` n'a jamais ce problème. Le contrôle de ce TP signale d'ailleurs une tâche qui ne rend jamais la main.
 
 !!Une boucle infinie sans vTaskDelay prive les autres tâches du processeur et déclenche l'alerte du watchdog (avertissement dans le journal, redémarrage si la configuration le demande)!!
 

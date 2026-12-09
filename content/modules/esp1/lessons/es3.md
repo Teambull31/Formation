@@ -221,4 +221,10 @@ Autres erreurs fréquentes :
 
 ## À retenir
 
-**À retenir :** une tâche est une fonction `void f(void *arg)` en boucle infinie, créée par `xTaskCreate(fonction, "nom", pile_en_octets, arg, priorité, NULL)`, qui renvoie `pdPASS` en cas de succès ; elle ne fait jamais `return` (sinon `vTaskDelete(NULL)`), seule `app_main` peut se terminer ; la pile se compte en **octets** sous ESP-IDF ; une file se crée avec `xQueueCreate(longueur, sizeof(element))` avant les tâches, on y dépose une **copie** avec `xQueueSend(file, &x, délai)` (`pdTRUE` ou `errQUEUE_FULL`) et on retire avec `xQueueReceive(file, &x, délai)` (`pdTRUE` ou `pdFALSE`) ; une tâche bloquée sur `xQueueReceive(..., portMAX_DELAY)` dort sans consommer de processeur jusqu'au prochain élément : c'est le schéma producteur et consommateur, préférable à toute attente active.
+**À retenir :**
+
+- Une tâche est une fonction `void f(void *arg)` en boucle infinie, créée par `xTaskCreate(fonction, "nom", pile_en_octets, arg, priorité, NULL)`, qui renvoie `pdPASS` en cas de succès.
+- Elle ne fait jamais `return` (sinon `vTaskDelete(NULL)`) ; seule `app_main` peut se terminer.
+- La pile se compte en **octets** sous ESP-IDF.
+- Une file se crée avec `xQueueCreate(longueur, sizeof(element))` avant les tâches. On y dépose une **copie** avec `xQueueSend(file, &x, délai)` (`pdTRUE` ou `errQUEUE_FULL`) et on retire avec `xQueueReceive(file, &x, délai)` (`pdTRUE` ou `pdFALSE`).
+- Une tâche bloquée sur `xQueueReceive(..., portMAX_DELAY)` dort sans consommer de processeur jusqu'au prochain élément : c'est le schéma producteur et consommateur, préférable à toute attente active.
