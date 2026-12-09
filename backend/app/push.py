@@ -147,12 +147,13 @@ def remind(db: sqlite3.Connection, today: date, streak: int, *, sender=webpush, 
     if plan_line:
         body = f"{plan_line}. {body}"
     title, url = "Formation : quête du jour", "/?tab=quete"
+    # le lien tient la promesse du texte (« N révision(s) puis la leçon ») : la séance plafonnée du bouton de séance ;
+    # sans « seance », l'appli servait toutes les révisions dues (40 si 40 sont dues), et la panne finissait en impasse
+    seance = f"&seance={pace(db, today)}" if due and next_lesson else ""
     if panne and (not question or today.toordinal() % 2):  # un jour sur deux avec la question : la nouveauté accroche
-        title, body, url = "Formation · panne du jour", f"« {panne} » : un fichier cassé à réparer, 2 min.\n{body}", "/?tab=revisions&sub=debug"
+        title, body = "Formation · panne du jour", f"« {panne} » : un fichier cassé à réparer, 2 min.\n{body}"
+        url = f"/?tab=revisions&sub=debug{seance}"  # après la panne : « Continuer la séance » (révisions, puis la leçon)
     elif question:  # une vraie question dans la notification : on révise déjà en la lisant
-        # le lien tient la promesse du texte (« N révision(s) puis la leçon ») : la séance plafonnée du bouton de séance ;
-        # sans « seance », l'appli servait toutes les révisions dues (40 si 40 sont dues) avant d'arriver à la leçon
-        seance = f"&seance={pace(db, today)}" if due and next_lesson else ""
         title, body, url = "Formation · question du jour", f"{question[:160]}\n{body}", f"/?tab=revisions{seance}"
     n = send_all(db, title, body, sender=sender, extra={"url": url, "actions": ACTIONS})
     if n:

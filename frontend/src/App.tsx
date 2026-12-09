@@ -61,7 +61,7 @@ export default function App() {
               setSub('cartes')
             }} limit={session?.qcm} />}
             {sub === 'cartes' && <Cards onOpen={(id) => open(id)} onContinue={toLesson} onDebug={() => setSub('debug')} limit={start.mini ? MINI_CARDS : session?.cards} />}
-            {sub === 'debug' && <DebugDrill onOpen={(id, focus) => open(id, null, false, focus)} />}
+            {sub === 'debug' && <DebugDrill onOpen={(id, focus) => open(id, null, false, focus)} onContinue={session ? () => setSub('qcm') : undefined} />}
             {sub === 'examen' && <Exam onOpen={(id, focus) => open(id, null, false, focus)} />}
             {sub === 'entretien' && <Interview />}
             {sub === 'glossaire' && <Glossary onOpen={(id, focus) => open(id, null, false, focus)} />}

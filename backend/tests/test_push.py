@@ -149,6 +149,10 @@ def test_question_reminder_opens_the_capped_session_when_a_lesson_waits(db):
                 question="Où vit un workflow ?", next_lesson="Workflows réutilisables")
     # le lien démarre la séance (révisions plafonnées → cartes → leçon), pas toute la pile due
     assert sent[0]["url"] == "/?tab=revisions&seance=normal" and "puis la leçon" in sent[0]["body"]
+    # la panne du jour aussi : l'exercice, puis « Continuer la séance » vers les révisions plafonnées et la leçon
+    push.remind(db, date(2026, 10, 24), 0, sender=lambda *a, **k: sent.append(_json.loads(k["data"])),
+                panne="la CI qui ne démarre jamais", next_lesson="Workflows réutilisables")
+    assert sent[1]["url"] == "/?tab=revisions&sub=debug&seance=normal"
 
 
 def test_question_of_day_reads_due_question(db, tmp_path):

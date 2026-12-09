@@ -29,6 +29,15 @@ test('propose d\'abord la panne pas réparée, renvoie à la leçon, passe à la
   expect(screen.getByText('Débug : panne ci2')).toBeTruthy() // reste affichée : on voit « Réparé. »
   fireEvent.click(screen.getByText('Panne suivante →'))
   expect(screen.getByText('Débug : panne ci1')).toBeTruthy()
+  expect(screen.queryByText(/Continuer la séance/)).toBeNull() // hors séance : pas de suite à proposer
+})
+
+test('dans la séance (lien du rappel) : la suite mène aux révisions, panne réparée ou pas', async () => {
+  vi.mocked(api.getDebugs).mockResolvedValue([item('ci1', false)])
+  const onContinue = vi.fn()
+  render(<DebugDrill onOpen={() => {}} onContinue={onContinue} />)
+  fireEvent.click(await screen.findByText('Continuer la séance : révisions →'))
+  expect(onContinue).toHaveBeenCalledOnce()
 })
 
 test('rien de lu : dit comment débloquer les pannes', async () => {

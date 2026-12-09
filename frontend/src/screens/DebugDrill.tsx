@@ -3,7 +3,7 @@ import { getDebugs, type DebugItem } from '../api'
 import Debug from './Debug'
 
 // Révisions « Débug » : les pannes des leçons déjà lues, une à la fois, celles pas encore réparées d'abord.
-export default function DebugDrill({ onOpen }: { onOpen: (lessonId: string, focus: string) => void }) {
+export default function DebugDrill({ onOpen, onContinue }: { onOpen: (lessonId: string, focus: string) => void; onContinue?: () => void }) {
   const [items, setItems] = useState<DebugItem[] | null>(null)
   const [at, setAt] = useState<string | null>(null) // panne choisie ; sinon la première pas réparée
   const [err, setErr] = useState('')
@@ -25,6 +25,8 @@ export default function DebugDrill({ onOpen }: { onOpen: (lessonId: string, focu
       <p className="tag">{cur.lesson_id} · {cur.lesson_title}</p>
       <Debug key={cur.lesson_id} lessonId={cur.lesson_id} ex={cur} onSeen={() => onOpen(cur.lesson_id, cur.seen_in)}
         onPassed={() => { setAt(cur.lesson_id); setItems((xs) => xs && xs.map((d) => (d.lesson_id === cur.lesson_id ? { ...d, passed: true } : d))) }} />
+      {/* ouverte par le rappel « panne du jour » : la séance qu'il annonce suit, réparée ou pas (jamais d'impasse) */}
+      {onContinue && <button className="btn" onClick={onContinue}>Continuer la séance : révisions →</button>}
       {items.length > 1 && <button className="btn ghost" onClick={next}>Panne suivante →</button>}
     </section>
   )
