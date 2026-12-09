@@ -26,16 +26,10 @@ output "web_config" {
 
 La correspondance entre l'appel et le module se lit ligne à ligne :
 
-```
-main.tf (racine)                     modules/app/variables.tf
-module "web" {
-  source      = "./modules/app"  ──► (méta-argument : où est le module, pas une variable)
-  app_name    = "web"            ──► variable "app_name"    { default = "demo" }
-  environment = var.environment  ──► variable "environment" { pas de default : obligatoire }
-}                                     
-                                      modules/app/outputs.tf
-module.web.config_path           ◄── output "config_path" { value = local_file.config.filename }
-```
+- `source = "./modules/app"` → aucune variable : c'est un méta-argument, il dit où est le module.
+- `app_name = "web"` → `variable "app_name"` du module (variables.tf), dont le défaut `"demo"` est remplacé.
+- `environment = var.environment` → `variable "environment"`, sans défaut : l'appel doit la donner.
+- `module.web.config_path`, lu à la racine ← `output "config_path"` du module (outputs.tf), qui vaut `local_file.config.filename`.
 
 À gauche du `=`, le nom d'une variable **du module** ; à droite, une valeur **de l'appelant** (ici `var.environment`, la variable de la racine). Un argument qui ne correspond à aucune variable du module (`replicas = 3` alors que le module ne déclare pas `replicas`) donne `Unsupported argument`.
 
