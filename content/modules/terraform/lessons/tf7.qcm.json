@@ -18,7 +18,7 @@
   "options": [
    "Le state est corrompu",
    "Un bug du provider",
-   "La liste est triée",
+   "La liste est triée par Terraform à chaque plan, ce qui mélange les noms",
    "count repère par position : web-3 passe de l'index 2 à 1"
   ],
   "answer": 3,
@@ -31,7 +31,7 @@
   "options": [
    "Ajouter production à la liste sans réfléchir",
    "Corriger la valeur dans le tfvars : la validation fait son travail",
-   "Retirer la validation",
+   "Retirer la validation, puisque production est un nom d'environnement tout à fait valable",
    "Passer -lock=false"
   ],
   "answer": 1,
@@ -42,7 +42,7 @@
   "id": "tf7-q4",
   "text": "« Objects have changed outside of Terraform » : un fichier a été supprimé à la main. Que se passe-t-il au prochain apply ?",
   "options": [
-   "Terraform supprime la ressource du code",
+   "Terraform retire la ressource du code et du state pour suivre la réalité",
    "Rien, la dérive est ignorée",
    "Terraform recrée l'objet pour revenir à l'état décrit par le code",
    "Terraform plante"
@@ -58,7 +58,7 @@
    "Ne pas appliquer, lire le plan ressource par ressource et chercher la cause",
    "Forcer le déverrouillage du state",
    "Lancer apply pour voir",
-   "Supprimer le dossier .terraform"
+   "Supprimer le dossier .terraform et relancer init, pour repartir d'un cache propre"
   ],
   "answer": 0,
   "explain": "Un plan inattendu est un signal. On lit chaque ligne -/+ et « forces replacement » pour trouver l'attribut qui déclenche le remplacement.",

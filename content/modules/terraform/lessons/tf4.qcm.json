@@ -5,7 +5,7 @@
   "options": [
    "Il décale les index : les objets suivants sont détruits et recréés",
    "Rien",
-   "Il détruit seulement l'objet retiré",
+   "Il détruit seulement l'objet retiré : Terraform suit chaque élément par sa valeur",
    "Il échoue"
   ],
   "answer": 0,
@@ -31,7 +31,7 @@
   "options": [
    "Les listes sont interdites dans Terraform",
    "for_each n'accepte qu'une map ou un set : il faut toset(var.noms)",
-   "Il faut count",
+   "Il faut count : for_each est réservé aux maps et refuse les ensembles de chaînes",
    "Il faut des guillemets"
   ],
   "answer": 1,
@@ -43,7 +43,7 @@
   "text": "À quoi sert un bloc locals ?",
   "options": [
    "À lire le state",
-   "À déclarer des entrées que l'appelant peut changer",
+   "À déclarer des entrées que l'appelant du module peut changer à chaque appel",
    "À nommer une valeur calculée une fois et réutilisée dans le module",
    "À stocker des secrets"
   ],

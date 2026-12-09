@@ -4,7 +4,7 @@
   "text": "Un module appelé peut-il lire var.environment du module racine sans qu'on le lui passe ?",
   "options": [
    "Non : tout ce que le module utilise doit lui être passé en argument",
-   "Oui, les variables sont globales",
+   "Oui, les variables du module racine sont visibles dans tous les modules appelés",
    "Seulement avec terraform_remote_state",
    "Oui, si la variable a un default"
   ],
@@ -32,7 +32,7 @@
    "Pour accélérer le téléchargement",
    "Sans ref, init suit la branche par défaut : le code change sans que vous le sachiez",
    "Pour éviter le verrou du state",
-   "C'est obligatoire pour HTTPS"
+   "C'est obligatoire pour une source en HTTPS : sans ref, terraform init refuse de cloner le dépôt"
   ],
   "answer": 1,
   "explain": "Comme une action GitHub ou une image Docker, une dépendance non épinglée peut changer entre deux init. Pour le registre, c'est l'attribut version.",
@@ -43,7 +43,7 @@
   "text": "Qu'apporte use_lockfile = true (ou dynamodb_table) dans un backend s3 ?",
   "options": [
    "La compression",
-   "Le chiffrement du state",
+   "Le chiffrement du state dans le bucket, avec une clé gérée par le fichier de verrou",
    "Un state par workspace",
    "Un verrou qui empêche deux apply simultanés de corrompre le state"
   ],
@@ -55,9 +55,9 @@
   "id": "tf5-q5",
   "text": "Où mettre les identifiants AWS utilisés par le backend ?",
   "options": [
-   "Dans l'environnement d'exécution (variables AWS_*, profil, ou OIDC en CI), jamais dans le code",
+   "Dans l'environnement (variables AWS_*, profil, OIDC en CI), jamais dans le code",
    "Dans un output sensitive",
-   "Dans access_key et secret_key du bloc backend",
+   "Dans access_key et secret_key du bloc backend, le seul endroit que le backend sait lire",
    "Dans un fichier terraform.tfvars versionné"
   ],
   "answer": 0,

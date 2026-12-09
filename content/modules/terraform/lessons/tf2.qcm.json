@@ -56,8 +56,8 @@
   "text": "Que faut-il éviter lorsqu'on conçoit les outputs d'un module partagé ?",
   "options": [
    "Ajouter une description à chaque output",
-   "Exposer tout l'intérieur du module, car chaque output devient un engagement de compatibilité",
-   "Référencer une ressource déclarée dans le module",
+   "Exposer tout l'intérieur du module : chaque output engage sa compatibilité",
+   "Référencer une ressource déclarée dans le module, ce qui crée une dépendance circulaire",
    "Donner à l'output un nom explicite"
   ],
   "answer": 1,

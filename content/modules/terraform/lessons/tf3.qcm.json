@@ -5,8 +5,8 @@
   "options": [
    "Le coder en dur dans le content de la ressource",
    "L'écrire dans un fichier prod.tfvars qui reste versionné avec le reste du code source",
-   "Déclarer une variable sensitive sans default et l'injecter à l'exécution, par exemple avec TF_VAR_db_password",
-   "L'écrire dans un default, le dépôt étant privé"
+   "Déclarer une variable sensitive sans default et passer TF_VAR_db_password à l'exécution",
+   "L'écrire dans le default de la variable, puisque le dépôt est privé et réservé à l'équipe"
   ],
   "answer": 2,
   "explain": "Le secret ne doit jamais être écrit dans un fichier versionné : on le passe au moment de l'exécution. Un dépôt privé ne protège pas, car l'historique Git est copié et partagé, et un tfvars versionné est exposé de la même façon.",
@@ -18,7 +18,7 @@
   "options": [
    "Elle ne peut plus être lue par aucune ressource",
    "Elle est supprimée du state après chaque apply",
-   "Elle est chiffrée dans le fichier de state",
+   "Elle est chiffrée dans le fichier de state, et sa valeur n'apparaît plus dans le plan",
    "Sa valeur est masquée dans l'affichage du plan, mais reste en clair dans le state"
   ],
   "answer": 3,
