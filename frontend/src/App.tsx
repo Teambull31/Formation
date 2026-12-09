@@ -13,7 +13,7 @@ import Exam from './screens/Exam'
 import Listen from './screens/Listen'
 import OfflineBanner from './screens/OfflineBanner'
 import { getQuest, type StepKind } from './api'
-import { type Caps } from './screens/Quest'
+import { SESSION, SESSION_FAST, type Caps } from './screens/Quest'
 
 import { TABS, saveLast, startAt, type Sub, type Tab } from './deeplink'
 const MINI_CARDS = 3 // « J'ai 2 min » : trois cartes, et la journée compte
@@ -24,7 +24,8 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(start.tab)
   const [lesson, setLesson] = useState<Opened | null>(start.lessonId ? { id: start.lessonId, kind: start.step, done: false, n: 1 } : null)
   const [sub, setSub] = useState<Sub>(start.sub)
-  const [session, setSession] = useState<Caps | null>(null) // lancé par « Ma séance du jour » : révisions plafonnées, puis la leçon
+  // lancé par « Ma séance du jour » (ou le lien ?seance= du rappel) : révisions plafonnées, puis la leçon
+  const [session, setSession] = useState<Caps | null>(start.seance ? (start.seance === 'fast' ? SESSION_FAST : SESSION) : null)
   useEffect(() => { saveLast({ tab, sub, lessonId: lesson?.id ?? null }) }, [tab, sub, lesson?.id])
   const open = (id: string, kind: StepKind | null = null, done = false, focus?: string) => {
     setLesson((l) => ({ id, kind, done, n: (l?.n ?? 0) + 1, focus }))

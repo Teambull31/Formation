@@ -140,6 +140,17 @@ def test_reminder_carries_question_url_and_actions(db):
     assert sent[0]["url"] == "/?tab=revisions" and [a["action"] for a in sent[0]["actions"]] == ["ecoute", "mini"]
 
 
+def test_question_reminder_opens_the_capped_session_when_a_lesson_waits(db):
+    import json as _json
+    push.subscribe(db, SUB)
+    db.execute("INSERT INTO cards(card_id, box, due, intro) VALUES ('c1', 1, '2026-10-01', '2026-09-30')")
+    sent = []
+    push.remind(db, date(2026, 10, 23), 0, sender=lambda *a, **k: sent.append(_json.loads(k["data"])),
+                question="Où vit un workflow ?", next_lesson="Workflows réutilisables")
+    # le lien démarre la séance (révisions plafonnées → cartes → leçon), pas toute la pile due
+    assert sent[0]["url"] == "/?tab=revisions&seance=normal" and "puis la leçon" in sent[0]["body"]
+
+
 def test_question_of_day_reads_due_question(db, tmp_path):
     import shutil
     from pathlib import Path

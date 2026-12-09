@@ -4,6 +4,7 @@ export type Tab = (typeof TABS)[number]
 const SLUG: Record<string, Tab> = { quete: 'Quête', lecon: 'Leçon', equipe: 'Équipe', boss: 'Boss', revisions: 'Révisions', ecoute: 'Écoute', semaine: 'Semaine' }
 const SUBS = ['qcm', 'cartes', 'debug', 'examen', 'entretien', 'glossaire'] as const
 export type Sub = (typeof SUBS)[number]
+export type Seance = 'fast' | 'normal' | null
 
 export function fromUrl(search = typeof window === 'undefined' ? '' : window.location.search): { tab: Tab; sub: Sub } {
   const q = new URLSearchParams(search)
@@ -32,7 +33,10 @@ export function startAt(search = typeof window === 'undefined' ? '' : window.loc
   const q = new URLSearchParams(search)
   const lesson = q.get('lesson'), step = q.get('step')
   if (q.has('tab')) return { ...fromUrl(search), lessonId: lesson && /^[\w.-]{1,40}$/.test(lesson) ? lesson : null,
-    step: (step === 'lesson' || step === 'qcm' || step === 'tp' ? step : null) as 'lesson' | 'qcm' | 'tp' | null, mini: q.get('mini') === '1' }
+    step: (step === 'lesson' || step === 'qcm' || step === 'tp' ? step : null) as 'lesson' | 'qcm' | 'tp' | null, mini: q.get('mini') === '1',
+    // ?seance= (rappel) : la séance plafonnée, comme « Ma séance du jour », qui finit sur la leçon
+    seance: (q.has('seance') ? (q.get('seance') === 'fast' ? 'fast' : 'normal') : null) as Seance }
   const l = loadLast(now)
-  return l ? { tab: l.tab, sub: l.sub, lessonId: l.lessonId, step: null as 'lesson' | 'qcm' | 'tp' | null, mini: false } : { tab: 'Quête' as Tab, sub: 'qcm' as Sub, lessonId: null, step: null, mini: false }
+  return l ? { tab: l.tab, sub: l.sub, lessonId: l.lessonId, step: null as 'lesson' | 'qcm' | 'tp' | null, mini: false, seance: null as Seance }
+    : { tab: 'Quête' as Tab, sub: 'qcm' as Sub, lessonId: null, step: null, mini: false, seance: null as Seance }
 }
