@@ -5,7 +5,7 @@
   "options": [
    "Un client Terraform",
    "Docker",
-   "Un agent Ansible",
+   "Un agent Ansible qui tourne en service et attend les ordres",
    "Rien de spécial : un accès SSH et Python"
   ],
   "answer": 3,
@@ -30,9 +30,9 @@
   "text": "Pourquoi préférer ansible.builtin.apt à shell: apt-get install -y nginx ?",
   "options": [
    "Le module est plus rapide à écrire",
-   "Le module vérifie l'état et ne fait rien si nginx est déjà là : la tâche est idempotente et répond ok",
+   "Le module ne fait rien si nginx est déjà là : la tâche est idempotente",
    "shell est interdit",
-   "apt fonctionne sans SSH"
+   "Le module apt passe par l'API du serveur, sans avoir besoin de SSH ni de Python"
   ],
   "answer": 1,
   "explain": "Un module compare l'état voulu à l'état réel. Une commande s'exécute à chaque fois et répond toujours changed.",
@@ -44,7 +44,7 @@
   "options": [
    "Redémarre les hôtes",
    "Teste le DNS",
-   "Un ping ICMP vers chaque hôte",
+   "Envoie un ping ICMP à chaque hôte, comme la commande ping, sans passer par SSH",
    "Vérifie la connexion SSH et la présence de Python sur chaque hôte"
   ],
   "answer": 3,

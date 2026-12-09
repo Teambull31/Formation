@@ -19,7 +19,7 @@
    "Pour éviter no_log",
    "Pour aller plus vite",
    "On voit quelles variables existent et d'où vient leur valeur sans ouvrir le coffre",
-   "Parce qu'un coffre ne peut contenir qu'une variable"
+   "Parce qu'un fichier chiffré ne peut contenir qu'une variable : il faut un coffre par secret"
   ],
   "answer": 2,
   "explain": "Les relecteurs voient la structure ; seul le secret est chiffré. grep vault_ liste tous les secrets du projet.",
@@ -29,8 +29,8 @@
   "id": "an5-q3",
   "text": "À quoi sert no_log: true ?",
   "options": [
-   "À masquer les paramètres et le résultat d'une tâche dans la sortie, même en cas d'erreur",
-   "À désactiver les journaux du serveur",
+   "À masquer les paramètres et le résultat de la tâche, même en cas d'erreur",
+   "À désactiver les journaux système du serveur pendant la tâche, pour qu'il n'écrive rien",
    "À accélérer la tâche",
    "À chiffrer la tâche"
   ],
@@ -43,8 +43,8 @@
   "text": "Quel risque avec host_key_checking = False ?",
   "options": [
    "Vault ne fonctionne plus",
-   "Aucun",
-   "Ansible accepte n'importe quel serveur : un attaquant au milieu peut se faire passer pour lui et recevoir vos secrets",
+   "Aucun : la connexion reste chiffrée par SSH, donc personne ne peut lire les échanges",
+   "Ansible accepte n'importe quel serveur : un imposteur peut recevoir vos secrets",
    "Les connexions sont plus lentes"
   ],
   "answer": 2,
@@ -55,9 +55,9 @@
   "id": "an5-q5",
   "text": "Où ranger le mot de passe du coffre ?",
   "options": [
-   "Hors du dépôt (fichier en chmod 600 exclu par .gitignore), ou dans les secrets de la CI",
+   "Hors du dépôt (fichier chmod 600 ignoré par Git), ou dans les secrets de la CI",
    "Dans l'inventaire",
-   "Dans le dépôt, à côté du vault.yml",
+   "Dans le dépôt, à côté du vault.yml, puisque le dépôt est privé et réservé à l'équipe",
    "Dans ansible.cfg"
   ],
   "answer": 0,

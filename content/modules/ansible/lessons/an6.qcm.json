@@ -6,7 +6,7 @@
    "Il désactive le parallélisme des tâches",
    "Il ne lance qu'une tâche",
    "Il traite les hôtes un par un : le play entier sur le premier, puis le suivant",
-   "Il limite le play à un seul hôte au total"
+   "Il limite le play à un seul hôte au total, le premier de l'inventaire, et ignore les autres"
   ],
   "answer": 2,
   "explain": "Le play s'exécute par lots. Avec max_fail_percentage: 0, une erreur sur un lot arrête le déploiement avant les suivants.",
@@ -17,9 +17,9 @@
   "text": "À quoi sert delegate_to: localhost dans un pre_task ?",
   "options": [
    "À passer root",
-   "À exécuter la tâche depuis le nœud de contrôle, au nom de l'hôte en cours (par exemple appeler l'API du répartiteur)",
+   "À exécuter la tâche sur le nœud de contrôle, au nom de l'hôte en cours",
    "À ignorer l'hôte",
-   "À copier un fichier local"
+   "À copier un fichier du nœud de contrôle vers l'hôte en cours, comme le module copy"
   ],
   "answer": 1,
   "explain": "La tâche tourne ailleurs mais garde les variables de l'hôte courant : inventory_hostname désigne toujours le serveur déployé.",
@@ -29,8 +29,8 @@
   "id": "an6-q3",
   "text": "Dans les post_tasks, pourquoi vérifier la santé avant de remettre le serveur dans le répartiteur ?",
   "options": [
-   "Pour qu'un serveur qui ne répond pas ne reçoive jamais de trafic, et que le déploiement s'arrête sur lui",
-   "Pour remplir le cache",
+   "Pour qu'un serveur en panne ne reçoive pas de trafic et arrête le déploiement",
+   "Pour remplir le cache de l'application avant que le répartiteur ne lui envoie des clients",
    "Parce qu'Ansible l'exige",
    "Pour gagner du temps"
   ],
@@ -44,7 +44,7 @@
   "options": [
    "ansible-lint et ansible-playbook --syntax-check, avec des versions épinglées",
    "ansible-vault view",
-   "Un déploiement en production",
+   "Un déploiement en production à chaque PR, seul test qui prouve que le playbook marche",
    "Aucune"
   ],
   "answer": 0,
@@ -55,10 +55,10 @@
   "id": "an6-q5",
   "text": "Comment se répartissent Terraform et Ansible ?",
   "options": [
-   "Terraform crée et détruit l'infrastructure, Ansible configure l'intérieur des machines ; l'inventaire fait le lien",
+   "Terraform crée l'infrastructure, Ansible configure les machines ; l'inventaire fait le lien",
    "Terraform remplace Ansible",
    "Ils font la même chose",
-   "Ansible crée les réseaux, Terraform installe les paquets"
+   "Ansible crée les réseaux et les machines, Terraform installe ensuite les paquets sur chacune"
   ],
   "answer": 0,
   "explain": "Terraform gère le cycle de vie des ressources cloud ; Ansible installe et configure. Les outputs Terraform ou un inventaire dynamique alimentent Ansible.",

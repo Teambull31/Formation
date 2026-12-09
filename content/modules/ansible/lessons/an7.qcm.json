@@ -6,7 +6,7 @@
    "Le cache des facts est vide",
    "Le serveur est lent",
    "La tâche n'est pas idempotente : elle agit au lieu de décrire un état",
-   "Rien, c'est normal"
+   "Rien d'anormal : une tâche affiche toujours changed quand elle s'exécute sans erreur"
   ],
   "answer": 2,
   "explain": "Un playbook idempotent donne changed=0 au deuxième passage. Une commande qui ajoute ou écrit à chaque fois doit devenir un module à état (copy, lineinfile, template).",
@@ -18,7 +18,7 @@
   "options": [
    "Le serveur est injoignable",
    "nginx n'est pas installé",
-   "Le handler est dans un rôle",
+   "Le handler est dans un rôle, et un play ne voit pas les handlers des rôles",
    "Le notify ne correspond pas exactement au name du handler"
   ],
   "answer": 3,
@@ -30,8 +30,8 @@
   "text": "UNREACHABLE « No route to host » sur un seul hôte. Première vérification ?",
   "options": [
    "Le mot de passe sudo",
-   "L'adresse ansible_host de l'hôte dans l'inventaire, comparée à la source (Terraform, cloud)",
-   "La version de Python du nœud de contrôle",
+   "L'adresse ansible_host dans l'inventaire, comparée à la source (Terraform)",
+   "La version de Python sur l'hôte, car Ansible a besoin de Python pour se connecter",
    "Réinstaller Ansible"
   ],
   "answer": 1,
@@ -56,7 +56,7 @@
   "text": "Un mot de passe a fuité dans un journal de CI. Que faire en premier, une fois no_log ajouté ?",
   "options": [
    "Supprimer le dépôt",
-   "Rien, no_log suffit",
+   "Rien de plus : no_log efface aussi le secret des anciens journaux de la CI",
    "Changer le mot de passe et purger ou restreindre le journal",
    "Désactiver la CI"
   ],

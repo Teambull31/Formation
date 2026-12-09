@@ -5,8 +5,8 @@
   "options": [
    "À comparer avec le dépôt",
    "À redémarrer nginx",
-   "À tester le fichier généré avant de le mettre en place : en cas d'erreur, l'ancien fichier reste",
-   "À vérifier la syntaxe Jinja2"
+   "À tester le fichier généré avant de le poser : en cas d'erreur, l'ancien reste",
+   "À vérifier la syntaxe Jinja2 du modèle avant même de l'envoyer sur chaque serveur"
   ],
   "answer": 2,
   "explain": "%s est remplacé par un fichier temporaire. Si la commande échoue, la tâche échoue et la configuration en place n'est pas touchée.",
@@ -56,9 +56,9 @@
   "text": "À quoi sert until: health.status == 200 avec retries et delay ?",
   "options": [
    "À ignorer les erreurs",
-   "À exécuter en parallèle",
+   "À exécuter la tâche en parallèle sur tous les hôtes, retries à la fois, toutes les delay secondes",
    "À enregistrer un fact",
-   "À répéter la tâche jusqu'à ce que la condition soit vraie, avec un nombre d'essais et une pause"
+   "À relancer la tâche jusqu'à ce que la condition soit vraie, retries fois au plus"
   ],
   "answer": 3,
   "explain": "On attend qu'un service soit prêt sans sleep arbitraire. Si la condition n'est jamais vraie, la tâche échoue après retries essais.",

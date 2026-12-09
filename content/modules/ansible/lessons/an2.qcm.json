@@ -3,7 +3,7 @@
   "id": "an2-q1",
   "text": "Une tâche command: nginx -v affiche changed à chaque lancement. Que faire ?",
   "options": [
-   "La transformer en handler",
+   "La transformer en handler, pour qu'elle ne tourne qu'en cas de changement",
    "Ajouter become: true",
    "Ajouter changed_when: false, car c'est une lecture",
    "La supprimer"
@@ -16,7 +16,7 @@
   "id": "an2-q2",
   "text": "Quand un handler s'exécute-t-il ?",
   "options": [
-   "Après chaque tâche",
+   "Juste après chaque tâche qui l'a notifié, autant de fois qu'il a été notifié",
    "À chaque lancement",
    "Au début du play",
    "Une seule fois à la fin du play, s'il a été notifié par une tâche changed"
@@ -31,7 +31,7 @@
   "options": [
    "Ça fonctionne",
    "Le handler s'exécute deux fois",
-   "Ansible corrige la casse",
+   "Ansible ignore les majuscules et minuscules quand il cherche le handler à lancer",
    "Le play échoue : le nom doit être identique, majuscules comprises"
   ],
   "answer": 3,
@@ -55,8 +55,8 @@
   "id": "an2-q5",
   "text": "Pourquoi écrire mode: \"0644\" entre guillemets ?",
   "options": [
-   "Sans guillemets, YAML peut lire le nombre 644 (ou un octal mal interprété) et donner des droits inattendus",
-   "Parce que mode est une chaîne obligatoire",
+   "Sans guillemets, YAML peut lire un nombre et donner des droits inattendus",
+   "Parce que le module refuse un mode numérique et fait échouer la tâche sans guillemets",
    "Par convention seulement",
    "Pour le chiffrer"
   ],

@@ -31,7 +31,7 @@
   "options": [
    "Pour le chiffrement",
    "Pour éviter que deux rôles utilisant le même nom se marchent dessus",
-   "C'est obligatoire",
+   "C'est obligatoire : ansible-galaxy refuse un rôle dont les variables n'ont pas de préfixe",
    "Pour la vitesse"
   ],
   "answer": 1,
@@ -43,9 +43,9 @@
   "text": "À quoi sert requirements.yml ?",
   "options": [
    "À lister les hôtes",
-   "À lister les paquets apt",
+   "À lister les paquets apt et pip que le playbook doit installer sur chaque serveur",
    "À configurer SSH",
-   "À déclarer, avec leurs versions, les collections et rôles tiers à installer par ansible-galaxy"
+   "À épingler les collections et rôles tiers qu'installe ansible-galaxy"
   ],
   "answer": 3,
   "explain": "ansible-galaxy install -r requirements.yml installe les mêmes versions partout. Sans version, chaque machine peut avoir un comportement différent.",
@@ -57,8 +57,8 @@
   "options": [
    "include_role est obsolète",
    "Aucune",
-   "import_role est résolu au démarrage (statique), include_role à l'exécution (peut être conditionnel ou en boucle)",
-   "import_role ne charge pas les handlers"
+   "import_role est statique (lu au démarrage), include_role dynamique (à l'exécution)",
+   "import_role ne charge ni les handlers ni les defaults du rôle, seulement ses tâches"
   ],
   "answer": 2,
   "explain": "import est statique : tags et when s'appliquent à chaque tâche. include est dynamique : utile dans une boucle ou selon une condition calculée.",
