@@ -29,10 +29,10 @@
   "id": "an4-q3",
   "text": "Pourquoi préfixer les variables du rôle (nginx_port plutôt que port) ?",
   "options": [
-   "Pour le chiffrement",
+   "Pour qu'ansible-vault sache quelles variables chiffrer",
    "Pour éviter que deux rôles utilisant le même nom se marchent dessus",
    "C'est obligatoire : ansible-galaxy refuse un rôle dont les variables n'ont pas de préfixe",
-   "Pour la vitesse"
+   "Pour que le rôle lise ses variables avant celles du playbook"
   ],
   "answer": 1,
   "explain": "Les variables partagent un espace commun. Le préfixe rend chaque rôle indépendant.",
@@ -42,9 +42,9 @@
   "id": "an4-q4",
   "text": "À quoi sert requirements.yml ?",
   "options": [
-   "À lister les hôtes",
+   "À lister les hôtes que le playbook doit configurer",
    "À lister les paquets apt et pip que le playbook doit installer sur chaque serveur",
-   "À configurer SSH",
+   "À déclarer les variables obligatoires du playbook",
    "À épingler les collections et rôles tiers qu'installe ansible-galaxy"
   ],
   "answer": 3,
@@ -55,8 +55,8 @@
   "id": "an4-q5",
   "text": "Différence entre import_role et include_role ?",
   "options": [
-   "include_role est obsolète",
-   "Aucune",
+   "include_role est l'ancien nom de import_role, gardé pour compatibilité",
+   "Aucune, sauf la vitesse : import_role est plus rapide",
    "import_role est statique (lu au démarrage), include_role dynamique (à l'exécution)",
    "import_role ne charge ni les handlers ni les defaults du rôle, seulement ses tâches"
   ],

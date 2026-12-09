@@ -3,8 +3,8 @@
   "id": "an1-q1",
   "text": "Que faut-il installer sur un serveur pour qu'Ansible le gère ?",
   "options": [
-   "Un client Terraform",
-   "Docker",
+   "Un client Ansible léger, installé par ansible-galaxy sur chaque serveur",
+   "Docker, pour exécuter les modules dans un conteneur",
    "Un agent Ansible qui tourne en service et attend les ordres",
    "Rien de spécial : un accès SSH et Python"
   ],
@@ -16,9 +16,9 @@
   "id": "an1-q2",
   "text": "Dans un inventaire INI, que déclare [prod:children] ?",
   "options": [
-   "Un environnement Terraform",
+   "Les groupes dont prod hérite les variables, sans en prendre les hôtes",
    "Un groupe prod qui contient d'autres groupes",
-   "Des variables pour prod",
+   "Des variables communes à tous les hôtes de prod",
    "Des hôtes enfants d'un hôte prod"
   ],
   "answer": 1,
@@ -31,7 +31,7 @@
   "options": [
    "Le module est plus rapide à écrire",
    "Le module ne fait rien si nginx est déjà là : la tâche est idempotente",
-   "shell est interdit",
+   "shell est désactivé par défaut depuis ansible-core 2.15",
    "Le module apt passe par l'API du serveur, sans avoir besoin de SSH ni de Python"
   ],
   "answer": 1,
@@ -42,8 +42,8 @@
   "id": "an1-q4",
   "text": "Que fait ansible all -m ansible.builtin.ping ?",
   "options": [
-   "Redémarre les hôtes",
-   "Teste le DNS",
+   "Vérifie seulement que le port 22 est ouvert, sans se connecter",
+   "Teste la résolution DNS de chaque nom d'hôte de l'inventaire",
    "Envoie un ping ICMP à chaque hôte, comme la commande ping, sans passer par SSH",
    "Vérifie la connexion SSH et la présence de Python sur chaque hôte"
   ],

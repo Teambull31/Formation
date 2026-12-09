@@ -4,9 +4,9 @@
   "text": "Une tâche command: nginx -v affiche changed à chaque lancement. Que faire ?",
   "options": [
    "La transformer en handler, pour qu'elle ne tourne qu'en cas de changement",
-   "Ajouter become: true",
+   "Ajouter become: true : sans root, Ansible ne sait pas lire la version",
    "Ajouter changed_when: false, car c'est une lecture",
-   "La supprimer"
+   "Ajouter ignore_errors: true pour faire taire le statut"
   ],
   "answer": 2,
   "explain": "Une commande est toujours supposée changer quelque chose. changed_when: false déclare qu'elle ne fait que lire ; creates sert pour les commandes qui créent un fichier.",
@@ -17,8 +17,8 @@
   "text": "Quand un handler s'exécute-t-il ?",
   "options": [
    "Juste après chaque tâche qui l'a notifié, autant de fois qu'il a été notifié",
-   "À chaque lancement",
-   "Au début du play",
+   "À chaque lancement du playbook, même sans notification",
+   "Au début du play suivant, pour appliquer la configuration",
    "Une seule fois à la fin du play, s'il a été notifié par une tâche changed"
   ],
   "answer": 3,
@@ -29,8 +29,8 @@
   "id": "an2-q3",
   "text": "notify: recharger nginx et un handler nommé Recharger nginx. Que se passe-t-il ?",
   "options": [
-   "Ça fonctionne",
-   "Le handler s'exécute deux fois",
+   "Ça fonctionne : notify accepte aussi le nom en minuscules",
+   "Le handler est ignoré sans erreur, et nginx n'est pas rechargé",
    "Ansible ignore les majuscules et minuscules quand il cherche le handler à lancer",
    "Le play échoue : le nom doit être identique, majuscules comprises"
   ],
@@ -43,9 +43,9 @@
   "text": "Une variable est définie dans group_vars/web.yml et passée par -e. Quelle valeur gagne ?",
   "options": [
    "-e, qui a la priorité la plus haute",
-   "La première lue",
-   "group_vars",
-   "Aucune, erreur"
+   "La première lue, ici group_vars, chargée avant la ligne de commande",
+   "group_vars, car un fichier versionné l'emporte sur -e",
+   "Aucune : Ansible refuse une variable définie à deux endroits"
   ],
   "answer": 0,
   "explain": "Les extra-vars (-e) écrasent tout. group_vars et host_vars sont l'endroit normal des valeurs ; -e sert aux exceptions.",
@@ -57,8 +57,8 @@
   "options": [
    "Sans guillemets, YAML peut lire un nombre et donner des droits inattendus",
    "Parce que le module refuse un mode numérique et fait échouer la tâche sans guillemets",
-   "Par convention seulement",
-   "Pour le chiffrer"
+   "Par convention : YAML lit 0644 et \"0644\" exactement pareil",
+   "Pour que le mode soit appliqué même si le fichier existe déjà"
   ],
   "answer": 0,
   "explain": "Les guillemets garantissent qu'Ansible reçoit la chaîne octale exacte. ansible-lint signale les modes non protégés.",

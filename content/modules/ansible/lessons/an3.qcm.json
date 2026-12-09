@@ -3,8 +3,8 @@
   "id": "an3-q1",
   "text": "À quoi sert validate: nginx -t -c %s sur une tâche template ?",
   "options": [
-   "À comparer avec le dépôt",
-   "À redémarrer nginx",
+   "À comparer le fichier avec la version du dépôt Git avant de l'écrire",
+   "À recharger nginx seulement si le fichier a changé",
    "À tester le fichier généré avant de le poser : en cas d'erreur, l'ancien reste",
    "À vérifier la syntaxe Jinja2 du modèle avant même de l'envoyer sur chaque serveur"
   ],
@@ -30,9 +30,9 @@
   "text": "Pour installer dix paquets avec apt, quelle forme préférer ?",
   "options": [
    "name: \"{{ base_packages }}\" : une seule transaction apt",
-   "Dix tâches",
+   "Dix tâches, une par paquet, pour voir laquelle échoue",
    "loop: avec un paquet par tour",
-   "shell: apt-get install"
+   "shell: apt-get install -y, plus rapide que le module"
   ],
   "answer": 0,
   "explain": "apt accepte une liste : une seule résolution de dépendances, bien plus rapide qu'une boucle.",
@@ -55,9 +55,9 @@
   "id": "an3-q5",
   "text": "À quoi sert until: health.status == 200 avec retries et delay ?",
   "options": [
-   "À ignorer les erreurs",
+   "À lancer la tâche une fois, puis attendre delay secondes avant la suivante",
    "À exécuter la tâche en parallèle sur tous les hôtes, retries à la fois, toutes les delay secondes",
-   "À enregistrer un fact",
+   "À enregistrer health comme fact pour les autres hôtes",
    "À relancer la tâche jusqu'à ce que la condition soit vraie, retries fois au plus"
   ],
   "answer": 3,
