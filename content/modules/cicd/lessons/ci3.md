@@ -16,7 +16,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: echo "Déploie ${{ github.event.pull_request.title }}"   # ✗ injection
       - run: ./deploy.sh tok_9f8e7d6c                               # ✗ secret en clair
       - uses: acme/deploy-action@main                               # ✗ branche mobile
@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Annoncer
         env:                                         # ← env appartient à l'étape : clé sœur de run
@@ -101,9 +101,11 @@ Ce déclencheur lance le workflow du dépôt de base avec accès aux secrets, su
 
 !!Ne combinez jamais pull_request_target avec l'exécution du code d'un fork!!
 
+Depuis sa version 7, `actions/checkout` refuse par défaut de récupérer le code d'un fork quand le workflow vient de `pull_request_target` ou de `workflow_run` ; l'option `allow-unsafe-pr-checkout: true` lève ce garde-fou. Il ne remplace pas la règle : une ancienne version de l'action, ou un `git fetch` écrit à la main, passe outre.
+
 ## Les actions tierces
 
-Une action `acme/deploy-action@main` suit une branche : son auteur peut y publier du nouveau code que vous exécuterez sans l'avoir relu. Un **SHA de commit** complet (40 caractères) est immuable. Les actions officielles `actions/*` peuvent rester sur une version `@v4`.
+Une action `acme/deploy-action@main` suit une branche : son auteur peut y publier du nouveau code que vous exécuterez sans l'avoir relu. Un **SHA de commit** complet (40 caractères) est immuable. Les actions officielles `actions/*` peuvent rester sur leur version majeure (`@v7` pour checkout).
 
 Pour trouver le SHA : sur la page GitHub de l'action, ouvrez **Releases**, choisissez la version, puis cliquez sur le commit. Copiez les 40 caractères, et laissez un commentaire avec la version lisible :
 

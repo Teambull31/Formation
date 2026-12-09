@@ -28,8 +28,8 @@ jobs:
       matrix:                 # niveau 3 : enfant de strategy
         python-version: ["3.11", "3.12"]   # une liste = un job par valeur
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}   # lit la valeur du job courant
           cache: pip                                     # même bloc with : paramètre de setup-python
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python -m compileall -q .
 ```
 
@@ -61,13 +61,13 @@ Sans **cache**, chaque exécution retélécharge toutes les dépendances. Avec `
 
 ```yaml
 # FAUX : cache est une clé de l'étape, pas un paramètre de l'action
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         cache: pip
         with:
           python-version: "3.12"
 
 # JUSTE : cache est dans with, à côté de python-version
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -87,7 +87,7 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]   # nom de variable libre
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}   # ← on relit la variable ici
           cache: pip

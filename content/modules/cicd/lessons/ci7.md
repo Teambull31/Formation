@@ -55,7 +55,7 @@ on:
 
 ```yaml
 # FAUX : requirements.txt n'existe plus, hashFiles renvoie une chaîne vide
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: pip-${{ hashFiles('requirements.txt') }}

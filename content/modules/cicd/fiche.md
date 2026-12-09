@@ -28,8 +28,8 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python -m build
 ```
 
@@ -56,7 +56,7 @@ jobs:
 
 ## Vitesse
 
-- `cache: pip` (ou `npm`, `gradle`) dans `setup-*`, ou `actions/cache@v4` avec une clé sur le fichier de verrou.
+- `cache: pip` (ou `npm`, `gradle`) dans `setup-*`, ou `actions/cache@v6` avec une clé sur le fichier de verrou.
 - Matrice pour tester plusieurs versions en parallèle.
 - `concurrency` + `cancel-in-progress: true` en CI : le nouveau run annule l'ancien.
 - `timeout-minutes` sur chaque job : un job bloqué consomme 6 h par défaut.
@@ -65,7 +65,7 @@ jobs:
 
 - Entre étapes : `echo "cle=valeur" >> "$GITHUB_OUTPUT"`, lu par `steps.<id>.outputs.cle`.
 - Entre jobs : `outputs:` du job, lu par `needs.<job>.outputs.cle` (le job doit être dans `needs`).
-- Fichiers entre jobs : `actions/upload-artifact@v4` puis `actions/download-artifact@v4`, même `name`, `retention-days` courte.
+- Fichiers entre jobs : `actions/upload-artifact@v7` puis `actions/download-artifact@v8`, même `name`, `retention-days` courte.
 - Variable pour les étapes suivantes : `echo "NOM=valeur" >> "$GITHUB_ENV"`.
 
 ## Réutiliser

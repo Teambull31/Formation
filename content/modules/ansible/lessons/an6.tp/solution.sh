@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: pip install ansible-core==2.17.5 ansible-lint==24.9.2
       - run: ansible-lint
       - run: ansible-playbook -i inventory.ini deploy.yml --syntax-check

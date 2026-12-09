@@ -20,9 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: pip install build && python -m build      # produit dist/*.whl et dist/*.tar.gz
-      - uses: actions/upload-artifact@v4               # ← DERNIÈRE étape : après la production des fichiers
+      - uses: actions/upload-artifact@v7               # ← DERNIÈRE étape : après la production des fichiers
         with:
           name: dist                                   # ← l'étiquette, à réutiliser à l'identique
           path: dist/
@@ -36,7 +36,7 @@ jobs:
       contents: write             # créer la release écrit dans le dépôt
       id-token: write             # demander un jeton OIDC
     steps:
-      - uses: actions/download-artifact@v4             # ← PREMIÈRE étape : on récupère avant d'utiliser
+      - uses: actions/download-artifact@v8             # ← PREMIÈRE étape : on récupère avant d'utiliser
         with:
           name: dist                                   # même nom que l'upload
           path: dist/
@@ -116,7 +116,7 @@ Pour aller plus loin, les projets sérieux signent leurs artefacts (Sigstore, `c
 
 1. Sous `on:`, remplacez le déclencheur par `push:` avec `tags: ["v*"]`.
 2. Au niveau 0, remplacez `permissions: write-all` par `permissions:` / `contents: read`.
-3. Dans `build`, ajoutez en dernière étape `actions/upload-artifact@v4` avec `name: dist`, `path: dist/` et `retention-days: 7`.
+3. Dans `build`, ajoutez en dernière étape `actions/upload-artifact@v7` avec `name: dist`, `path: dist/` et `retention-days: 7`.
 4. Dans `publish`, ajoutez `needs: build`, puis le bloc `permissions:` du job avec `contents: write` et `id-token: write`.
 5. En première étape de `publish`, téléchargez l'artefact avec le même `name: dist`.
 6. Dans l'étape `configure-aws-credentials`, supprimez les deux lignes de clés et ajoutez `role-to-assume:`. Vérifiez que l'action est épinglée sur un SHA de 40 caractères.

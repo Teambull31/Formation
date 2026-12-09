@@ -96,11 +96,11 @@ def check_ci1() -> None:
     need(ro.startswith("ubuntu-"), "runs-on doit désigner une machine Linux, par exemple ubuntu-latest")
     steps = steps_of(job)
     names = [action_name(uses_of(s)) for s in steps]
-    need("actions/checkout" in names, "ajoutez l'étape actions/checkout@v4 : sans elle le code du dépôt n'est pas présent")
+    need("actions/checkout" in names, "ajoutez l'étape actions/checkout@v7 : sans elle le code du dépôt n'est pas présent")
     need(names.index("actions/checkout") == min(i for i, s in enumerate(steps) if s), "actions/checkout doit être la première étape")
     need(re.fullmatch(r"actions/checkout@v\d+", uses_of(steps[names.index("actions/checkout")])),
-         "épinglez la version : actions/checkout@v4")
-    need("actions/setup-python" in names, "ajoutez actions/setup-python@v5 pour choisir la version de Python")
+         "épinglez la version : actions/checkout@v7")
+    need("actions/setup-python" in names, "ajoutez actions/setup-python@v7 pour choisir la version de Python")
     sp = steps[names.index("actions/setup-python")]
     need(isinstance(sp.get("with"), dict) and sp["with"].get("python-version"), "setup-python a besoin de with: python-version: \"3.12\"")
     runs = [str(s.get("run", "")) for s in steps]
@@ -144,7 +144,7 @@ def check_ci2() -> None:
     for jid, s in all_steps(doc):
         u = uses_of(s)
         if u:
-            need("@" in u, f"l'action {u} n'a pas de version : ajoutez @v4 (ou un SHA)")
+            need("@" in u, f"l'action {u} n'a pas de version : ajoutez sa version majeure (@vN) ou un SHA")
             need(u.split("@", 1)[1].lower() not in FLOATING, f"l'action {u} suit une branche mobile : épinglez une version")
     check_ci1_steps(doc)
 
@@ -231,7 +231,7 @@ def check_ci4() -> None:
         if "run" in st:
             need(st.get("shell"), "action.yml : chaque étape run: d'une action composite doit déclarer shell: bash")
     sp = [x for x in steps if action_name(uses_of(x)) == "actions/setup-python"]
-    need(sp, "action.yml : appelez actions/setup-python@v5")
+    need(sp, "action.yml : appelez actions/setup-python@v7")
     w = sp[0].get("with") or {}
     need("inputs.python-version" in str(w.get("python-version", "")), "action.yml : setup-python doit lire ${{ inputs.python-version }}")
     need(str(w.get("cache", "")) == "pip", "action.yml : gardez cache: pip")
@@ -342,7 +342,7 @@ def check_ci6(name: str = "release.yml") -> None:
     need("build" in jobs and "publish" in jobs, f"{name} : deux jobs, build puis publish")
     build, pub = jobs["build"], jobs["publish"]
     up = [x for x in steps_of(build) if action_name(uses_of(x)) == "actions/upload-artifact"]
-    need(up, f"{name} : build téléverse dist/ avec actions/upload-artifact@v4")
+    need(up, f"{name} : build téléverse dist/ avec actions/upload-artifact@v7")
     uw = up[0].get("with") or {}
     need(uw.get("name") and uw.get("path"), f"{name} : upload-artifact a besoin de name et path")
     rd = uw.get("retention-days")
@@ -350,7 +350,7 @@ def check_ci6(name: str = "release.yml") -> None:
     need("build" in as_list(pub.get("needs")), f"{name} : publish attend build (needs: build)")
     down = [x for x in steps_of(pub) if action_name(uses_of(x)) == "actions/download-artifact"]
     need(down and (down[0].get("with") or {}).get("name") == uw["name"],
-         f"{name} : publish télécharge l'artefact avec actions/download-artifact@v4 et le même name")
+         f"{name} : publish télécharge l'artefact avec actions/download-artifact@v8 et le même name")
     jp = pub.get("permissions")
     need(isinstance(jp, dict) and jp.get("contents") == "write" and jp.get("id-token") == "write",
          f"{name} : le job publish reçoit contents: write et id-token: write")

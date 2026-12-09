@@ -1,4 +1,4 @@
-Run actions/setup-python@v5
+Run actions/setup-python@v7
   with:
     python-version: 3.1
     check-latest: false

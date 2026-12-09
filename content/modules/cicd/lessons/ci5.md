@@ -29,7 +29,7 @@ jobs:
     outputs:                       # ← niveau du job : ce que build publie pour les autres
       version: ${{ steps.meta.outputs.version }}   # lit l'output de l'étape « meta »
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: meta                   # ← l'id permet de relire l'étape plus haut
         run: echo "version=1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 

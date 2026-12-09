@@ -39,7 +39,7 @@ inputs:                          # niveau 0 : ce que l'appelant doit fournir
 runs:                            # niveau 0 : comment l'action s'exécute
   using: composite               # niveau 1 : « composite » = une suite d'étapes
   steps:                         # niveau 1 : à côté de using, PAS sous lui
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}   # lit l'entrée déclarée en haut
         cache: pip
@@ -67,7 +67,7 @@ jobs:
     runs-on: ubuntu-latest       # ← le workflow réutilisable choisit SA machine
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4          # ← AVANT l'action locale : il apporte ses fichiers
+      - uses: actions/checkout@v7          # ← AVANT l'action locale : il apporte ses fichiers
       - uses: ./.github/actions/setup      # chemin relatif à la racine du dépôt
         with:
           python-version: ${{ inputs.python-version }}   # on relaie l'entrée à l'action
@@ -142,7 +142,7 @@ Depuis un autre dépôt, on référence `organisation/depot/.github/workflows/te
 ## Pas à pas : factoriser un job dupliqué
 
 1. Créez le dossier `.github/actions/setup/` et, dedans, `action.yml` : `name`, `inputs.python-version.required: true`, puis `runs:` avec `using: composite` et `steps:` au même niveau.
-2. Dans ses étapes : `actions/setup-python@v5` avec `cache: pip`, puis `run: pip install -r requirements.txt` suivi de `shell: bash` aligné sur `run`.
+2. Dans ses étapes : `actions/setup-python@v7` avec `cache: pip`, puis `run: pip install -r requirements.txt` suivi de `shell: bash` aligné sur `run`.
 3. Créez `.github/workflows/reusable-test.yml` avec `on: workflow_call:` et, dessous, l'entrée `python-version` (`type: string`, `required: true`).
 4. Ajoutez le job `test` : `runs-on`, `timeout-minutes`, puis les étapes checkout, `./.github/actions/setup` (avec `python-version: ${{ inputs.python-version }}`) et `pytest -q`.
 5. Dans `ci.yml`, supprimez les deux jobs dupliqués. Écrivez un seul job `test` avec la matrice, `uses: ./.github/workflows/reusable-test.yml` et `with:` au niveau du job.

@@ -46,7 +46,7 @@ MUT = [
     ("ci4", ".github/actions/setup/action.yml", "using: composite", "using: node20", "composite"),
     ("ci4", ".github/workflows/reusable-test.yml", "  workflow_call:", "  push:\n  workflow_call:", "que workflow_call"),
     ("ci4", ".github/workflows/reusable-test.yml", "        required: true\n", "", "required: true"),
-    ("ci4", ".github/workflows/reusable-test.yml", "      - uses: actions/checkout@v4\n      - uses: ./.github/actions/setup",
+    ("ci4", ".github/workflows/reusable-test.yml", "      - uses: actions/checkout@v7\n      - uses: ./.github/actions/setup",
      "      - uses: ./.github/actions/setup", "checkout"),
     ("ci4", ".github/workflows/ci.yml", "    uses: ./.github/workflows/reusable-test.yml\n",
      "    uses: ./.github/workflows/reusable-test.yml\n    runs-on: ubuntu-latest\n", "ni runs-on"),

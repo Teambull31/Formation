@@ -40,15 +40,15 @@
  },
  {
   "id": "ci1-q4",
-  "text": "Pourquoi écrire uses: actions/checkout@v4 plutôt que uses: actions/checkout@main ?",
+  "text": "Pourquoi écrire uses: actions/checkout@v7 plutôt que uses: actions/checkout@main ?",
   "options": [
-   "Aucune différence : @main et @v4 pointent toujours vers exactement le même code de l'action",
-   "@v4 désigne une version publiée et stable, alors que @main change à chaque commit",
+   "Aucune différence : @main et @v7 pointent toujours vers exactement le même code de l'action",
+   "@v7 désigne une version publiée et stable, alors que @main change à chaque commit",
    "GitHub refuse les actions référencées par une branche comme @main",
-   "Parce que v4 est la seule version de checkout encore publiée"
+   "Parce que v7 est la seule version de checkout encore publiée"
   ],
   "answer": 1,
-  "explain": "@main suit la branche de l'auteur : le code exécuté change sans que votre fichier change. @v4 désigne une version publiée, sans changement cassant (pour figer le code au commit près, on épingle un SHA : leçon ci3). Une action qui avance sans prévenir rend les échecs inexplicables.",
+  "explain": "@main suit la branche de l'auteur : le code exécuté change sans que votre fichier change. @v7 désigne une version publiée, sans changement cassant (pour figer le code au commit près, on épingle un SHA : leçon ci3). Une action qui avance sans prévenir rend les échecs inexplicables.",
   "remedial_lesson_id": "ci1"
  },
  {

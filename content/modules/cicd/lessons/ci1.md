@@ -34,8 +34,8 @@ jobs:                         # niveau 0 : QUOI faire ; contient tous les jobs
   test:                       # niveau 1 : nom du job, choisi par vous
     runs-on: ubuntu-latest    # niveau 2 : propriété du job test
     steps:                    # niveau 2 : propriété du job test, une liste
-      - uses: actions/checkout@v4        # niveau 3 : « - » = un élément de la liste
-      - uses: actions/setup-python@v5    # 2e élément : exécuté après le 1er
+      - uses: actions/checkout@v7        # niveau 3 : « - » = un élément de la liste
+      - uses: actions/setup-python@v7    # 2e élément : exécuté après le 1er
         with:                            # enfant de CETTE étape : ses paramètres
           python-version: "3.12"         # guillemets : sinon 3.10 deviendrait 3.1
       - run: pip install -r requirements.txt   # commande shell
@@ -74,7 +74,7 @@ L'**ordre** des étapes est l'ordre d'exécution. Il suit une logique de dépend
 3. `pip install` : sans dépendances, `pytest` échoue à l'import.
 4. `pytest` : enfin, les tests.
 
-!!Épinglez toujours une version d'action (actions/checkout@v4) : sans elle, vous ne savez pas quel code s'exécute!!
+!!Épinglez toujours une version d'action (actions/checkout@v7) : sans elle, vous ne savez pas quel code s'exécute!!
 
 ## Erreur d'indentation fréquente
 
@@ -82,12 +82,12 @@ YAML n'accepte que des **espaces**, jamais de tabulation, et 2 espaces par nivea
 
 ```yaml
 # FAUX : with est au niveau du tiret, YAML le rattache à la liste, pas à l'étape
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
       with:
         python-version: "3.12"
 
 # JUSTE : with est aligné sur « uses », il appartient à la même étape
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 ```

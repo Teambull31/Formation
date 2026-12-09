@@ -1,4 +1,4 @@
-Run actions/cache@v4
+Run actions/cache@v6
   with:
     path: ~/.cache/pip
     key: pip-Linux-

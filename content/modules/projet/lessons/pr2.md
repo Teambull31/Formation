@@ -67,7 +67,7 @@ jobs:
       contents: read                       #   à répéter : le bloc du job remplace tout
       packages: write                      #   le droit de pousser sur ghcr.io
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
         env:
           GH_TOKEN: ${{ github.token }}    # le jeton passe par env, jamais dans le texte du run

@@ -419,7 +419,7 @@ def check_an6() -> None:
         need(isinstance(job, dict) and isinstance(job.get("timeout-minutes"), int) and 0 < job["timeout-minutes"] <= 30,
              f"workflow : timeout-minutes (30 au plus) sur le job {jid}")
         steps = [x for x in job.get("steps") or [] if isinstance(x, dict)]
-        need(steps and str(steps[0].get("uses", "")).startswith("actions/checkout@v"), f"workflow : le job {jid} commence par actions/checkout@v4")
+        need(steps and str(steps[0].get("uses", "")).startswith("actions/checkout@v"), f"workflow : le job {jid} commence par actions/checkout@v7")
         runs += [str(x.get("run", "")) for x in steps]
     all_runs = "\n".join(runs)
     for tool in ("ansible-core", "ansible-lint"):
