@@ -142,9 +142,8 @@ def check_answer_positions(mod_dir: Path) -> list[str]:
     return [f"{mod_dir.name}: {pos.count(top)}/{len(pos)} bonnes réponses en position {top}"]
 
 
-# bonne réponse = option la plus longue : 82 % en cicd avant reprise (17 % après), 25 % au hasard. Modules à reprendre
-# (allonger des distracteurs sans les rendre justes) ; on en retire un dès qu'il passe sous 40 %.
-LENGTH_TODO = {"linux", "secu"}
+# bonne réponse = option la plus longue : 82 % en cicd avant reprise (17 % après), 25 % au hasard. Tous les modules
+# repris en décembre 2026 (allonger des distracteurs sans les rendre justes) : 20 % au plus.
 
 
 def check_answer_length(mod_dir: Path) -> list[str]:
@@ -219,8 +218,6 @@ def test_answer_positions_spread(mod_dir):
 
 @pytest.mark.parametrize("mod_dir", _module_dirs(), ids=lambda p: p.name)
 def test_answer_not_the_longest(mod_dir):
-    if mod_dir.name in LENGTH_TODO:
-        pytest.skip("distracteurs à reprendre (LENGTH_TODO)")
     assert check_answer_length(mod_dir) == []
 
 

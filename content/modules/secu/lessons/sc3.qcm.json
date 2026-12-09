@@ -3,9 +3,9 @@
   "id": "sc3-q1",
   "text": "Pourquoi ne faut-il jamais stocker les mots de passe en clair ?",
   "options": [
-   "Parce que cela ralentit les connexions",
+   "Parce que comparer des mots de passe en clair ralentit les connexions quand il y a beaucoup de comptes",
    "Parce que les mots de passe doivent être courts",
-   "Parce que si la base fuit, tous les mots de passe sont immédiatement utilisables, aussi sur d'autres sites",
+   "Parce qu'une fuite les rend utilisables tout de suite, et sur d'autres sites",
    "Parce que la base ne peut pas contenir de texte"
   ],
   "answer": 2,
@@ -18,7 +18,7 @@
   "options": [
    "Ils ne fonctionnent qu'avec des mots de passe numériques",
    "Ils sont trop rapides : un attaquant teste des milliards de candidats par seconde",
-   "Ils produisent des empreintes trop longues",
+   "Ils produisent des empreintes trop longues pour tenir dans une colonne de base de données",
    "Ils sont interdits par Python"
   ],
   "answer": 1,
@@ -30,9 +30,9 @@
   "text": "À quoi sert le sel ?",
   "options": [
    "À rallonger le mot de passe pour l'utilisateur",
-   "À rendre le hachage réversible en cas d'oubli",
+   "À rendre le hachage réversible, pour renvoyer son mot de passe à un utilisateur qui l'a oublié",
    "À chiffrer la base de données",
-   "À donner une empreinte différente à deux comptes qui ont le même mot de passe, et à rendre inutiles les tables précalculées"
+   "À donner deux empreintes différentes à deux comptes qui ont le même mot de passe"
   ],
   "answer": 3,
   "explain": "Le sel est une valeur aléatoire propre à chaque compte, stockée à côté de l'empreinte. Il ne chiffre rien, n'est pas secret et ne rend rien réversible : il oblige l'attaquant à attaquer chaque compte séparément.",
@@ -42,9 +42,9 @@
   "id": "sc3-q4",
   "text": "Pourquoi comparer deux empreintes avec hmac.compare_digest plutôt qu'avec == ?",
   "options": [
-   "Parce que compare_digest est plus rapide",
+   "Parce que compare_digest est plus rapide : il compare les octets par blocs au lieu d'un par un",
    "Parce que == ne marche pas sur des octets",
-   "Parce que le temps de réponse de == dépend du premier octet différent, ce qui renseigne un attaquant",
+   "Parce que la durée de == révèle à quel octet les empreintes diffèrent",
    "Parce que == modifie les valeurs comparées"
   ],
   "answer": 2,
@@ -58,7 +58,7 @@
    "Renvoyer une valeur par défaut connue pour que l'application démarre",
    "Lire la clé dans le code source",
    "Lever une exception : il vaut mieux refuser de démarrer que tourner avec une clé publique",
-   "Générer une clé aléatoire différente à chaque appel"
+   "Générer une clé aléatoire différente à chaque appel, impossible à deviner pour un attaquant"
   ],
   "answer": 2,
   "explain": "Une valeur par défaut connue de tous annule le secret et passe en production sans que personne ne s'en aperçoive. Un échec explicite se voit immédiatement. Une clé aléatoire à chaque appel casserait les sessions.",

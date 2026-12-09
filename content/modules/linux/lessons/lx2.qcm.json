@@ -19,7 +19,7 @@
    "Parce que sort convertit les lignes en nombres",
    "Parce que sort supprime les doublons à la place de uniq",
    "Parce que uniq ne compte que les lignes identiques consécutives",
-   "Parce que uniq refuse de lire un fichier non trié"
+   "Parce que uniq refuse de lire un fichier non trié et s'arrête avec une erreur"
   ],
   "answer": 2,
   "explain": "uniq -c compare chaque ligne à la précédente. Sans tri, deux occurrences éloignées sont comptées séparément. Le tri les rend voisines. Il ne s'agit pas d'une obligation du programme, mais de la façon dont il compte.",
@@ -31,7 +31,7 @@
   "options": [
    "Il supprime la première ligne du fichier",
    "Il affiche la première colonne de chaque ligne, ici l'adresse IP",
-   "Il affiche le premier mot de la dernière ligne",
+   "Il affiche le premier mot de la dernière ligne, c'est-à-dire la requête la plus récente",
    "Il compte les lignes du fichier"
   ],
   "answer": 1,
@@ -42,7 +42,7 @@
   "id": "lx2-q4",
   "text": "Quel est le but du second sort -rn dans sort | uniq -c | sort -rn ?",
   "options": [
-   "Classer les adresses par ordre alphabétique inverse",
+   "Classer les adresses par ordre alphabétique inverse, de z à a puis de 9 à 0",
    "Supprimer les lignes en double",
    "Convertir les nombres en texte",
    "Classer les lignes par nombre d'occurrences décroissant"

@@ -30,9 +30,9 @@
   "text": "Pourquoi les guillemets doivent-ils aussi être échappés ?",
   "options": [
    "Parce qu'ils ralentissent le rendu de la page",
-   "Parce qu'une valeur placée dans un attribut peut en sortir avec un guillemet et ajouter un gestionnaire d'événement",
+   "Parce qu'un guillemet fait sortir la valeur de son attribut et en ajoute un autre",
    "Parce qu'ils sont interdits en HTML",
-   "Parce que les navigateurs les suppriment"
+   "Parce que les navigateurs les suppriment du texte affiché, et le commentaire devient illisible"
   ],
   "answer": 1,
   "explain": "Dans value=\"...\", un guillemet dans la donnée ferme l'attribut : ce qui suit devient un nouvel attribut, par exemple onmouseover. Échapper les guillemets referme cette porte. Ils ne sont pas interdits, juste à neutraliser.",
@@ -42,7 +42,7 @@
   "id": "sc2-q4",
   "text": "Pourquoi path.startswith(base) ne suffit-il pas pour contrôler un chemin ?",
   "options": [
-   "Parce que startswith est sensible à la casse sous Linux",
+   "Parce que startswith est sensible à la casse, alors que les chemins Linux ne le sont pas",
    "Parce que Python refuse les chemins absolus",
    "Parce que /uploads2/x commence par /uploads sans être dans le dossier /uploads",
    "Parce que startswith ne fonctionne pas sur les chemins"
@@ -55,9 +55,9 @@
   "id": "sc2-q5",
   "text": "Quelle est la bonne méthode contre ../ dans un nom de fichier reçu ?",
   "options": [
-   "Résoudre le chemin réel avec realpath puis vérifier qu'il reste dans le dossier autorisé",
+   "Résoudre le chemin avec realpath, puis vérifier qu'il reste dans le dossier",
    "Refuser les noms plus longs que 20 caractères",
-   "Retirer les occurrences de ../ dans le nom",
+   "Retirer toutes les occurrences de ../ dans le nom avant de l'ouvrir, avec replace()",
    "Convertir le nom en minuscules"
   ],
   "answer": 0,

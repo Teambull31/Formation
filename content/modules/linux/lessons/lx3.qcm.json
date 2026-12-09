@@ -18,7 +18,7 @@
   "options": [
    "Il impose les clés SSH, que l'on ne peut pas deviner par essais successifs",
    "Il accélère la connexion",
-   "Il chiffre mieux les mots de passe",
+   "Il chiffre mieux les mots de passe pendant l'échange, qui ne circulent plus en clair",
    "Il autorise tous les comptes à se connecter"
   ],
   "answer": 0,
@@ -43,8 +43,8 @@
   "text": "Pourquoi le port 5432 d'une base PostgreSQL ne doit-il pas être ouvert à Internet ?",
   "options": [
    "Parce que PostgreSQL ne fonctionne pas sur Internet",
-   "Parce que cela empêche la sauvegarde de la base",
-   "Parce que n'importe qui pourrait tenter de s'y connecter et deviner les mots de passe ; seuls les services de la machine ont besoin d'y accéder",
+   "Parce qu'un port ouvert empêche pg_dump de sauvegarder la base pendant qu'elle sert des clients",
+   "Parce que n'importe qui pourrait s'y connecter et deviner les mots de passe",
    "Parce que le port 5432 est réservé à SSH"
   ],
   "answer": 2,
@@ -55,7 +55,7 @@
   "id": "lx3-q5",
   "text": "Que permet la règle ct state established,related accept ?",
   "options": [
-   "Elle autorise toutes les nouvelles connexions entrantes",
+   "Elle autorise toutes les nouvelles connexions entrantes, puis les suit jusqu'à leur fin",
    "Elle laisse passer les réponses aux connexions déjà ouvertes par la machine",
    "Elle bloque les connexions déjà établies",
    "Elle ouvre tous les ports de 1 à 1024"

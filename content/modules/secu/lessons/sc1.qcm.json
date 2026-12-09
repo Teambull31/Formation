@@ -6,7 +6,7 @@
    "Parce que le texte venu de l'utilisateur est interprété comme du code SQL",
    "Parce que la requête n'est pas mise en cache",
    "Parce que la concaténation de texte est lente en Python",
-   "Parce que les guillemets simples sont interdits en SQL"
+   "Parce que les guillemets simples sont interdits en SQL et font échouer la requête"
   ],
   "answer": 0,
   "explain": "La donnée est collée dans la requête avant son analyse : un nom contenant des guillemets et du SQL modifie la requête elle-même. La lenteur ou le cache n'ont rien à voir avec la faille.",
@@ -17,7 +17,7 @@
   "text": "Quelle est la parade la plus fiable contre l'injection SQL ?",
   "options": [
    "Les paramètres liés : la requête avec des ?, les valeurs transmises à part",
-   "Retirer toutes les apostrophes de la saisie",
+   "Retirer toutes les apostrophes et points-virgules de la saisie avant de construire la requête",
    "Mettre la saisie en majuscules avant de l'insérer",
    "Interdire les caractères spéciaux dans tous les formulaires"
   ],
@@ -43,7 +43,7 @@
   "text": "Un site refuse le nom O'Brien parce qu'il contient une apostrophe. Quel est le vrai problème ?",
   "options": [
    "Les apostrophes ne sont pas permises dans les noms propres",
-   "La base de données ne sait pas stocker les apostrophes",
+   "La base de données ne sait pas stocker les apostrophes : il faut les retirer avant l'insertion",
    "Le nom est invalide et doit être refusé",
    "La requête est construite par concaténation au lieu d'utiliser des paramètres liés"
   ],
@@ -55,7 +55,7 @@
   "id": "sc1-q5",
   "text": "Pourquoi le compte de base de données de l'application doit-il avoir peu de droits ?",
   "options": [
-   "Pour que les requêtes s'exécutent plus vite",
+   "Pour que les requêtes s'exécutent plus vite, le moteur vérifiant moins de permissions",
    "Pour réduire les dégâts d'une injection qui réussirait malgré tout",
    "Parce que les comptes puissants sont désactivés par défaut",
    "Pour empêcher les sauvegardes"

@@ -30,8 +30,8 @@
   "text": "Pourquoi un script de déploiement ne doit-il pas être modifiable par les autres comptes ?",
   "options": [
    "Parce que cela ralentit son exécution",
-   "Parce que Linux refuse d'exécuter un script modifiable par d'autres",
-   "Parce qu'un autre compte pourrait y ajouter une commande exécutée avec les droits de celui qui le lance",
+   "Parce que Linux refuse d'exécuter un script que d'autres comptes peuvent modifier : il s'arrête",
+   "Parce qu'un autre compte pourrait y glisser une commande lancée avec vos droits",
    "Parce que le script perdrait son bit d'exécution automatiquement"
   ],
   "answer": 2,
@@ -57,7 +57,7 @@
   "options": [
    "Si l'application est compromise, l'attaquant obtient tous les droits de la machine",
    "Root est plus lent que les comptes ordinaires",
-   "Root ne peut pas ouvrir les ports supérieurs à 1024",
+   "Root ne peut pas ouvrir les ports supérieurs à 1024, réservés aux comptes ordinaires",
    "Un compte ordinaire démarre plus vite et utilise moins de mémoire"
   ],
   "answer": 0,
