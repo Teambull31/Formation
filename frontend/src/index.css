@@ -53,7 +53,10 @@ button:disabled { opacity: .5; cursor: default; }
 select, input[type="text"] { font: inherit; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-height: 44px; min-width: 0; }
 
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); display: flex; justify-content: center; padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); z-index: 5; }
-nav.tabs .inner { display: flex; width: 100%; max-width: 480px; }
+/* ≤ 350 px (petit écran, taille d'affichage agrandie) : la barre défile au lieu de couper « Semaine » ;
+   contour de focus dans l'onglet, sinon la zone défilante le rognerait */
+nav.tabs .inner { display: flex; width: 100%; max-width: 480px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs button:focus-visible { outline-offset: -2px; }
 nav.tabs button { flex: 1; background: none; border: 0; padding: 8px 4px; font-family: var(--display); font-size: 12px; font-weight: 600; color: var(--muted); border-radius: 8px; min-height: 44px; }
 nav.tabs button[aria-selected="true"] { color: var(--gold); background: var(--surface-2); }
 
