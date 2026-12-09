@@ -51,6 +51,8 @@ on:
           python-version: "3.10"
 ```
 
+Python 3.10 n'est plus maintenu depuis octobre 2026 et n'est plus préinstallé sur les machines de GitHub : dans un vrai projet, prenez une version maintenue, entre guillemets elle aussi. Le piège vaut pour tout outil : `go-version: 1.20` devient 1.2.
+
 ### Cache : la clé ne change jamais
 
 ```yaml
