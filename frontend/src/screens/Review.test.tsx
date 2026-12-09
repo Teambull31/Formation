@@ -34,8 +34,12 @@ test('liste les questions dues et les 5 boîtes', async () => {
 test('bonne réponse puis fin de séance avec score', async () => {
   vi.mocked(api.answerQcm).mockResolvedValue({ correct: true, explanation: 'Bien vu', remedial_lesson_id: null })
   render(<Review onOpen={() => {}} />)
+  const scroll = vi.fn()
+  Element.prototype.scrollIntoView = scroll // absent de jsdom
   fireEvent.click(await screen.findByText('touch'))
   expect(await screen.findByText(/Correct\. Bien vu/)).toBeTruthy()
+  expect(scroll).toHaveBeenCalledOnce() // « Question suivante » amenée en vue, une fois
+  expect(scroll.mock.contexts[0]).toBe(screen.getByText('Question suivante'))
   expect(screen.queryByText('Ouvrir la mini-leçon')).toBeNull()
   fireEvent.click(screen.getByText('Question suivante'))
   vi.mocked(api.answerQcm).mockResolvedValue({ correct: false, explanation: 'Non', remedial_lesson_id: 'l9' })

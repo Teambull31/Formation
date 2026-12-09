@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { answerQcm, getReviews, type QcmResult, type Reviews } from '../api'
 import { correction, explainLater, optClass } from '../qcm'
 import Confidence, { sureWrongNote } from './Confidence'
@@ -28,6 +28,11 @@ export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonI
       .finally(() => setBusy(false))
   }
   const next = () => { setI(i + 1); setRes(null); setSure(null) }
+  // téléphone : après la réponse, « Question suivante » tombait sous l'écran (mesuré : 70 à 240 px sous les onglets) ;
+  // on l'amène en vue une fois par question, avec la correction juste au-dessus (pas à la 2e mise à jour d'explainLater)
+  const nextRef = useRef<HTMLButtonElement>(null)
+  const answered = !!res
+  useEffect(() => { if (answered) nextRef.current?.scrollIntoView?.({ block: 'nearest' }) }, [answered])
   useEffect(() => {
     // clavier : 1 à 6 répond, Entrée passe à la suivante
     const onKey = (e: KeyboardEvent) => {
@@ -125,7 +130,7 @@ export default function Review({ onOpen, onContinue, limit }: { onOpen: (lessonI
         )}
       </div>
       {aerr && <p className="note" role="alert">{aerr}</p>}
-      {res && <button className="btn" onClick={next}>{i + 1 < qs.length ? 'Question suivante' : 'Terminer'}</button>}
+      {res && <button ref={nextRef} className="btn" onClick={next}>{i + 1 < qs.length ? 'Question suivante' : 'Terminer'}</button>}
       {/* la question d'abord : les boîtes en dessous, pour ne pas la repousser hors de l'écran du téléphone */}
       {boxes}
     </section>
