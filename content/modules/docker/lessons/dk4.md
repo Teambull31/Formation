@@ -30,7 +30,7 @@ Comparer l'intérieur et l'extérieur est le geste clé : si ça répond dedans 
 - **contexte** : `COPY ... not found` alors que le fichier existe. Un motif de `.dockerignore` le retire du contexte.
 - **écoute** : l'application écoute sur `127.0.0.1` dans le conteneur. Il faut `0.0.0.0`.
 - **mémoire** : code 137 et `OOMKilled: true`.
-- **volume** : données perdues après `down` puis `up`. Elles vivaient dans la couche du conteneur.
+- **volume** : données perdues après `down` puis `up`. Sans volume nommé, elles vivaient dans le conteneur, ou dans un volume anonyme que le `up` suivant ne remonte pas.
 - **version** : rien n'a changé chez vous mais tout casse après un `pull`. Une image `latest` a été republiée.
 
 !!docker compose down -v supprime aussi les volumes nommés : sur une base, c'est la perte des données!!
@@ -87,7 +87,9 @@ Le volume apparaît **deux fois**, et les deux sont nécessaires :
 - sous le service `db`, dans `volumes:` (niveau 2) : on **monte** le volume dans le conteneur ;
 - au niveau 0, dans `volumes:` à côté de `services:` : on **déclare** que ce volume nommé existe.
 
-Sans la déclaration du bas, Compose refuse le fichier. Sans le montage, la base écrit dans la couche du conteneur, qui disparaît au `down`.
+Sans la déclaration du bas, Compose refuse le fichier. Sans le montage, la base écrit dans un volume anonyme, que l'image postgres déclare d'elle-même : après `down`, le `up` suivant en crée un neuf, vide, faute de nom stable pour retrouver l'ancien.
+
+Avec postgres 18 et plus, l'image range ses données sous `/var/lib/postgresql` : c'est là qu'il faut monter le volume nommé, le chemin `/var/lib/postgresql/data` ne protège plus la base. Relisez la page de l'image à chaque version majeure.
 
 ## Inspecter sans deviner
 

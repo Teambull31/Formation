@@ -3,9 +3,9 @@
   "id": "dk4-q1",
   "text": "Un conteneur affiche Exited (137). Première hypothèse ?",
   "options": [
-   "Le port est déjà pris",
-   "L'image n'existe pas",
-   "Une erreur de syntaxe Python",
+   "Le port publié est déjà pris sur l'hôte, alors le conteneur s'arrête",
+   "Le healthcheck a échoué trop de fois, alors Docker l'a arrêté",
+   "L'application a levé une exception Python non rattrapée",
    "Il a été tué par SIGKILL, souvent par manque de mémoire (OOMKilled)"
   ],
   "answer": 3,
@@ -16,9 +16,9 @@
   "id": "dk4-q2",
   "text": "curl échoue depuis l'hôte mais fonctionne avec docker exec dans le conteneur. Cause ?",
   "options": [
-   "Le volume est plein",
-   "Le pare-feu de l'hôte",
-   "L'image est trop grosse",
+   "Le port n'est pas déclaré avec EXPOSE dans le Dockerfile",
+   "Le réseau bridge par défaut ne publie pas les ports : il faut un réseau personnalisé",
+   "Le conteneur n'a pas fini de démarrer : il faut attendre son healthcheck",
    "L'application écoute sur 127.0.0.1 dans le conteneur au lieu de 0.0.0.0"
   ],
   "answer": 3,
@@ -29,10 +29,10 @@
   "id": "dk4-q3",
   "text": "COPY requirements.txt échoue avec « not found » alors que le fichier est là. Où regarder ?",
   "options": [
-   "Dans les journaux du conteneur",
+   "Dans docker logs : le conteneur dira pourquoi le fichier manque",
    "Dans .dockerignore : le fichier est exclu du contexte de build",
-   "Dans docker-compose.yml",
-   "Dans le registre"
+   "Dans docker-compose.yml : un volume monté masque le fichier",
+   "Dans les droits du fichier : un chmod 644 le rendra visible au build"
   ],
   "answer": 1,
   "explain": "Le build ne voit que le contexte envoyé au démon. Un motif de .dockerignore trop large retire le fichier.",
@@ -42,23 +42,23 @@
   "id": "dk4-q4",
   "text": "Après docker compose down puis up, la base est vide. Pourquoi ?",
   "options": [
-   "Les données étaient dans la couche du conteneur, supprimée avec lui : il manque un volume",
-   "Postgres efface ses données au démarrage",
-   "Le mot de passe a changé",
-   "Le réseau a été recréé"
+   "Il manque un volume nommé : le up suivant ne retrouve pas le stockage de l'ancien conteneur",
+   "Postgres réinitialise la base à chaque démarrage quand POSTGRES_DB est défini",
+   "Le mot de passe a changé dans .env : Postgres a recréé une base vide",
+   "Le réseau a été recréé : la base a perdu ses connexions et vidé ses tables"
   ],
   "answer": 0,
-  "explain": "La couche inscriptible disparaît avec le conteneur. Un volume nommé sur le dossier de données survit.",
+  "explain": "Sans volume nommé, la base écrit dans le conteneur ou dans un volume anonyme (l'image postgres en déclare un). Après down, up crée un nouveau conteneur et un volume anonyme vide : l'ancien n'a pas de nom stable pour être retrouvé. Un volume nommé sur le dossier de données survit. POSTGRES_DB et le mot de passe ne servent qu'à la création d'une base vide.",
   "remedial_lesson_id": "dk4"
  },
  {
   "id": "dk4-q5",
   "text": "Tout marchait hier, rien n'a changé dans le dépôt, et ce matin le conteneur casse après un pull. Suspect principal ?",
   "options": [
-   "Le noyau Linux",
-   "Le fichier .env",
+   "Le noyau Linux de l'hôte, mis à jour automatiquement cette nuit",
+   "Le fichier .env, relu autrement par la nouvelle version de Compose",
    "Une image en tag flottant (latest) republiée cette nuit",
-   "Le cache de build"
+   "Le cache de build, corrompu pendant la nuit"
   ],
   "answer": 2,
   "explain": "latest pointe vers la dernière publication. Un tag précis ou un digest @sha256 rend le déploiement reproductible.",
