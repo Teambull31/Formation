@@ -31,8 +31,8 @@
   "options": [
    "Un ensemble d'étapes qui s'exécutent sur un même runner",
    "Un fichier YAML complet, rangé dans .github/workflows avec son propre déclencheur",
-   "Un déclencheur d'événement",
-   "Une commande unique du shell"
+   "Un déclencheur d'événement, comme push ou pull_request, qui lance le workflow",
+   "Une commande unique du shell, exécutée dans une étape run: du workflow"
   ],
   "answer": 0,
   "explain": "Un workflow contient des jobs ; un job est une suite d'étapes exécutées sur une même machine. Chaque job démarre sur un runner neuf, ce qui explique que chacun refasse son propre checkout.",
@@ -55,7 +55,7 @@
   "id": "ci1-q5",
   "text": "Un test échoue en CI. Quelle est la bonne réaction ?",
   "options": [
-   "Relancer le workflow jusqu'à ce qu'il passe",
+   "Relancer le workflow jusqu'à ce qu'il passe : un test instable finit par réussir",
    "Reproduire l'échec en local, puis corriger le code ou le test",
    "Retirer pytest du workflow pour que le pipeline redevienne vert",
    "Passer l'étape en continue-on-error"

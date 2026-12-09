@@ -5,7 +5,7 @@
   "options": [
    "Il garde les variables d'environnement d'un job à l'autre",
    "Il met en cache le résultat des tests pour ne relancer que ceux dont le code a changé depuis le dernier run",
-   "Il installe Python en avance sur le runner",
+   "Il garde le runner allumé entre deux exécutions, avec Python et tous les paquets pip déjà installés",
    "Il conserve les paquets téléchargés entre deux exécutions tant que requirements.txt ne change pas"
   ],
   "answer": 3,
@@ -17,7 +17,7 @@
   "text": "Qu'est-ce qu'une matrice de jobs (strategy: matrix) ?",
   "options": [
    "Une liste de secrets utilisés par le workflow",
-   "Un tableau de résultats de tests",
+   "Un tableau de résultats de tests, une ligne par version de Python testée",
    "Une déclaration qui crée un job par valeur, exécutés en parallèle",
    "Un job spécial qui attend la fin de tous les autres pour rassembler leurs résultats"
   ],
@@ -30,9 +30,9 @@
   "text": "À quoi sert needs: test sur le job build ?",
   "options": [
    "À copier les fichiers du job test dans le job build",
-   "À limiter la durée du job test",
+   "À limiter la durée du job test à celle du job build",
    "À faire attendre build jusqu'à la réussite de test",
-   "À exécuter test deux fois"
+   "À exécuter test une seconde fois dans le job build, pour vérifier"
   ],
   "answer": 2,
   "explain": "Sans needs, les jobs partent en parallèle et build s'exécuterait même si test échoue. needs crée la dépendance : build ne démarre qu'après la réussite de test. Il ne transfère pas de fichiers d'un job à l'autre.",
@@ -45,7 +45,7 @@
    "Pour rendre le dépôt privé",
    "Pour empêcher le workflow de lire les secrets du dépôt, qui restent alors réservés aux administrateurs",
    "Pour limiter le jeton à la lecture du dépôt, ce qui réduit les dégâts si une action est compromise",
-   "Pour accélérer le checkout"
+   "Pour accélérer le checkout : en lecture seule, Git ne télécharge pas l'historique complet du dépôt"
   ],
   "answer": 2,
   "explain": "Le jeton GITHUB_TOKEN peut écrire dans le dépôt selon la configuration. En le limitant à la lecture, une action malveillante ne peut plus pousser de code. Les secrets restent lisibles là où le workflow les référence.",
@@ -55,7 +55,7 @@
   "id": "ci2-q5",
   "text": "Quel est l'intérêt de timeout-minutes sur un job ?",
   "options": [
-   "Attendre le job précédent",
+   "Attendre le job précédent pendant ce nombre de minutes avant de démarrer",
    "Changer le fuseau horaire des journaux",
    "Retarder le démarrage du job de quelques minutes, le temps que le runner finisse de s'initialiser",
    "Arrêter un job bloqué avant qu'il ne consomme des minutes sans fin"

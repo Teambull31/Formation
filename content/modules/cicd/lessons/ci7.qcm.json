@@ -4,7 +4,7 @@
   "text": "Un job échoue avec 50 lignes de journal rouge. Par où commencer ?",
   "options": [
    "La première erreur de l'étape en échec, pas la dernière ligne",
-   "Relancer jusqu'à ce que ça passe",
+   "Relancer le job avec les journaux de débogage, sans lire l'erreur d'abord",
    "Relire tout le fichier du workflow de haut en bas avant d'ouvrir le journal",
    "Supprimer le cache et relancer, au cas où il serait corrompu"
   ],

@@ -6,7 +6,7 @@
    "Rien, les jobs partagent le disque",
    "upload-artifact dans le premier, download-artifact avec le même name dans le second",
    "Exporter le chemin de dist/ dans une variable d'environnement que le second job lira au démarrage",
-   "Commiter dist/ dans le dépôt"
+   "Commiter dist/ dans le dépôt depuis le premier job, puis faire un checkout dans le second"
   ],
   "answer": 1,
   "explain": "Chaque job a sa machine. Les artefacts transportent des fichiers entre jobs ; le name doit être identique des deux côtés.",

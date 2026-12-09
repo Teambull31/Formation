@@ -6,7 +6,7 @@
    "Parce que GitHub interdit deux builds dans un workflow",
    "Pour que ce qui part en production soit exactement ce qui a été testé",
    "Parce que la production et la préproduction ne peuvent pas partager le même runner pour construire",
-   "Pour économiser des minutes de CI uniquement"
+   "Uniquement pour économiser des minutes de CI, un build coûtant plus qu'un déploiement"
   ],
   "answer": 1,
   "explain": "Reconstruire peut tirer une autre version d'une dépendance ou d'une image de base. On teste un artefact, on déploie cet artefact.",
@@ -55,7 +55,7 @@
   "id": "ci5-q5",
   "text": "Pourquoi cancel-in-progress: false sur la concurrence d'un déploiement ?",
   "options": [
-   "Pour garder les journaux plus longtemps",
+   "Pour garder les journaux du déploiement précédent plus longtemps, au cas où il faudrait revenir en arrière",
    "Pour ne jamais couper un déploiement au milieu, ce qui laisserait la production dans un état inconnu",
    "Pour que plusieurs déploiements successifs tournent en parallèle au lieu de s'attendre les uns les autres",
    "Parce que true est interdit sur un environnement"

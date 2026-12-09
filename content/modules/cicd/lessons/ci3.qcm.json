@@ -5,7 +5,7 @@
   "options": [
    "Dans le titre de la demande de fusion",
    "Dans le fichier du workflow, en clair, si le dépôt est privé",
-   "Dans le README du dépôt",
+   "Dans le README du dépôt, dans une section réservée aux mainteneurs",
    "Dans les paramètres du dépôt, lue avec ${{ secrets.NOM }}"
   ],
   "answer": 3,
@@ -17,7 +17,7 @@
   "text": "Pourquoi run: echo \"${{ github.event.pull_request.title }}\" est-il dangereux ?",
   "options": [
    "Parce que le titre est trop long pour echo",
-   "Parce que echo est interdit dans les workflows",
+   "Parce que echo écrit le titre dans les journaux publics, où n'importe qui lirait les secrets du dépôt",
    "Parce que le titre est inséré dans le script avant l'exécution : un titre contenant du shell s'exécute",
    "Parce qu'il manque des guillemets simples autour de l'expression : avec eux, le titre serait lu comme du texte"
   ],

@@ -57,7 +57,7 @@
   "options": [
    "inherit ne transmet que les secrets de l'organisation, pas ceux du dépôt",
    "inherit écrit en clair dans les journaux du run la valeur de chaque secret transmis au workflow appelé",
-   "inherit ne fonctionne pas avec les matrices",
+   "inherit ne fonctionne pas avec les matrices : chaque combinaison de la matrice perd ses secrets",
    "inherit transmet tous les secrets du dépôt, y compris ceux dont le workflow n'a pas besoin"
   ],
   "answer": 3,
