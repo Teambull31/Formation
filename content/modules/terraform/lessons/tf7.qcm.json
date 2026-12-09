@@ -4,9 +4,9 @@
   "text": "Le plan affiche « will be destroyed (because local_file.logs is not in configuration) » et une création sous un autre nom. Que faire ?",
   "options": [
    "Ajouter un bloc moved { from = ancien  to = nouveau }",
-   "Supprimer le state",
+   "Supprimer l'ancienne entrée du state avec terraform state rm",
    "Lancer apply, c'est un simple fichier",
-   "Revenir à count"
+   "Lancer terraform refresh pour réaligner les noms"
   ],
   "answer": 0,
   "explain": "Un renommage change l'adresse dans le state. moved dit à Terraform que c'est le même objet : rien n'est détruit.",
@@ -16,8 +16,8 @@
   "id": "tf7-q2",
   "text": "Retirer web-2 d'une liste en count remplace web-3. Pourquoi ?",
   "options": [
-   "Le state est corrompu",
-   "Un bug du provider",
+   "Le state est corrompu : il faut le reconstruire par import",
+   "Le provider recrée tous les fichiers dont le voisin a changé",
    "La liste est triée par Terraform à chaque plan, ce qui mélange les noms",
    "count repère par position : web-3 passe de l'index 2 à 1"
   ],
@@ -32,7 +32,7 @@
    "Ajouter production à la liste sans réfléchir",
    "Corriger la valeur dans le tfvars : la validation fait son travail",
    "Retirer la validation, puisque production est un nom d'environnement tout à fait valable",
-   "Passer -lock=false"
+   "Relancer avec -lock=false : le verrou bloque la validation"
   ],
   "answer": 1,
   "explain": "La validation protège les noms attendus ailleurs (étiquettes, buckets). On corrige l'entrée, pas le garde-fou.",
@@ -43,9 +43,9 @@
   "text": "« Objects have changed outside of Terraform » : un fichier a été supprimé à la main. Que se passe-t-il au prochain apply ?",
   "options": [
    "Terraform retire la ressource du code et du state pour suivre la réalité",
-   "Rien, la dérive est ignorée",
+   "Rien : le state garde la ressource, donc Terraform la croit présente",
    "Terraform recrée l'objet pour revenir à l'état décrit par le code",
-   "Terraform plante"
+   "L'apply échoue : on ne peut pas mettre à jour un objet disparu"
   ],
   "answer": 2,
   "explain": "Le code est la source de vérité. La dérive se corrige dans le code (si elle était voulue) ou par apply (si elle ne l'était pas).",
@@ -56,8 +56,8 @@
   "text": "Le plan de la CI annonce des destructions inattendues. Que faire avant tout ?",
   "options": [
    "Ne pas appliquer, lire le plan ressource par ressource et chercher la cause",
-   "Forcer le déverrouillage du state",
-   "Lancer apply pour voir",
+   "Forcer le déverrouillage du state, puis relancer le plan",
+   "Appliquer avec -target sur les ressources attendues seulement",
    "Supprimer le dossier .terraform et relancer init, pour repartir d'un cache propre"
   ],
   "answer": 0,

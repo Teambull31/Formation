@@ -29,9 +29,9 @@
   "id": "tf5-q3",
   "text": "Pourquoi épingler un module Git avec ?ref=v1.2.0 ?",
   "options": [
-   "Pour accélérer le téléchargement",
+   "Pour que init ne télécharge le module qu'une fois, puis le garde en cache pour toujours",
    "Sans ref, init suit la branche par défaut : le code change sans que vous le sachiez",
-   "Pour éviter le verrou du state",
+   "Pour que Terraform vérifie la signature GPG du module",
    "C'est obligatoire pour une source en HTTPS : sans ref, terraform init refuse de cloner le dépôt"
   ],
   "answer": 1,
@@ -42,9 +42,9 @@
   "id": "tf5-q4",
   "text": "Qu'apporte use_lockfile = true (ou dynamodb_table) dans un backend s3 ?",
   "options": [
-   "La compression",
+   "La compression du state, qui grossit à chaque apply",
    "Le chiffrement du state dans le bucket, avec une clé gérée par le fichier de verrou",
-   "Un state par workspace",
+   "Un state séparé par workspace, créé automatiquement",
    "Un verrou qui empêche deux apply simultanés de corrompre le state"
   ],
   "answer": 3,
@@ -56,7 +56,7 @@
   "text": "Où mettre les identifiants AWS utilisés par le backend ?",
   "options": [
    "Dans l'environnement (variables AWS_*, profil, OIDC en CI), jamais dans le code",
-   "Dans un output sensitive",
+   "Dans une variable sensitive du module racine, passée au backend",
    "Dans access_key et secret_key du bloc backend, le seul endroit que le backend sait lire",
    "Dans un fichier terraform.tfvars versionné"
   ],

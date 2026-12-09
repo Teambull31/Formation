@@ -3,8 +3,8 @@
   "id": "tf6-q1",
   "text": "Vous renommez resource \"local_file\" \"hello\" en \"greeting\". Sans autre changement, que prévoit le plan ?",
   "options": [
-   "Une erreur de syntaxe",
-   "Un import automatique",
+   "Une erreur : l'ancien nom reste dans le state",
+   "Modifier hello sur place, puisque le contenu ne change pas",
    "Détruire hello et créer greeting",
    "Rien, Terraform comprend le renommage"
   ],
@@ -16,10 +16,10 @@
   "id": "tf6-q2",
   "text": "Que fait prevent_destroy = true ?",
   "options": [
-   "Il ignore les changements",
+   "Il ignore les changements faits hors de Terraform sur la ressource",
    "Tout plan qui détruirait la ressource échoue",
    "Il crée la ressource avant de détruire l'ancienne",
-   "Il chiffre la ressource"
+   "Il protège la ressource contre une suppression manuelle dans la console"
   ],
   "answer": 1,
   "explain": "C'est une ceinture de sécurité pour les données. Pour supprimer volontairement, on retire d'abord la ligne, dans une revue.",
@@ -30,9 +30,9 @@
   "text": "Dans un plan, que signifie -/+ ?",
   "options": [
    "Une modification sur place",
-   "Un déplacement",
+   "Un déplacement dans le state, dû à un bloc moved",
    "Un remplacement : destruction puis recréation",
-   "Un import"
+   "Une ressource importée puis modifiée"
   ],
   "answer": 2,
   "explain": "-/+ (ou +/- avec create_before_destroy) est un remplacement. Cherchez « forces replacement » pour savoir quel attribut l'impose.",
@@ -44,7 +44,7 @@
   "options": [
    "plan seulement, jamais d'apply en CI",
    "plan sur chaque pull request, apply après fusion sur main dans un environnement protégé",
-   "apply depuis le poste du développeur",
+   "apply depuis le poste du développeur, puis plan en CI pour vérifier",
    "apply sur chaque pull request, pour tester les changements sur la vraie infrastructure avant fusion"
   ],
   "answer": 1,
@@ -57,8 +57,8 @@
   "options": [
    "La supprimer et la recréer avec Terraform",
    "Un bloc import { to = ...  id = ... } puis plan",
-   "terraform taint",
-   "moved { from = console }"
+   "terraform taint, qui marque la ressource comme gérée",
+   "Un bloc moved depuis la console vers la configuration"
   ],
   "answer": 1,
   "explain": "import rattache l'objet existant au state ; plan -generate-config-out peut même écrire le bloc resource à relire.",
