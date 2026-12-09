@@ -3,7 +3,7 @@
   "id": "k5-q1",
   "text": "Que faut-il, en plus du manifeste Ingress, pour qu'il route du trafic ?",
   "options": [
-   "Un contrôleur d'Ingress installé dans le cluster (ingress-nginx, Traefik)",
+   "Un contrôleur d'Ingress installé dans le cluster (Traefik, par exemple)",
    "Rien, Kubernetes le gère seul",
    "Une NetworkPolicy allow-all",
    "Un Service de type LoadBalancer par application, vers lequel l'Ingress envoie le trafic"

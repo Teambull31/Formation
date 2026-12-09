@@ -52,7 +52,7 @@ kubectl explain deployment.spec.strategy
 
 - Service `ClusterIP` (interne, défaut), `NodePort`, `LoadBalancer` (payant), headless `clusterIP: None`.
 - `port` = port du Service, `targetPort` = port du conteneur.
-- Ingress : `ingressClassName`, `host`, `pathType: Prefix`, `tls.secretName` (cert-manager).
+- Ingress : `ingressClassName`, `host`, `pathType: Prefix`, `tls.secretName` (cert-manager). API gelée : successeur Gateway API (`Gateway`, `HTTPRoute`) ; ingress-nginx retiré le 24 mars 2026.
 - HPA `autoscaling/v2` : CPU en % de `requests.cpu`, besoin de metrics-server.
 - PodDisruptionBudget `policy/v1` : `minAvailable` ou `maxUnavailable`, sélecteur sur les pods.
 - Répartition : `topologySpreadConstraints` ou `podAntiAffinity`.

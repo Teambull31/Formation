@@ -77,7 +77,7 @@ MUT = [
     ("k4", "db.yaml", "postgres:16.4\n          ports", "postgres:latest\n          ports", "latest"),
     ("k5", "web.yaml", "      maxUnavailable: 0\n", "      maxUnavailable: 1\n", "maxUnavailable"),
     ("k5", "web.yaml", "spec:\n  strategy:", "spec:\n  replicas: 3\n  strategy:", "spec.replicas"),
-    ("k5", "web.yaml", "  ingressClassName: nginx\n", "", "ingressClassName"),
+    ("k5", "web.yaml", "  ingressClassName: traefik\n", "", "ingressClassName"),
     ("k5", "web.yaml", "      secretName: web-tls\n", "", "TLS"),
     ("k5", "web.yaml", "              cpu: 100m\n              memory: 128Mi\n            limits",
      "              memory: 128Mi\n            limits", "requests.cpu"),

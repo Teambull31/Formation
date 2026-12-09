@@ -53,7 +53,7 @@ kind: Ingress
 metadata:
   name: web
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   tls:
     - hosts: ["app.example.test"]
       secretName: web-tls
