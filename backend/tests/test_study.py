@@ -174,6 +174,27 @@ def test_exam_draw_grade_and_best(client):
     assert client.get("/api/exam/nope").status_code == 404
 
 
+def test_exam_and_answers_ahead_count_the_day_for_the_streak(client, tmp_path):
+    # réel, le 08/12 : une question révisée d'avance (pas due) ne comptait pas la journée, série retombée à 0
+    def days():
+        with sqlite3.connect(tmp_path / "f.db") as con:
+            return con.execute("SELECT COUNT(*) FROM activity_days").fetchone()[0]
+
+    def reset():
+        with sqlite3.connect(tmp_path / "f.db") as con:
+            con.execute("DELETE FROM activity_days")
+
+    assert days() == 0
+    assert client.post("/api/exam/demo", json={"answers": {"q1": 1, "q2": 0, "q3": 1}}).status_code == 200  # sans faute
+    assert days() == 1
+    reset()
+    assert client.post("/api/qcm/answer", json={"question_id": "q1", "chosen": 1}).status_code == 200  # pas due : d'avance
+    assert days() == 1
+    reset()
+    assert client.post("/api/oral/answer", json={"kind": "qcm", "id": "q2", "transcript": "réponse a"}).status_code == 200
+    assert days() == 1
+
+
 def test_real_lab_runs_module_script(client, tmp_path):
     assert client.get("/api/lesson/l1").json()["tp"]["real"] is False
     assert client.post("/api/tp/t1/real").status_code == 404

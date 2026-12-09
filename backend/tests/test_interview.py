@@ -82,6 +82,7 @@ def test_ollama_down_falls_back_to_keywords(iv_client, monkeypatch):
     assert r["mode"] == "mots-clés" and r["score"] == 100 and r["xp"] == 30 and r["model_answer"]
     again = iv_client.post(f"/api/interview/{QID}", json={"answer": QUESTIONS[0]["model_answer"]}).json()
     assert again["xp"] == 0 and again["best"] == 100  # no farming
+    assert iv_client.get("/api/quest").json()["week"]["days"] == 1  # l'entretien compte la journée pour la série
     assert iv_client.get("/api/team").json()["skills"]["entretien"] == 30
 
 

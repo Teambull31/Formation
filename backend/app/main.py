@@ -269,6 +269,11 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
     def review_due(db) -> int:
         return len(due_reviews(db, date.today())) + len(card_session(db)["cards"])
 
+    def active_today(db) -> None:
+        """Le jour compte pour la série (commit laissé à l'appelant). Réel, le 08/12 : une question révisée d'avance,
+        hors des révisions dues, ne comptait pas, et la série retombait à 0 ; un examen ou un entretien non plus."""
+        db.execute("INSERT OR IGNORE INTO activity_days(day) VALUES (?)", (date.today().isoformat(),))
+
     def review_progress(db) -> None:
         """Une révision vient d'être faite : jour actif ; tas vidé ou séance faite = révisions du jour, XP une fois par jour."""
         today = date.today().isoformat()
@@ -643,6 +648,7 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         correct = body.chosen == q.answer
         was_due = q.id in due_reviews(db, date.today())
         db.execute("INSERT OR IGNORE INTO qcm_first(question_id, correct) VALUES (?, ?)", (q.id, int(correct)))
+        active_today(db)  # due ou pas (d'avance, QCM refait) : répondre, c'est travailler
         db.commit()
         record_answer(db, q.id, correct, date.today(), body.confident)
         if was_due:
@@ -765,6 +771,7 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         top = max(g["score"], best)
         xp = round(INTERVIEW_XP * top / 100) - round(INTERVIEW_XP * best / 100)
         db.execute("INSERT OR REPLACE INTO interview(question_id, best) VALUES (?, ?)", (qid, top))
+        active_today(db)
         put(db, "interview_last", date.today().isoformat())
         if xp:
             award_xp(db, "entretien", xp)  # commits the score row too
@@ -789,6 +796,7 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         top = max(g["score"], best)
         xp = round(FEYNMAN_XP * top / 100) - round(FEYNMAN_XP * best / 100)
         db.execute("INSERT OR REPLACE INTO feynman(lesson_id, best) VALUES (?, ?)", (les.id, top))
+        active_today(db)
         if xp:
             award_xp(db, m.skill, xp)  # commits the score row too
         else:
@@ -887,6 +895,7 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
             next((i for i, o in enumerate(q.options) if learn.oral_match(body.transcript, o)), -1)
         ok = chosen == q.answer
         was_due = q.id in due_reviews(db, date.today())
+        active_today(db)  # validé par le commit de record_answer
         record_answer(db, q.id, ok, date.today())
         if was_due:
             review_progress(db)
@@ -997,6 +1006,7 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
             score, detail = examlib.grade(m, body.answers, size)
         except ValueError as e:
             raise HTTPException(400, str(e))
+        active_today(db)
         for d in detail:
             if not d["correct"]:
                 record_answer(db, d["id"], False, date.today())  # les erreurs rejoignent les révisions
