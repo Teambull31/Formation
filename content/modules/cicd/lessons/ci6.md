@@ -96,7 +96,7 @@ La méthode ancienne : créer une clé d'accès AWS (ou un compte de service GCP
 
 Avec **OIDC** (OpenID Connect), GitHub signe un jeton qui dit « je suis le workflow release.yml du dépôt X, sur le tag v1.2.0 ». Le cloud vérifie la signature et donne des droits temporaires, valables une heure au plus. Aucun secret n'est stocké.
 
-Le SHA de l'action est un exemple : copiez celui du tag voulu depuis la page des releases de l'action. `id-token: write` autorise le job à demander ce jeton. Côté cloud, la **politique de confiance** du rôle restreint qui peut l'assumer : ce dépôt, cette branche ou ce tag. Sans cette restriction, n'importe quel dépôt GitHub pourrait assumer votre rôle.
+Le SHA de l'action est un exemple : copiez celui du tag voulu depuis la page des releases de l'action. `id-token: write` autorise le job à demander ce jeton. Côté cloud, la **politique de confiance** du rôle restreint qui peut l'assumer : ce dépôt, cette branche ou ce tag. Sans cette restriction, n'importe quel dépôt GitHub pourrait assumer votre rôle. Attention au format : pour un dépôt créé depuis le 15 juillet 2026, le champ `sub` du jeton contient aussi les identifiants numériques de l'organisation et du dépôt (`repo:moi@123/app@456:ref:refs/heads/main`), et une politique écrite sur l'ancien format `repo:moi/app:…` refuse la connexion.
 
 Le bloc `permissions:` d'un job **remplace** celui du workflow, il ne s'y ajoute pas. C'est pourquoi `publish` répète les deux droits dont il a besoin, et seulement eux.
 

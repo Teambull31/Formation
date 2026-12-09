@@ -117,7 +117,7 @@ MUT = [
     ("tf6", ".github/workflows/terraform.yml", "      - run: terraform validate\n", "", "validate"),
     ("tf6", ".github/workflows/terraform.yml", "    environment: production\n", "", "environment"),
     ("tf6", ".github/workflows/terraform.yml", "setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd\n      - run: terraform fmt",
-     "setup-terraform@v3\n      - run: terraform fmt", "SHA"),
+     "setup-terraform@v4\n      - run: terraform fmt", "SHA"),
     ("an1", "inventory.ini", "web2 ansible_host=10.0.1.12", "web2 ansible_host=10.0.1.12 ansible_password=x", "ansible_password"),
     ("an1", "inventory.ini", "[prod:children]\nweb\ndb", "[prod:children]\nweb", "prod:children"),
     ("an1", "site.yml", "ansible.builtin.apt:", "apt:", "nom complet"),
