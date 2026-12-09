@@ -3,8 +3,8 @@
   "id": "an7-q1",
   "text": "Au deuxième lancement sans changement, une tâche affiche encore changed. Que signifie ce symptôme ?",
   "options": [
-   "Le cache des facts est vide",
-   "Le serveur est lent",
+   "Le cache des facts est vide : la tâche ne peut pas comparer l'état",
+   "Le serveur a changé entre-temps, ce qui est normal au deuxième passage",
    "La tâche n'est pas idempotente : elle agit au lieu de décrire un état",
    "Rien d'anormal : une tâche affiche toujours changed quand elle s'exécute sans erreur"
   ],
@@ -16,8 +16,8 @@
   "id": "an7-q2",
   "text": "« The requested handler 'recharger nginx' was not found ». Cause ?",
   "options": [
-   "Le serveur est injoignable",
-   "nginx n'est pas installé",
+   "Le handler a déjà tourné une fois et ne peut plus être notifié",
+   "nginx n'est pas installé : le handler n'existe que si le service existe",
    "Le handler est dans un rôle, et un play ne voit pas les handlers des rôles",
    "Le notify ne correspond pas exactement au name du handler"
   ],
@@ -29,10 +29,10 @@
   "id": "an7-q3",
   "text": "UNREACHABLE « No route to host » sur un seul hôte. Première vérification ?",
   "options": [
-   "Le mot de passe sudo",
+   "Le mot de passe sudo, que become demande avant d'ouvrir SSH",
    "L'adresse ansible_host dans l'inventaire, comparée à la source (Terraform)",
    "La version de Python sur l'hôte, car Ansible a besoin de Python pour se connecter",
-   "Réinstaller Ansible"
+   "Relancer avec -vvvv jusqu'à ce que la connexion passe"
   ],
   "answer": 1,
   "explain": "UNREACHABLE = SSH n'a pas abouti. Adresse, utilisateur, clé et pare-feu, dans cet ordre. ansible-inventory --host db1 montre ce qu'Ansible utilise.",
@@ -42,10 +42,10 @@
   "id": "an7-q4",
   "text": "Un mot de passe apparaît dans le journal d'un job en échec. Que manque-t-il ?",
   "options": [
-   "Un handler",
+   "Un handler qui efface le journal juste après la tâche",
    "no_log: true sur la tâche qui manipule le secret",
-   "Un fichier .gitignore",
-   "become: true"
+   "Un .gitignore qui exclut les journaux de la CI",
+   "become: true, pour que le mot de passe passe par sudo"
   ],
   "answer": 1,
   "explain": "Les arguments d'un module sont affichés en cas d'échec ou en -v. no_log masque la tâche ; le secret exposé doit en plus être changé.",
@@ -55,10 +55,10 @@
   "id": "an7-q5",
   "text": "Un mot de passe a fuité dans un journal de CI. Que faire en premier, une fois no_log ajouté ?",
   "options": [
-   "Supprimer le dépôt",
+   "Supprimer le dépôt Git et le recréer sans l'historique",
    "Rien de plus : no_log efface aussi le secret des anciens journaux de la CI",
    "Changer le mot de passe et purger ou restreindre le journal",
-   "Désactiver la CI"
+   "Désactiver la CI jusqu'à la fin de l'enquête"
   ],
   "answer": 2,
   "explain": "no_log protège les prochains runs, pas le passé. Un secret exposé est compromis : on le fait tourner.",

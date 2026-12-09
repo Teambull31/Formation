@@ -4,7 +4,7 @@
   "text": "Que fait serial: 1 dans un play ?",
   "options": [
    "Il désactive le parallélisme des tâches",
-   "Il ne lance qu'une tâche",
+   "Il ne lance qu'une tâche à la fois, sur tous les hôtes en même temps",
    "Il traite les hôtes un par un : le play entier sur le premier, puis le suivant",
    "Il limite le play à un seul hôte au total, le premier de l'inventaire, et ignore les autres"
   ],
@@ -16,9 +16,9 @@
   "id": "an6-q2",
   "text": "À quoi sert delegate_to: localhost dans un pre_task ?",
   "options": [
-   "À passer root",
+   "À passer root sur le nœud de contrôle avant de se connecter à l'hôte en cours",
    "À exécuter la tâche sur le nœud de contrôle, au nom de l'hôte en cours",
-   "À ignorer l'hôte",
+   "À sauter l'hôte en cours si localhost répond déjà",
    "À copier un fichier du nœud de contrôle vers l'hôte en cours, comme le module copy"
   ],
   "answer": 1,
@@ -31,8 +31,8 @@
   "options": [
    "Pour qu'un serveur en panne ne reçoive pas de trafic et arrête le déploiement",
    "Pour remplir le cache de l'application avant que le répartiteur ne lui envoie des clients",
-   "Parce qu'Ansible l'exige",
-   "Pour gagner du temps"
+   "Parce que le répartiteur refuse un serveur qui n'a pas encore été testé",
+   "Pour que le répartiteur apprenne l'adresse du serveur"
   ],
   "answer": 0,
   "explain": "Si la vérification échoue, la tâche échoue, max_fail_percentage arrête tout, et le répartiteur continue d'envoyer le trafic aux serveurs sains.",
@@ -43,9 +43,9 @@
   "text": "Quelles vérifications lancer sur chaque PR qui modifie des playbooks ?",
   "options": [
    "ansible-lint et ansible-playbook --syntax-check, avec des versions épinglées",
-   "ansible-vault view",
+   "ansible-vault view sur chaque coffre, pour que les relecteurs voient les secrets",
    "Un déploiement en production à chaque PR, seul test qui prouve que le playbook marche",
-   "Aucune"
+   "Aucune : un --check lancé en production suffit, puisqu'il ne modifie rien"
   ],
   "answer": 0,
   "explain": "Le lint attrape les mauvaises pratiques, --syntax-check les erreurs de structure. Molecule peut compléter pour tester les rôles.",
@@ -56,8 +56,8 @@
   "text": "Comment se répartissent Terraform et Ansible ?",
   "options": [
    "Terraform crée l'infrastructure, Ansible configure les machines ; l'inventaire fait le lien",
-   "Terraform remplace Ansible",
-   "Ils font la même chose",
+   "Terraform suffit : ses provisioners remplacent Ansible pour configurer",
+   "Ils font la même chose, Ansible en plus lent",
    "Ansible crée les réseaux et les machines, Terraform installe ensuite les paquets sur chacune"
   ],
   "answer": 0,
