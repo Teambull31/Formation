@@ -154,6 +154,10 @@ def check_answer_length(mod_dir: Path) -> list[str]:
         n = sum(1 for q in qs if (L := [len(o) for o in q["options"]])[q["answer"]] == pick(L) and L.count(pick(L)) == 1)
         if len(qs) >= 8 and n > 0.4 * len(qs):
             errs.append(f"{mod_dir.name}: bonne réponse la plus {name} dans {n}/{len(qs)} questions")
+    # « toujours la 2e plus longue » se devine aussi : aucun rang de longueur ne domine le module
+    ranks = [1 + sum(len(o) > len(q["options"][q["answer"]]) for o in q["options"]) for q in qs]
+    errs += [f"{mod_dir.name}: bonne réponse de rang {r} par longueur dans {ranks.count(r)}/{len(qs)} questions"
+             for r in sorted(set(ranks)) if len(qs) >= 8 and ranks.count(r) > 0.55 * len(qs)]
     return errs
 
 

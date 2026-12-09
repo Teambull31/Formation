@@ -29,7 +29,7 @@
   "id": "lx1-q3",
   "text": "Pourquoi un script de déploiement ne doit-il pas être modifiable par les autres comptes ?",
   "options": [
-   "Parce que cela ralentit son exécution",
+   "Parce que chaque modification casse la signature du script, et le système refuse alors de le lancer",
    "Parce que Linux refuse d'exécuter un script que d'autres comptes peuvent modifier : il s'arrête",
    "Parce qu'un autre compte pourrait y glisser une commande lancée avec vos droits",
    "Parce que le script perdrait son bit d'exécution automatiquement"
@@ -56,7 +56,7 @@
   "text": "Pourquoi une application ne doit-elle pas tourner en root quand un compte ordinaire suffit ?",
   "options": [
    "Si l'application est compromise, l'attaquant obtient tous les droits de la machine",
-   "Root est plus lent que les comptes ordinaires",
+   "Root ne peut pas ouvrir de port réseau sans une autorisation spéciale du pare-feu de la machine",
    "Root ne peut pas ouvrir les ports supérieurs à 1024, réservés aux comptes ordinaires",
    "Un compte ordinaire démarre plus vite et utilise moins de mémoire"
   ],

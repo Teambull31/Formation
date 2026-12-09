@@ -31,7 +31,7 @@
   "options": [
    "Parce qu'ils ralentissent le rendu de la page",
    "Parce qu'un guillemet fait sortir la valeur de son attribut et en ajoute un autre",
-   "Parce qu'ils sont interdits en HTML",
+   "Parce que le navigateur affiche les guillemets en double si on ne les échappe pas dans la page",
    "Parce que les navigateurs les suppriment du texte affiché, et le commentaire devient illisible"
   ],
   "answer": 1,
@@ -56,9 +56,9 @@
   "text": "Quelle est la bonne méthode contre ../ dans un nom de fichier reçu ?",
   "options": [
    "Résoudre le chemin avec realpath, puis vérifier qu'il reste dans le dossier",
-   "Refuser les noms plus longs que 20 caractères",
+   "Refuser les noms de plus de 20 caractères, trop courts pour contenir un chemin dangereux",
    "Retirer toutes les occurrences de ../ dans le nom avant de l'ouvrir, avec replace()",
-   "Convertir le nom en minuscules"
+   "Supprimer chaque ../ du nom avec replace, puis utiliser le résultat tel quel dans le chemin"
   ],
   "answer": 0,
   "explain": "Retirer ../ se contourne (....// devient ../ après suppression, variantes encodées). Résoudre d'abord, comparer ensuite fonctionne aussi pour les chemins absolus et les liens symboliques. La longueur et la casse n'y changent rien.",

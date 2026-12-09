@@ -16,7 +16,7 @@
   "id": "lx2-q2",
   "text": "Pourquoi placer sort avant uniq -c ?",
   "options": [
-   "Parce que sort convertit les lignes en nombres",
+   "Parce que sort numérote les lignes, et uniq -c lit ces numéros pour compter",
    "Parce que sort supprime les doublons à la place de uniq",
    "Parce que uniq ne compte que les lignes identiques consécutives",
    "Parce que uniq refuse de lire un fichier non trié et s'arrête avec une erreur"
@@ -32,7 +32,7 @@
    "Il supprime la première ligne du fichier",
    "Il affiche la première colonne de chaque ligne, ici l'adresse IP",
    "Il affiche le premier mot de la dernière ligne, c'est-à-dire la requête la plus récente",
-   "Il compte les lignes du fichier"
+   "Il affiche la première ligne du fichier, ici l'en-tête du journal web"
   ],
   "answer": 1,
   "explain": "awk découpe chaque ligne en champs séparés par des espaces : $1 est le premier champ, ici l'adresse du client. Il lit toutes les lignes, ne modifie pas le fichier et ne compte rien de lui-même.",
@@ -43,8 +43,8 @@
   "text": "Quel est le but du second sort -rn dans sort | uniq -c | sort -rn ?",
   "options": [
    "Classer les adresses par ordre alphabétique inverse, de z à a puis de 9 à 0",
-   "Supprimer les lignes en double",
-   "Convertir les nombres en texte",
+   "Supprimer les lignes en double, comme le ferait uniq une seconde fois",
+   "Supprimer les adresses vues une seule fois, pour ne garder que les répétées",
    "Classer les lignes par nombre d'occurrences décroissant"
   ],
   "answer": 3,

@@ -4,7 +4,7 @@
   "text": "Pourquoi \"... WHERE name = '\" + name + \"'\" est-il une faille ?",
   "options": [
    "Parce que le texte venu de l'utilisateur est interprété comme du code SQL",
-   "Parce que la requête n'est pas mise en cache",
+   "Parce que la requête n'est pas mise en cache, et chaque appel recalcule tout le plan d'exécution",
    "Parce que la concaténation de texte est lente en Python",
    "Parce que les guillemets simples sont interdits en SQL et font échouer la requête"
   ],
@@ -18,7 +18,7 @@
   "options": [
    "Les paramètres liés : la requête avec des ?, les valeurs transmises à part",
    "Retirer toutes les apostrophes et points-virgules de la saisie avant de construire la requête",
-   "Mettre la saisie en majuscules avant de l'insérer",
+   "Échapper soi-même les apostrophes de la saisie en les doublant avant de construire la requête",
    "Interdire les caractères spéciaux dans tous les formulaires"
   ],
   "answer": 0,
@@ -44,7 +44,7 @@
   "options": [
    "Les apostrophes ne sont pas permises dans les noms propres",
    "La base de données ne sait pas stocker les apostrophes : il faut les retirer avant l'insertion",
-   "Le nom est invalide et doit être refusé",
+   "Le formulaire valide mal la saisie : il faudrait une liste blanche de lettres autorisées dans les noms",
    "La requête est construite par concaténation au lieu d'utiliser des paramètres liés"
   ],
   "answer": 3,
@@ -57,8 +57,8 @@
   "options": [
    "Pour que les requêtes s'exécutent plus vite, le moteur vérifiant moins de permissions",
    "Pour réduire les dégâts d'une injection qui réussirait malgré tout",
-   "Parce que les comptes puissants sont désactivés par défaut",
-   "Pour empêcher les sauvegardes"
+   "Parce que les comptes puissants sont désactivés par défaut sur la plupart des serveurs de base",
+   "Pour que la base réponde plus vite, un compte limité ayant moins de tables à vérifier"
   ],
   "answer": 1,
   "explain": "C'est le moindre privilège : si une injection passe, elle ne peut pas supprimer ou créer des tables sans droit pour le faire. Cela s'ajoute aux paramètres liés, ne les remplace pas.",

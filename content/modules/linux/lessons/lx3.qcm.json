@@ -17,7 +17,7 @@
   "text": "Pourquoi PasswordAuthentication no améliore-t-il la sécurité de SSH ?",
   "options": [
    "Il impose les clés SSH, que l'on ne peut pas deviner par essais successifs",
-   "Il accélère la connexion",
+   "Il chiffre le mot de passe pendant la connexion, qui partait sinon en clair sur le réseau",
    "Il chiffre mieux les mots de passe pendant l'échange, qui ne circulent plus en clair",
    "Il autorise tous les comptes à se connecter"
   ],
@@ -45,7 +45,7 @@
    "Parce que PostgreSQL ne fonctionne pas sur Internet",
    "Parce qu'un port ouvert empêche pg_dump de sauvegarder la base pendant qu'elle sert des clients",
    "Parce que n'importe qui pourrait s'y connecter et deviner les mots de passe",
-   "Parce que le port 5432 est réservé à SSH"
+   "Parce que PostgreSQL envoie toujours ses données en clair, même quand SSL est activé sur le serveur"
   ],
   "answer": 2,
   "explain": "Une base exposée est une cible permanente : essais de mots de passe, failles connues. L'application et la base tournent généralement sur la même machine ou le même réseau privé, donc rien n'oblige à publier ce port.",
@@ -57,8 +57,8 @@
   "options": [
    "Elle autorise toutes les nouvelles connexions entrantes, puis les suit jusqu'à leur fin",
    "Elle laisse passer les réponses aux connexions déjà ouvertes par la machine",
-   "Elle bloque les connexions déjà établies",
-   "Elle ouvre tous les ports de 1 à 1024"
+   "Elle bloque les connexions déjà établies, pour forcer chaque client à se reconnecter",
+   "Elle accepte toute nouvelle connexion venue d'une machine déjà connue de la table de suivi"
   ],
   "answer": 1,
   "explain": "Sans elle, une politique drop bloquerait même les réponses aux requêtes que le serveur lui-même envoie (mises à jour, DNS). Elle ne laisse entrer aucune nouvelle connexion : celles-ci sont jugées par les règles suivantes.",

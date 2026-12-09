@@ -19,7 +19,7 @@
    "Ils ne fonctionnent qu'avec des mots de passe numériques",
    "Ils sont trop rapides : un attaquant teste des milliards de candidats par seconde",
    "Ils produisent des empreintes trop longues pour tenir dans une colonne de base de données",
-   "Ils sont interdits par Python"
+   "Ils sont cassés : n'importe qui retrouve le mot de passe à partir de l'empreinte en une seconde"
   ],
   "answer": 1,
   "explain": "Ces fonctions sont conçues pour la vitesse, ce qui aide l'attaquant. scrypt, argon2 et bcrypt sont volontairement lentes et gourmandes en mémoire. La longueur de l'empreinte n'est pas le sujet.",
@@ -31,7 +31,7 @@
   "options": [
    "À rallonger le mot de passe pour l'utilisateur",
    "À rendre le hachage réversible, pour renvoyer son mot de passe à un utilisateur qui l'a oublié",
-   "À chiffrer la base de données",
+   "À rendre l'empreinte réversible pour l'administrateur, qui retrouve le mot de passe avec le sel",
    "À donner deux empreintes différentes à deux comptes qui ont le même mot de passe"
   ],
   "answer": 3,
@@ -56,7 +56,7 @@
   "text": "Que doit faire get_secret_key() quand la variable d'environnement APP_SECRET_KEY manque ?",
   "options": [
    "Renvoyer une valeur par défaut connue pour que l'application démarre",
-   "Lire la clé dans le code source",
+   "Lire la clé dans un fichier versionné du dépôt, pour qu'elle soit toujours disponible au démarrage",
    "Lever une exception : il vaut mieux refuser de démarrer que tourner avec une clé publique",
    "Générer une clé aléatoire différente à chaque appel, impossible à deviner pour un attaquant"
   ],
