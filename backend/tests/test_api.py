@@ -477,6 +477,7 @@ def test_feynman_pays_only_improvements(client, monkeypatch):
     assert [x["xp"] for x in xps] == [30, 0, 30, 0]  # 60 max per lesson, never negative
     assert [x["best"] for x in xps] == [50, 50, 100, 100]
     assert client.get("/api/team").json()["xp"] == 60
+    assert client.get("/api/quest").json()["week"]["days"] == 1  # expliquer une leçon compte la journée pour la série
 
 
 def test_feynman_validation_and_unknown_lesson(client, monkeypatch):
