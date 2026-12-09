@@ -60,7 +60,7 @@
    "Elle n'a aucun droit et demande une autorisation à chaque ressource",
    "Elle partage les mêmes droits que tous les développeurs de l'équipe"
   ],
-  "answer": 1,
+  "answer": 0,
   "explain": "On ne donne que ce qui est indispensable, pour limiter les dégâts si l'identité est compromise. Les droits administrateur partout sont la tentation habituelle, mais elles transforment une fuite en catastrophe totale.",
   "remedial_lesson_id": "tf3"
  }
