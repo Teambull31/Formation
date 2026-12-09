@@ -18,10 +18,16 @@ Trois fichiers, trois rôles. Les chemins sont imposés par GitHub : un fichier 
 .github/
 ├── actions/
 │   └── setup/
-│       └── action.yml          ← action composite : le nom action.yml est obligatoire
+│       └── action.yml
+│           ← action composite :
+│             nom action.yml obligatoire
 └── workflows/
-    ├── ci.yml                  ← l'appelant : déclenché par push et pull_request
-    └── reusable-test.yml       ← le workflow réutilisable : déclenché par workflow_call
+    ├── ci.yml
+    │   ← l'appelant : déclenché par
+    │     push et pull_request
+    └── reusable-test.yml
+        ← le workflow réutilisable :
+          déclenché par workflow_call
 ```
 
 La chaîne d'appel se lit de haut en bas : `ci.yml` appelle `reusable-test.yml`, qui appelle l'action `setup`.

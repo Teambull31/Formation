@@ -6,11 +6,17 @@ Un fichier de configuration identique sur tous les serveurs est rare : le port c
 
 ```
 projet/
-├── site.yml                  ← le playbook : QUOI faire
+├── site.yml
+│   ← le playbook : QUOI faire
 ├── group_vars/
-│   └── web.yml               ← les données : nginx_port, nginx_sites, base_packages, admins
+│   └── web.yml
+│       ← les données : nginx_port,
+│         nginx_sites, base_packages,
+│         admins
 └── templates/
-    └── nginx.conf.j2         ← le modèle : à quoi ressemble le fichier final
+    └── nginx.conf.j2
+        ← le modèle : à quoi ressemble
+          le fichier final
 ```
 
 Le playbook ne contient aucune valeur : il lit `group_vars/web.yml`, et le template lit les mêmes variables.

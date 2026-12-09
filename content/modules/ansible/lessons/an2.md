@@ -125,7 +125,9 @@ projet/
 ├── inventory.ini
 ├── site.yml
 └── group_vars/
-    └── web.yml        ← le nom du fichier = le nom du groupe dans l'inventaire
+    └── web.yml
+        ← nom du fichier = nom du
+          groupe dans l'inventaire
 ```
 
 !!Une variable définie à la fois dans group_vars et en -e prend la valeur de -e : en cas de surprise, cherchez d'abord la ligne de commande!!
