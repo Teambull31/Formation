@@ -23,6 +23,8 @@ Un **Deployment** maintient le nombre de pods voulu, même quand un nœud tombe.
 
 **À retenir :** un intitulé en gras n'est pas une notion à deviner, même devant une longue phrase.
 
+**Comment choisir ?** Une amorce en gras, qu'elle finisse par « ? » ou par « . », n'est pas une carte.
+
 ```bash
 echo "**pas une carte**" "!!pas un piège!!"
 ```

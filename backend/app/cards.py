@@ -46,8 +46,8 @@ def lesson_cards(les: Lesson) -> list[Card]:
         for sent in re.split(r"(?<=[.!?])\s+", text):
             for term in BOLD.findall(sent):
                 plain = BOLD.sub(lambda m: m.group(1), sent)
-                # « **À retenir :** », « **Le problème concret :** » : un intitulé, pas une notion à deviner
-                if not 2 <= len(term) <= 40 or len(plain) < 40 or term in seen or term.rstrip().endswith(":"):
+                # « **À retenir :** », « **Valider.** », « **Comment choisir ?** » : une amorce, pas une notion à deviner
+                if not 2 <= len(term) <= 40 or len(plain) < 40 or term in seen or term.rstrip().endswith((":", ".", "?", "!")):
                     continue
                 seen.add(term)
                 front = BOLD.sub(lambda m: BLANK if m.group(1) == term else m.group(1), sent, count=0)
