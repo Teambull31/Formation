@@ -274,22 +274,41 @@ esp_wifi_connect();                               // ...puis réessayer
 
 ```text
 app_main :
-  1. init_nvs()                                        (motif canonique)
+  1. init_nvs()        (motif canonique)
   2. demarrer_wifi() :
        groupe = xEventGroupCreate()
-       esp_netif_init, esp_event_loop_create_default, esp_netif_create_default_wifi_sta
-       esp_wifi_init(WIFI_INIT_CONFIG_DEFAULT())
-       enregistrer le gestionnaire : WIFI_EVENT (tous), IP_EVENT (GOT_IP)
-       esp_wifi_set_mode(STA), esp_wifi_set_config (SSID et mot de passe de CONFIG_...), esp_wifi_start()
-  3. boucle : xEventGroupWaitBits(BIT_CONNECTE | BIT_PERDU)
+       esp_netif_init,
+       esp_event_loop_create_default,
+       esp_netif_create_default_wifi_sta
+       esp_wifi_init(
+         WIFI_INIT_CONFIG_DEFAULT())
+       enregistrer le gestionnaire :
+         WIFI_EVENT (tous),
+         IP_EVENT (GOT_IP)
+       esp_wifi_set_mode(STA),
+       esp_wifi_set_config (SSID et mot
+         de passe de CONFIG_...),
+       esp_wifi_start()
+  3. boucle : xEventGroupWaitBits(
+       BIT_CONNECTE | BIT_PERDU)
        BIT_CONNECTE : echecs = 0
-       BIT_PERDU    : echecs++ ; si echecs >= 10 : ESP_LOGE puis return
-                      sinon : vTaskDelay(attente_ms(echecs)) puis esp_wifi_connect()
+       BIT_PERDU : echecs++ ;
+         si echecs >= 10 :
+           ESP_LOGE puis return
+         sinon :
+           vTaskDelay(attente_ms(echecs))
+           puis esp_wifi_connect()
 
-gestionnaire (tâche sys_evt, ne bloque jamais) :
-  STA_START        -> esp_wifi_connect()
-  STA_DISCONNECTED -> xEventGroupSetBits(groupe, BIT_PERDU)
-  GOT_IP           -> ESP_LOGI « adresse IP : ... » puis xEventGroupSetBits(groupe, BIT_CONNECTE)
+gestionnaire
+(tâche sys_evt, ne bloque jamais) :
+  STA_START
+    -> esp_wifi_connect()
+  STA_DISCONNECTED
+    -> xEventGroupSetBits(groupe, BIT_PERDU)
+  GOT_IP
+    -> ESP_LOGI « adresse IP : ... »
+       puis xEventGroupSetBits(groupe,
+         BIT_CONNECTE)
 ```
 
 Le contrôle fait tourner le programme **deux fois**, en temps virtuel :
