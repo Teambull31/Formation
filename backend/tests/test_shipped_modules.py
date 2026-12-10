@@ -161,6 +161,24 @@ def check_answer_length(mod_dir: Path) -> list[str]:
     return errs
 
 
+def _text_block_lines(md: str):
+    """Les lignes des blocs ``` ou ```text (les schémas), pas celles des blocs de code nommés."""
+    lang = None
+    for line in md.splitlines():
+        if line.startswith("```"):
+            lang = line[3:].strip() if lang is None else None
+        elif lang in ("", "text"):
+            yield line
+
+
+def check_diagram_width(mod_dir: Path) -> list[str]:
+    """Un schéma (bloc ``` ou ```text) se lit sur un téléphone : pas de ligne de plus de 82 caractères.
+    Les schémas à 88-120 colonnes redessinés en décembre 2026 ; seules les sorties exactes d'outils dépassent 60."""
+    return [f"{f.parent.parent.name}/{f.name}: ligne de schéma à {len(line)} caractères : {line.strip()[:40]}"
+            for f in sorted((mod_dir / "lessons").glob("*.md"))
+            for line in _text_block_lines(f.read_text(encoding="utf-8")) if len(line) > 82]
+
+
 def check_emails(mod_dir: Path) -> list[str]:
     errs = []
     for f in mod_dir.rglob("*"):
@@ -225,6 +243,17 @@ def test_answer_positions_spread(mod_dir):
 @pytest.mark.parametrize("mod_dir", _module_dirs(), ids=lambda p: p.name)
 def test_answer_not_the_longest(mod_dir):
     assert check_answer_length(mod_dir) == []
+
+
+@pytest.mark.parametrize("mod_dir", _module_dirs(), ids=lambda p: p.name)
+def test_diagrams_fit_a_phone(mod_dir):
+    assert check_diagram_width(mod_dir) == []
+
+
+def test_selftest_detects_wide_diagram(tmp_path):
+    (tmp_path / "lessons").mkdir()
+    (tmp_path / "lessons" / "l01.md").write_text("```text\n" + "x" * 90 + "\n```\n\n```python\n" + "y" * 90 + "\n```\n")
+    assert len(check_diagram_width(tmp_path)) == 1
 
 
 @pytest.mark.parametrize("mod_dir,lid", _lesson_cases())
