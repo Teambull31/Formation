@@ -119,4 +119,10 @@ terraform state list
 terraform show -json plan.out | jq '.resource_changes[] | select(.change.actions | index("delete"))'
 ```
 
-**À retenir :** lire `-/+` et « forces replacement » avant tout ; `moved` pour renommer ou passer de `count` à `for_each` ; corriger l'entrée, pas la validation ; la dérive se règle par le code ; `force-unlock` seulement quand aucun run n'est en cours.
+**À retenir :**
+
+- Lire `-/+` et « forces replacement » avant tout
+- `moved` pour renommer ou passer de `count` à `for_each`
+- Corriger l'entrée, pas la validation
+- La dérive se règle par le code
+- `force-unlock` seulement quand aucun run n'est en cours.

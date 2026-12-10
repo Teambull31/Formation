@@ -96,4 +96,9 @@ La validation (accepter seulement ce qui est attendu, par liste blanche) réduit
 4. Testez à la main dans `python3` : `find_user(conn, "' OR '1'='1")` doit renvoyer une liste vide, et `find_user(conn, "o'brien")` doit trouver o'brien.
 5. Créez un fichier `"a b.txt"` et vérifiez que `count_lines("a b.txt")` fonctionne malgré l'espace.
 
-**À retenir :** donnée externe, jamais du code ; paramètres liés pour SQL ; liste d'arguments sans shell pour les commandes ; moindre privilège sur la base.
+**À retenir :**
+
+- Donnée externe, jamais du code
+- Paramètres liés pour SQL
+- Liste d'arguments sans shell pour les commandes
+- Moindre privilège sur la base.

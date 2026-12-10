@@ -154,4 +154,12 @@ ansible-inventory -i inventory.ini --graph
 ansible-playbook -i inventory.ini site.yml --syntax-check
 ```
 
-**À retenir :** sans agent, en SSH ; inventaire en groupes avec `:children` et `:vars` ; ad hoc avec `-m`, `-a`, `-b` ; playbook = liste de plays avec `hosts`, `become`, `tasks` nommées ; modules en FQCN ; `state:` plutôt que `shell` ; `--syntax-check`, `--check --diff`, `--limit`.
+**À retenir :**
+
+- Sans agent, en SSH
+- Inventaire en groupes avec `:children` et `:vars`
+- Ad hoc avec `-m`, `-a`, `-b`
+- Playbook = liste de plays avec `hosts`, `become`, `tasks` nommées
+- Modules en FQCN
+- `state:` plutôt que `shell`
+- `--syntax-check`, `--check --diff`, `--limit`.

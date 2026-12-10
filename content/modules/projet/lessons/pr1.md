@@ -106,4 +106,10 @@ gh repo create commandes --public --source . --push
 gh run watch
 ```
 
-**À retenir :** un seul dépôt pour tout le projet ; une route `/healthz` ; une CI sur `push` et `pull_request`, en lecture seule, bornée ; la voir rouge au moins une fois ; protéger `main`.
+**À retenir :**
+
+- Un seul dépôt pour tout le projet
+- Une route `/healthz`
+- Une CI sur `push` et `pull_request`, en lecture seule, bornée
+- La voir rouge au moins une fois
+- Protéger `main`.

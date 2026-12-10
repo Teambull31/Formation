@@ -185,4 +185,10 @@ Autres erreurs fréquentes :
 
 ## À retenir
 
-**À retenir :** le point d'entrée est `extern "C" void app_main(void)` et ne se termine jamais ; `ESP_LOGI(TAG, format, ...)` écrit un journal d'information ; une broche se configure une fois avec `gpio_config` (`pin_bit_mask = 1ULL << GPIO_NUM_x`, `mode = GPIO_MODE_OUTPUT`), dans `ESP_ERROR_CHECK` ; `gpio_set_level(broche, 0 ou 1)` éteint ou allume ; on attend avec `vTaskDelay(pdMS_TO_TICKS(ms))` et jamais avec une boucle vide, sous peine de priver les autres tâches du processeur et de déclencher l'alerte du watchdog.
+**À retenir :**
+
+- Le point d'entrée est `extern "C" void app_main(void)` et ne se termine jamais
+- `ESP_LOGI(TAG, format, ...)` écrit un journal d'information
+- Une broche se configure une fois avec `gpio_config` (`pin_bit_mask = 1ULL << GPIO_NUM_x`, `mode = GPIO_MODE_OUTPUT`), dans `ESP_ERROR_CHECK`
+- `gpio_set_level(broche, 0 ou 1)` éteint ou allume
+- On attend avec `vTaskDelay(pdMS_TO_TICKS(ms))` et jamais avec une boucle vide, sous peine de priver les autres tâches du processeur et de déclencher l'alerte du watchdog.

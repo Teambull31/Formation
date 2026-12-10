@@ -136,4 +136,11 @@ kubectl get pods -l app=commandes -o wide
 kubectl describe deploy/commandes
 ```
 
-**À retenir :** l'image du SHA publié ; 2 réplicas, readiness et liveness ; requests et limits ; non-root ; sélecteur du Service identique aux étiquettes ; `kubectl apply -k` et `rollout status`.
+**À retenir :**
+
+- L'image du SHA publié
+- 2 réplicas, readiness et liveness
+- Requests et limits
+- Non-root
+- Sélecteur du Service identique aux étiquettes
+- `kubectl apply -k` et `rollout status`.

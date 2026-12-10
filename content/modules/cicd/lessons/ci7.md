@@ -125,4 +125,11 @@ gh run view --log-failed
 gh run rerun --failed --debug
 ```
 
-**À retenir :** constater, lire la première erreur, classer, corriger une chose à la fois ; versions entre guillemets ; `hashFiles` sur un fichier qui existe ; `needs:` pour ordonner ; `permissions:` au plus près du job ; le mode débogage pour en voir plus.
+**À retenir :**
+
+- Constater, lire la première erreur, classer, corriger une chose à la fois
+- Versions entre guillemets
+- `hashFiles` sur un fichier qui existe
+- `needs:` pour ordonner
+- `permissions:` au plus près du job
+- Le mode débogage pour en voir plus.

@@ -109,4 +109,9 @@ gh run watch
 docker pull ghcr.io/<compte>/commandes:$(git rev-parse HEAD)
 ```
 
-**À retenir :** multi-stage, non-root, `HEALTHCHECK`, `CMD` exec ; `.dockerignore` ; publication sur `main` seulement, `packages: write` au seul job `image` ; étiquette par SHA, jamais `latest`.
+**À retenir :**
+
+- Multi-stage, non-root, `HEALTHCHECK`, `CMD` exec
+- `.dockerignore`
+- Publication sur `main` seulement, `packages: write` au seul job `image`
+- Étiquette par SHA, jamais `latest`.

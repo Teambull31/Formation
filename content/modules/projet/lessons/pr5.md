@@ -138,4 +138,9 @@ git add . && git commit -m "feat: configuration ansible et readme" && git push
 gh repo edit --description "API livrée de bout en bout : CI, Docker, Kubernetes, Terraform, Ansible"
 ```
 
-**À retenir :** un playbook idempotent, par lots, avec handler ; un inventaire sans mot de passe nourri par Terraform ; un README Architecture, Démarrer, Déployer ; un projet qu'on sait raconter.
+**À retenir :**
+
+- Un playbook idempotent, par lots, avec handler
+- Un inventaire sans mot de passe nourri par Terraform
+- Un README Architecture, Démarrer, Déployer
+- Un projet qu'on sait raconter.

@@ -158,4 +158,13 @@ ansible-inventory -i inventory.ini --host web1               # variables vues pa
 ansible localhost -c local -m ansible.builtin.debug -a "var=ansible_os_family"
 ```
 
-**À retenir :** `ok` contre `changed` ; `creates` et `changed_when` pour les commandes ; mots-clés de tâche alignés sur le module, paramètres sous le module ; `notify` vers un handler au nom identique, `handlers:` au niveau du play ; `reloaded` plutôt que `restarted` ; variables dans `group_vars/` et `host_vars/`, `-e` gagne toujours ; `"{{ }}"` entre guillemets ; `owner`, `group`, `mode` sur chaque fichier.
+**À retenir :**
+
+- `ok` contre `changed`
+- `creates` et `changed_when` pour les commandes
+- Mots-clés de tâche alignés sur le module, paramètres sous le module
+- `notify` vers un handler au nom identique, `handlers:` au niveau du play
+- `reloaded` plutôt que `restarted`
+- Variables dans `group_vars/` et `host_vars/`, `-e` gagne toujours
+- `"{{ }}"` entre guillemets
+- `owner`, `group`, `mode` sur chaque fichier.

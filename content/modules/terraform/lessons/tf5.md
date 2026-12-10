@@ -125,4 +125,11 @@ terraform state list          # module.web.local_file.config
 terraform output web_config
 ```
 
-**À retenir :** un module = un dossier avec un contrat (variables, outputs) ; tout est passé explicitement ; `module.<nom>.<output>` ; versions épinglées (registre `version`, Git `?ref=`) ; `terraform init` après chaque changement de source ; backend distant chiffré, verrouillé, une clé par environnement, sans identifiants dans le code.
+**À retenir :**
+
+- Un module = un dossier avec un contrat (variables, outputs)
+- Tout est passé explicitement
+- `module.<nom>.<output>`
+- Versions épinglées (registre `version`, Git `?ref=`)
+- `terraform init` après chaque changement de source
+- Backend distant chiffré, verrouillé, une clé par environnement, sans identifiants dans le code.

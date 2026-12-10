@@ -128,4 +128,13 @@ curl -s http://127.0.0.1:8000/health
 docker compose down && docker compose up -d && docker volume ls
 ```
 
-**À retenir :** build, état, journaux, joignabilité ; comparer dedans et dehors ; 137 = SIGKILL, souvent la mémoire ; `.dockerignore` peut cacher un fichier au build ; `0.0.0.0` dans le conteneur ; un volume pour les données ; jamais `latest` ; `docker compose config` pour voir ce que Compose comprend.
+**À retenir :**
+
+- Build, état, journaux, joignabilité
+- Comparer dedans et dehors
+- 137 = SIGKILL, souvent la mémoire
+- `.dockerignore` peut cacher un fichier au build
+- `0.0.0.0` dans le conteneur
+- Un volume pour les données
+- Jamais `latest`
+- `docker compose config` pour voir ce que Compose comprend.

@@ -188,4 +188,11 @@ ansible localhost -c local -m ansible.builtin.template \
 cat /tmp/nginx.test.conf
 ```
 
-**À retenir :** `template` avec `validate` et `%s` ; Jinja2 `{{ }}`, `{% for %}`, filtres et `default` ; en-tête « Géré par Ansible » ; `loop` et `item`, ou une liste passée au module ; `when` sans accolades et aligné sur le module ; `register`, `until`, `retries`.
+**À retenir :**
+
+- `template` avec `validate` et `%s`
+- Jinja2 `{{ }}`, `{% for %}`, filtres et `default`
+- En-tête « Géré par Ansible »
+- `loop` et `item`, ou une liste passée au module
+- `when` sans accolades et aligné sur le module
+- `register`, `until`, `retries`.

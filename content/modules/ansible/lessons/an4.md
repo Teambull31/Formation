@@ -183,4 +183,13 @@ ansible-playbook -i inventory.ini site.yml --syntax-check
 ansible-playbook -i inventory.ini site.yml --list-tasks
 ```
 
-**À retenir :** un rôle par composant ; `tasks/main.yml` comme point d'entrée ; `defaults/` pour les réglages surchargeables, `vars/` pour les constantes ; variables préfixées par le nom du rôle ; playbook en `roles:` ; collections et rôles tiers dans `requirements.yml` avec versions ; un inventaire par environnement ; Molecule et `ansible-lint`.
+**À retenir :**
+
+- Un rôle par composant
+- `tasks/main.yml` comme point d'entrée
+- `defaults/` pour les réglages surchargeables, `vars/` pour les constantes
+- Variables préfixées par le nom du rôle
+- Playbook en `roles:`
+- Collections et rôles tiers dans `requirements.yml` avec versions
+- Un inventaire par environnement
+- Molecule et `ansible-lint`.

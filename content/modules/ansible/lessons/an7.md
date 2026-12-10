@@ -137,4 +137,10 @@ ansible-lint site.yml
 ansible-playbook -i inventory.ini site.yml --list-tasks
 ```
 
-**À retenir :** `unreachable` = SSH, `failed` = la tâche, `changed` répété = pas idempotent ; `notify` identique au handler ; l'inventaire suit la source de vérité ; `when` sans accolades ; `no_log` sur les secrets, et un secret exposé se change.
+**À retenir :**
+
+- `unreachable` = SSH, `failed` = la tâche, `changed` répété = pas idempotent
+- `notify` identique au handler
+- L'inventaire suit la source de vérité
+- `when` sans accolades
+- `no_log` sur les secrets, et un secret exposé se change.

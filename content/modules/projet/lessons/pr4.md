@@ -113,4 +113,11 @@ terraform -chdir=infra plan -var environment=dev
 terraform -chdir=infra output -json web_servers
 ```
 
-**À retenir :** versions épinglées ; backend distant chiffré, verrouillé et sans clé ; `environment` validé ; `for_each` ; un output comme contrat avec Ansible ; state hors Git, lock dans Git.
+**À retenir :**
+
+- Versions épinglées
+- Backend distant chiffré, verrouillé et sans clé
+- `environment` validé
+- `for_each`
+- Un output comme contrat avec Ansible
+- State hors Git, lock dans Git.

@@ -146,4 +146,11 @@ ansible-playbook -i inventory.ini deploy.yml --syntax-check
 pipx install ansible-lint && ansible-lint deploy.yml
 ```
 
-**À retenir :** `serial` et `max_fail_percentage: 0` pour un déploiement par lots qui s'arrête au premier échec ; `pre_tasks` / `post_tasks` et `delegate_to` autour du répartiteur ; vérification de santé avec `until` ; tags ; `ansible-lint` et `--syntax-check` en CI avec versions épinglées ; Terraform pour l'infrastructure, Ansible pour la configuration, reliés par l'inventaire.
+**À retenir :**
+
+- `serial` et `max_fail_percentage: 0` pour un déploiement par lots qui s'arrête au premier échec
+- `pre_tasks` / `post_tasks` et `delegate_to` autour du répartiteur
+- Vérification de santé avec `until`
+- Tags
+- `ansible-lint` et `--syntax-check` en CI avec versions épinglées
+- Terraform pour l'infrastructure, Ansible pour la configuration, reliés par l'inventaire.

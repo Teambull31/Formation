@@ -116,4 +116,12 @@ ansible-vault view /tmp/v.yml
 
 Pour le TP, chiffrez votre `vault.yml` de la même façon : le contrôle vérifie l'en-tête du coffre.
 
-**À retenir :** `ansible-vault encrypt`, `view`, `edit`, `rekey` ; en-tête `$ANSIBLE_VAULT;1.1;AES256` ; motif `vars.yml` lisible + `vault.yml` chiffré avec préfixe `vault_` ; mot de passe du coffre hors dépôt ; `no_log: true` sur les tâches sensibles ; clés SSH et vérification des empreintes ; `become` au plus près.
+**À retenir :**
+
+- `ansible-vault encrypt`, `view`, `edit`, `rekey`
+- En-tête `$ANSIBLE_VAULT;1.1;AES256`
+- Motif `vars.yml` lisible + `vault.yml` chiffré avec préfixe `vault_`
+- Mot de passe du coffre hors dépôt
+- `no_log: true` sur les tâches sensibles
+- Clés SSH et vérification des empreintes
+- `become` au plus près.
