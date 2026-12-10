@@ -238,13 +238,28 @@ Si la lecture échoue pendant que la lampe est allumée, elle reste allumée jus
 
 ```text
 app_main :
-  1. configurer la GPIO 5 en sortie, relais éteint       (gpio_config, gpio_set_level, ESP_ERROR_CHECK)
-  2. créer le bus I2C et ajouter le capteur 0x44         (i2c_new_master_bus, i2c_master_bus_add_device)
+  1. configurer la GPIO 5 en sortie,
+     relais éteint
+     (gpio_config, gpio_set_level,
+     ESP_ERROR_CHECK)
+  2. créer le bus I2C et ajouter le
+     capteur 0x44
+     (i2c_new_master_bus,
+     i2c_master_bus_add_device)
   boucle sans fin, toutes les 5 s :
-     3. lire_temperature : 2 octets, brut - 400 = dixièmes de °C, ou le code d'erreur
-     4a. lecture réussie : relais_allume = dixiemes > 280, gpio_set_level, journal de la mesure
-         (et si en_panne : « capteur de nouveau disponible », en_panne = false)
-     4b. lecture ratée : si !en_panne, ESP_LOGE puis en_panne = true ; le relais ne bouge pas
+     3. lire_temperature : 2 octets,
+        brut - 400 = dixièmes de °C,
+        ou le code d'erreur
+     4a. lecture réussie :
+         relais_allume = dixiemes > 280,
+         gpio_set_level,
+         journal de la mesure
+         (et si en_panne : « capteur de
+         nouveau disponible »,
+         en_panne = false)
+     4b. lecture ratée : si !en_panne,
+         ESP_LOGE puis en_panne = true ;
+         le relais ne bouge pas
      5. attendre 5000 ms
 ```
 

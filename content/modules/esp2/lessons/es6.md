@@ -200,17 +200,29 @@ Vous retrouvez les deux seuils, la mémoire dans l'état, la référence qui rep
 ```text
 app_main :
   ADC configuré (fourni)
-  1. configurer la GPIO 5 en sortie, puis pompe(false)      (état sûr, avant la première lecture)
+  1. configurer la GPIO 5 en sortie,
+     puis pompe(false)
+     (état sûr, avant la première lecture)
   boucle sans fin, toutes les 5 s :
-     lire le brut ; si la lecture échoue : alarme
-     si etat == ALARM : pompe(false), rien d'autre
-     sinon : convertir en %, mettre à jour « valeur brute inchangée depuis »
-        a. brut identique depuis 10 min            -> alarme (capteur figé)
-        b. IDLE et niveau < 60                     -> pompe(true), référence, FILLING
-        c. FILLING et niveau > 80                  -> pompe(false), IDLE
-        d. FILLING et niveau >= référence + 1      -> nouvelle référence
-        e. FILLING et 10 min sans hausse           -> alarme (délai maximal)
-  alarme(raison) : pompe(false), etat = ALARM, UN ESP_LOGE de tag « pool »
+     lire le brut ;
+     si la lecture échoue : alarme
+     si etat == ALARM :
+        pompe(false), rien d'autre
+     sinon : convertir en %, mettre à jour
+     « valeur brute inchangée depuis »
+        a. brut identique depuis 10 min
+           -> alarme (capteur figé)
+        b. IDLE et niveau < 60
+           -> pompe(true), référence, FILLING
+        c. FILLING et niveau > 80
+           -> pompe(false), IDLE
+        d. FILLING et niveau >= référence + 1
+           -> nouvelle référence
+        e. FILLING et 10 min sans hausse
+           -> alarme (délai maximal)
+  alarme(raison) : pompe(false),
+     etat = ALARM,
+     UN ESP_LOGE de tag « pool »
 ```
 
 Le contrôle fait tourner le programme **quatre fois** :

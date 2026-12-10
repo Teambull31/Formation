@@ -165,12 +165,17 @@ Un **canal** est une entrée de l'ADC, reliée à une broche précise. Pour l'ES
 
 ```text
 app_main :
-  1. créer l'unité ADC1                       (adc_oneshot_new_unit)
-  2. configurer le canal 6 : DB_12, 12 bits   (adc_oneshot_config_channel)
+  1. créer l'unité ADC1
+     (adc_oneshot_new_unit)
+  2. configurer le canal 6 : DB_12, 12 bits
+     (adc_oneshot_config_channel)
   boucle sans fin :
-     3. lire_moyenne : 8 × (adc_oneshot_read + pause de 10 ms), puis la moyenne
-     4. raw_vers_pourcent : brut, millivolts, pourcentage, borné de 0 à 100
-     5. ESP_LOGI(TAG, "level=%d%%", pct)       (tag « niveau »)
+     3. lire_moyenne : 8 × (adc_oneshot_read
+        + pause de 10 ms), puis la moyenne
+     4. raw_vers_pourcent : brut, millivolts,
+        pourcentage, borné de 0 à 100
+     5. ESP_LOGI(TAG, "level=%d%%", pct)
+        (tag « niveau »)
      6. attendre 1000 - 8 × 10 = 920 ms
 ```
 

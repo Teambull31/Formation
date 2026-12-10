@@ -119,10 +119,21 @@ Pendant ce délai, la tâche est **bloquée** : elle ne consomme pas de processe
 Le schéma du TP porte un nom classique : **producteur et consommateur**.
 
 ```
- tâche « bouton »                 file « appuis »               tâche « led »
- (producteur)                     (8 places)                    (consommateur)
- lit GPIO 4 toutes les 10 ms  ->  [ 1 ][ 2 ][   ][   ] ...  ->  bloquée sur xQueueReceive
- anti-rebond du TP 2              xQueueSend(..., 0)            (portMAX_DELAY), inverse la LED
+tâche « bouton »  (producteur)
+  lit GPIO 4 toutes les 10 ms,
+  anti-rebond du TP 2
+    |
+    | xQueueSend(..., 0)
+    v
+file « appuis »  (8 places)
+  [ 1 ][ 2 ][   ][   ] ...
+    |
+    | xQueueReceive(...,
+    |   portMAX_DELAY)
+    v
+tâche « led »  (consommateur)
+  bloquée jusqu'au prochain appui,
+  puis inverse la LED
 ```
 
 - Le **producteur** fabrique des événements : ici, la tâche « bouton » sonde le bouton avec l'anti-rebond du TP 2 et, à chaque appui accepté, dépose le numéro de l'appui dans la file. Il envoie avec un délai 0 : s'il n'y a plus de place (huit appuis non traités, ce qui ne devrait jamais arriver), il ne reste pas coincé et écrit un avertissement.
