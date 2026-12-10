@@ -152,6 +152,13 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   // lecture par pages courtes, une question du QCM entre deux pages ; « tout sur une page » reste possible
   const [page, setPage] = useState<number | null>(null) // null : page sauvegardée de cette leçon
   const [whole, setWhole] = useState(() => { try { return localStorage.getItem('lecture-entiere') === '1' } catch { return false } })
+  // mode concentration : pendant la lecture, plus d'onglets à l'écran (moins de tentations d'aller ailleurs) ; gardé d'une leçon à l'autre
+  const [zen, setZen] = useState(() => { try { return localStorage.getItem('concentration') === '1' } catch { return false } })
+  useEffect(() => {
+    // seulement quand la leçon s'affiche : le catalogue, le chargement ou une erreur gardent les onglets
+    document.body.classList.toggle('concentration', zen && !!les)
+    return () => document.body.classList.remove('concentration')
+  }, [zen, les])
   const mark = (k: StepKind) => les && completeStep(k, les.id)
     .then((r) => { setBanner(''); setDone((d) => (d.includes(k) ? d : [...d, k])); if (r.xp) setGained((g) => ({ ...g, [k]: r.xp! })) })
     .catch((e: Error) => setBanner(e.message))
@@ -214,6 +221,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
     all.current = false
     setReadingAll(false)
   }
+  const toggleZen = () => { setZen(!zen); try { localStorage.setItem('concentration', zen ? '0' : '1') } catch { /* facultatif */ } }
   const toggleWhole = () => { setWhole(!whole); try { localStorage.setItem('lecture-entiere', whole ? '0' : '1') } catch { /* facultatif */ } }
   useEffect(() => () => { all.current = false; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel() }, []) // quitter la leçon coupe la lecture
 
@@ -271,7 +279,11 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
       {banner && <p className="fb" role="alert">{banner}</p>}
       {counted && <p className="fb ok" role="status">Page lue : la journée compte ✓</p>}
       <h1>{les.title}</h1>
-      <p className="time">{les.read_min ? `lecture ≈ ${les.read_min} min` : `${les.minutes} min`}</p>
+      <div className="row between">
+        <p className="time">{les.read_min ? `lecture ≈ ${les.read_min} min` : `${les.minutes} min`}</p>
+        <button className="chip" aria-pressed={zen} onClick={toggleZen}>🎯 Concentration</button>
+      </div>
+      {zen && <button className="chip zen-exit" onClick={toggleZen}>Afficher les onglets</button>}
       {/* un but concret avant de lire : la panne de fin de leçon, qu'on lit pour pouvoir la réparer */}
       {les.debug && !done.includes('lesson') && <p className="note">Objectif : à la fin, réparer « {les.debug.title} » ({les.debug.file}).</p>}
       {les.qcm.length > 0 && !done.includes('lesson') && (!kind || kind === 'lesson') && <PreQuestions qs={les.qcm} />}

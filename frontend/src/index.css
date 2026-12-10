@@ -61,6 +61,9 @@ nav.tabs .inner { display: flex; width: 100%; max-width: 480px; overflow-x: auto
 nav.tabs button:focus-visible { outline-offset: -2px; }
 nav.tabs button { flex: 1; background: none; border: 0; padding: 8px 4px; font-family: var(--display); font-size: 12px; font-weight: 600; color: var(--muted); border-radius: 8px; min-height: 44px; }
 nav.tabs button[aria-selected="true"] { color: var(--gold); background: var(--surface-2); }
+/* mode concentration (leçon) : onglets cachés, un seul bouton discret pour les retrouver */
+body.concentration nav.tabs { display: none; }
+.zen-exit { position: fixed; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 5; }
 
 .area { font: inherit; width: 100%; box-sizing: border-box; resize: vertical; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-width: 0; }
 .opt { text-align: left; width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-height: 44px; font-size: 14px; }

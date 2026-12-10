@@ -223,3 +223,24 @@ test("l'XP gagnée s'affiche sur le bouton de l'étape finie", async () => {
   fireEvent.click(await screen.findByText('Page suivante →'))
   expect(await screen.findByText('Leçon terminée · +20 XP')).toBeTruthy()
 })
+
+test('mode concentration : onglets cachés pendant la lecture, un bouton les rend ; le choix suit la leçon suivante', async () => {
+  vi.mocked(api.getLesson).mockImplementation((id) => Promise.resolve(lesson(id)))
+  vi.mocked(api.getLessons).mockResolvedValue(index)
+  const zen = () => document.body.classList.contains('concentration')
+  render(<Lesson id="a" onOpen={() => {}} />)
+  fireEvent.click(await screen.findByText('🎯 Concentration'))
+  expect(zen()).toBe(true)
+  cleanup() // autre onglet : les onglets reviennent
+  expect(zen()).toBe(false)
+  render(<Lesson id={null} onOpen={() => {}} />) // le catalogue sert à naviguer : jamais caché
+  await waitFor(() => expect(api.getLessons).toHaveBeenCalled())
+  expect(zen()).toBe(false)
+  cleanup()
+  render(<Lesson id="b" onOpen={() => {}} />)
+  await screen.findByText('Leçon b')
+  expect(zen()).toBe(true)
+  fireEvent.click(screen.getByText('Afficher les onglets'))
+  expect(zen()).toBe(false)
+  expect(screen.queryByText('Afficher les onglets')).toBeNull()
+})
