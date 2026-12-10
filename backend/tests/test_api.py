@@ -700,6 +700,26 @@ def test_lesson_page_counts_the_day_once_and_resumes_on_another_device(remote_cl
     assert c.post("/api/lesson/zz/page", json={"page": 1}).status_code == 404
 
 
+def test_lesson_says_how_long_since_a_page_was_last_turned(remote_client, tmp_path):
+    import sqlite3
+    from datetime import date, timedelta
+    c = remote_client
+    away = lambda: c.get("/api/lesson/l1").json()["away"]
+    assert away() == 0  # jamais commencée : pas une reprise
+    c.post("/api/lesson/l1/page", json={"page": 1})
+    con = sqlite3.connect(next(tmp_path.glob("*.db")))
+    def ago(n):
+        con.execute("UPDATE settings SET value = ? WHERE key = 'page_at:l1'", ((date.today() - timedelta(days=n)).isoformat(),))
+        con.commit()
+    ago(2)
+    assert away() == 0  # moins de 3 jours : pas une pause (même seuil que l'accueil de la quête)
+    ago(12)
+    assert away() == 12
+    c.post("/api/lesson/l1/page", json={"page": 0})  # relire une page déjà lue compte aussi : la reprise est faite
+    assert away() == 0
+    con.close()
+
+
 def test_lessons_index_marks_done_and_next(client):
     c = client
     flat = lambda: {les["id"]: (les["done"], les["next"]) for m in c.get("/api/lessons").json() for les in m["lessons"]}

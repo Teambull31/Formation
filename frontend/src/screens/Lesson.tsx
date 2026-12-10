@@ -240,7 +240,8 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
     // reprise de lecture : on revient à l'endroit où on s'était arrêté dans cette leçon
     if (!les) return
     const key = `scroll:${les.id}`
-    try { const y = Number(localStorage.getItem(key)); if (y > 0) window.scrollTo(0, y) } catch { /* stockage indisponible */ }
+    // après une pause, la leçon repart une page plus tôt (voir `back`) : en haut de cette page, pas à la position de l'autre
+    try { const y = Number(localStorage.getItem(key)); if (y > 0 && !les.away) window.scrollTo(0, y) } catch { /* stockage indisponible */ }
     let t = 0
     const onScroll = () => {
       clearTimeout(t)
@@ -267,7 +268,10 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   // reprise : la page de cet appareil, sinon la plus loin atteinte ailleurs (commencée sur le téléphone, finie sur le PC)
   const saved = () => { try { const v = localStorage.getItem(`page:${les.id}`); return v === null ? les.page ?? 0 : Number(v) || 0 } catch { return les.page ?? 0 } }
   // étape TP (séance, notification du samedi) : droit à la dernière page, où il se trouve (le QCM, lui, est réparti entre les pages)
-  const cur = Math.max(0, Math.min(page ?? (focus ? bestPage(pages, focus) : kind === 'tp' ? last : saved()), last))
+  // après une pause (le serveur donne les jours, à partir de 3), on repart une page plus tôt : la relire vite et répondre
+  // à sa question remet dans le sujet avant d'avancer
+  const back = page === null && !focus && kind !== 'tp' && !!les.away && saved() > 0
+  const cur = Math.max(0, Math.min(page ?? (focus ? bestPage(pages, focus) : kind === 'tp' ? last : saved() - (back ? 1 : 0)), last))
   // temps de lecture restant (≈ 180 mots/min) : voir la fin approcher aide à finir la leçon
   const left = Math.max(1, Math.round(pages.slice(cur + 1).join(' ').split(/\s+/).length / 180))
   const at = order.findIndex((l) => l.id === les.id) // -1 for remedial lessons outside the catalogue
@@ -303,6 +307,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
           </span>
         </div>
       )}
+      {back && <p className="note">Reprise après {les.away} jours : on repart de la page d'avant, pour te remettre dedans.</p>}
       {/* dangerouslySetInnerHTML only ever receives renderLesson output (escape-first) */}
       {pages.map((md, i) => (
         <div key={i} hidden={!whole && i !== cur}>

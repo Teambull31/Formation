@@ -244,3 +244,25 @@ test('mode concentration : onglets cachés pendant la lecture, un bouton les ren
   expect(zen()).toBe(false)
   expect(screen.queryByText('Afficher les onglets')).toBeNull()
 })
+
+test('reprise après une pause : la leçon repart une page plus tôt, sa question remet dans le sujet', async () => {
+  localStorage.clear()
+  const long = 'mot '.repeat(250)
+  const body_md = `## Partie 1\n${long}\n## Partie 2\n${long}\n## Partie 3\n${long}`
+  const qcm = ['un', 'deux', 'trois'].map((n) => ({ id: n, text: `Question ${n} ?`, options: ['a', 'b'] }))
+  vi.mocked(api.getLesson).mockResolvedValue({ ...lesson('a'), body_md, qcm, page: 2, away: 12 })
+  vi.mocked(api.getLessons).mockResolvedValue(index)
+  render(<Lesson id="a" onOpen={() => {}} />)
+  expect(await screen.findByText('Page 2 / 3')).toBeTruthy() // arrêtée page 3 il y a 12 jours
+  expect(screen.getByText(/Reprise après 12 jours/)).toBeTruthy()
+  expect(screen.getByText('Question deux ?').closest('[hidden]')).toBeNull() // la question de cette page attend en bas
+  fireEvent.click(screen.getByText('Page suivante →'))
+  expect(screen.getByText('Page 3 / 3')).toBeTruthy()
+  expect(screen.queryByText(/Reprise après/)).toBeNull()
+  cleanup()
+  localStorage.clear()
+  vi.mocked(api.getLesson).mockResolvedValue({ ...lesson('a'), body_md, qcm, page: 2, away: 0 }) // lue hier : on reprend où on en était
+  render(<Lesson id="a" onOpen={() => {}} />)
+  expect(await screen.findByText('Page 3 / 3')).toBeTruthy()
+  expect(screen.queryByText(/Reprise après/)).toBeNull()
+})

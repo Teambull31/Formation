@@ -59,6 +59,7 @@ export interface Quest {
 export interface Lesson {
   id: string; title: string; minutes: number; read_min?: number; body_md: string; done?: string[]
   page?: number // page la plus loin atteinte, tous appareils confondus
+  away?: number // jours depuis la dernière page tournée dans cette leçon (0 sous 3 jours)
   qcm: { id: string; text: string; options: string[] }[]
   tp: { id: string; title: string; instructions_md: string; timeout_s: number; real?: boolean } | null
   debug?: DebugEx | null

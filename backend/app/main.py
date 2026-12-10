@@ -441,9 +441,14 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
     @app.get("/api/lesson/{lesson_id}")
     def lesson(lesson_id: str, db=Depends(get_db)):
         d, _, les = find_lesson(lesson_id)
+        at = setting(db, f"page_at:{les.id}")
+        away = (date.today() - date.fromisoformat(at)).days if at else 0
         return {
             "id": les.id, "title": les.title, "minutes": les.minutes, "read_min": les.read_min, "body_md": les.body_md,
             "page": int(setting(db, f"page_max:{les.id}") or 0),  # reprise sur un autre appareil
+            # jours depuis la dernière page tournée ici (0 sous AWAY_DAYS, comme l'accueil de la quête) :
+            # après une pause, la reprise repart une page plus tôt
+            "away": away if away >= AWAY_DAYS else 0,
             "done": [r[0] for r in db.execute("SELECT DISTINCT kind FROM quest_steps WHERE lesson_id = ? AND done = 1", (les.id,))],
             "qcm": [{"id": q.id, "text": q.text, "options": q.options} for q in les.qcm],
             "tp": {"id": les.tp.id, "title": les.tp.title, "instructions_md": les.tp.instructions_md,
@@ -456,7 +461,9 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
         """Une page de plus lue compte : la journée (la série tient) et la reprise, d'un appareil à l'autre."""
         _, _, les = find_lesson(lesson_id)
         key = f"page_max:{les.id}"
+        put(db, f"page_at:{les.id}", date.today().isoformat())  # même en relisant : la leçon a été reprise
         if body.page <= int(setting(db, key) or 0):
+            db.commit()
             return {"counted": False}  # relire ou revenir en arrière ne fait pas progresser
         put(db, key, str(body.page))
         new = db.execute("INSERT OR IGNORE INTO activity_days(day) VALUES (?)", (date.today().isoformat(),)).rowcount == 1
