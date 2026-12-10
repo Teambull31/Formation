@@ -132,12 +132,28 @@ Les événements utiles pour ce TP :
 Comme la régulation de la piscine, la connexion est une **machine à états** : à chaque instant, le programme est dans un état précis, et chaque événement le fait passer à un autre.
 
 ```text
-              STA_START                 STA_CONNECTED             GOT_IP
- DEMARRAGE ------------> TENTATIVE ---------------------> LIEN ------------> CONNECTE
-                            |   ^                                              
-          STA_DISCONNECTED  |   | attente écoulée, esp_wifi_connect()
-                            v   |
-                          ATTENTE ---- 10e échec ----> ABANDON
+DEMARRAGE
+  | STA_START
+  v
+TENTATIVE <--------------+
+  |  |                    |
+  |  | STA_DISCONNECTED   | (1)
+  |  v                    |
+  | ATTENTE --------------+
+  |  |
+  |  | 10e échec
+  |  v
+  | ABANDON
+  |
+  | STA_CONNECTED
+  v
+LIEN
+  | GOT_IP
+  v
+CONNECTE
+
+(1) attente écoulée :
+    esp_wifi_connect()
 ```
 
 - **TENTATIVE** : `esp_wifi_connect()` a été appelée, on attend le résultat.
