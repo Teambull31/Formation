@@ -228,9 +228,13 @@ test('mode concentration : onglets cachés pendant la lecture, un bouton les ren
   vi.mocked(api.getLesson).mockImplementation((id) => Promise.resolve(lesson(id)))
   vi.mocked(api.getLessons).mockResolvedValue(index)
   const zen = () => document.body.classList.contains('concentration')
+  const release = vi.fn(async () => {})
+  const request = vi.fn(async () => ({ release, addEventListener: () => {} }))
+  Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true })
   render(<Lesson id="a" onOpen={() => {}} />)
   fireEvent.click(await screen.findByText('🎯 Concentration'))
   expect(zen()).toBe(true)
+  await waitFor(() => expect(request).toHaveBeenCalledWith('screen')) // l'écran du téléphone reste allumé
   cleanup() // autre onglet : les onglets reviennent
   expect(zen()).toBe(false)
   render(<Lesson id={null} onOpen={() => {}} />) // le catalogue sert à naviguer : jamais caché
@@ -240,9 +244,13 @@ test('mode concentration : onglets cachés pendant la lecture, un bouton les ren
   render(<Lesson id="b" onOpen={() => {}} />)
   await screen.findByText('Leçon b')
   expect(zen()).toBe(true)
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(2))
+  const held = release.mock.calls.length
   fireEvent.click(screen.getByText('Afficher les onglets'))
   expect(zen()).toBe(false)
   expect(screen.queryByText('Afficher les onglets')).toBeNull()
+  await waitFor(() => expect(release.mock.calls.length).toBeGreaterThan(held)) // et peut de nouveau s'éteindre
+  delete (navigator as { wakeLock?: unknown }).wakeLock
 })
 
 test('reprise après une pause : la leçon repart une page plus tôt, sa question remet dans le sujet', async () => {

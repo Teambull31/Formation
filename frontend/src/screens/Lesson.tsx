@@ -6,6 +6,7 @@ import {
 import { renderLesson } from '../renderLesson'
 import { bestPage, speakable, splitPages } from '../pages'
 import { pause, say } from '../speech'
+import { keepAwake } from '../awake'
 import { download, ficheHtml } from '../fiche'
 import Debug from './Debug'
 import Feynman from './Feynman'
@@ -156,8 +157,10 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
   const [zen, setZen] = useState(() => { try { return localStorage.getItem('concentration') === '1' } catch { return false } })
   useEffect(() => {
     // seulement quand la leçon s'affiche : le catalogue, le chargement ou une erreur gardent les onglets
-    document.body.classList.toggle('concentration', zen && !!les)
-    return () => document.body.classList.remove('concentration')
+    const on = zen && !!les
+    document.body.classList.toggle('concentration', on)
+    const release = on ? keepAwake() : undefined // et l'écran du téléphone reste allumé pendant la lecture
+    return () => { release?.(); document.body.classList.remove('concentration') }
   }, [zen, les])
   const mark = (k: StepKind) => les && completeStep(k, les.id)
     .then((r) => { setBanner(''); setDone((d) => (d.includes(k) ? d : [...d, k])); if (r.xp) setGained((g) => ({ ...g, [k]: r.xp! })) })
