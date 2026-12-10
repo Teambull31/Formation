@@ -55,6 +55,19 @@ Après modification, testez la syntaxe **avant** de recharger : `sudo sshd -t` n
 Un pare-feu filtre les paquets entrants. La bonne politique est de tout refuser puis d'autoriser au cas par cas. Avec nftables :
 
 ```
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif "lo" accept
+    tcp dport { 22, 443 } accept
+  }
+}
+```
+
+nftables structure avec des **accolades**, comme Terraform : une table contient des chaînes, une chaîne contient des règles. L'indentation n'est que de la lecture.
+
+```
 # table : « inet » = IPv4 et IPv6 ensemble
 table inet filter {
   # chaîne : le trafic qui ENTRE
@@ -69,19 +82,6 @@ table inet filter {
     tcp dport { 22, 443 } accept
   }
   # fin : tout le reste tombe sur policy drop
-}
-```
-
-nftables structure avec des **accolades**, comme Terraform : une table contient des chaînes, une chaîne contient des règles. L'indentation n'est que de la lecture.
-
-```
-table inet filter {                          # table : « inet » = IPv4 et IPv6 ensemble
-  chain input {                              # chaîne : le trafic qui ENTRE
-    type filter hook input priority 0; policy drop;   # 1re ligne : le réglage de la chaîne
-    ct state established,related accept      # règle 1 : les réponses à nos connexions
-    iif "lo" accept                          # règle 2 : la boucle locale
-    tcp dport { 22, 443 } accept             # règle 3 : SSH et HTTPS, rien d'autre
-  }                                          # fin : tout le reste tombe sur policy drop
 }
 ```
 

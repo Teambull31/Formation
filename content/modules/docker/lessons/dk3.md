@@ -47,7 +47,9 @@ Un `ENV DB_PASSWORD=hunter2` ou un `ARG` secret reste lisible dans l'image avec 
 Le trajet du secret, de bout en bout :
 
 ```
-# Fichier : .env  (à côté de docker-compose.yml, listé dans .gitignore ET .dockerignore)
+# Fichier : .env
+# à côté de docker-compose.yml,
+# listé dans .gitignore ET .dockerignore
 DB_PASSWORD=une-valeur-longue-et-aleatoire
 ```
 
