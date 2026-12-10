@@ -27,11 +27,15 @@ Cette ligne donne les trois adresses les plus fréquentes d'un journal web. Le p
 Voici ce qui sort de chaque étape, sur un petit journal de cinq lignes :
 
 ```
-awk '{print $1}'   →  10.0.0.5     sort   →  10.0.0.5     uniq -c  →  3 10.0.0.5
-                      10.0.0.9                10.0.0.5                 2 10.0.0.9
-                      10.0.0.5                10.0.0.5
-                      10.0.0.9                10.0.0.9     sort -rn → classe par le nombre
-                      10.0.0.5                10.0.0.9     head -3  → garde les 3 premières
+awk        sort       uniq -c
+10.0.0.5   10.0.0.5   3 10.0.0.5
+10.0.0.9   10.0.0.5   2 10.0.0.9
+10.0.0.5   10.0.0.5
+10.0.0.9   10.0.0.9
+10.0.0.5   10.0.0.9
+
+puis sort -rn : classe par le nombre
+     head -3  : garde les 3 premières
 ```
 
 Construisez un tube **une étape à la fois** : lancez `awk '{print $1}' access.log | head`, regardez, ajoutez `| sort`, regardez, et ainsi de suite. On voit tout de suite l'étape qui ne fait pas ce qu'on croit.
