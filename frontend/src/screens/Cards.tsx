@@ -100,7 +100,7 @@ export default function Cards({ onOpen, onContinue, onDebug, limit }: { onOpen: 
       {c && (
         <div className="card" onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
           onTouchEnd={(e) => onTouchEnd(e.changedTouches[0].clientX)}>
-          <p className="tag">{c.kind === 'piege' ? 'Piège' : c.kind === 'panne' ? 'Panne vécue' : 'Terme clé'}{c.lesson_id ? ` · ${c.lesson_id}` : ''} · {queue.length} restante(s)</p>
+          <p className="tag">{c.kind === 'piege' ? 'Piège' : c.kind === 'panne' ? 'Panne vécue' : c.kind === 'question' ? 'Ta question' : 'Terme clé'}{c.lesson_id ? ` · ${c.lesson_id}` : ''} · {queue.length} restante(s)</p>
           {/* renderLesson échappe tout avant de produire ses balises */}
           <div className="course" dangerouslySetInnerHTML={{ __html: renderLesson(c.front) }} />
           {c.choices && (

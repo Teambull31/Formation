@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS missions_done(mission_id TEXT PRIMARY KEY, proof TEXT
 CREATE TABLE IF NOT EXISTS review_log(day TEXT NOT NULL, correct INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS exams(module_id TEXT PRIMARY KEY, best INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS unclear(id INTEGER PRIMARY KEY, lesson_id TEXT NOT NULL, excerpt TEXT NOT NULL, at TEXT NOT NULL, UNIQUE(lesson_id, excerpt));
+-- tuteur : answer NULL tant que le modèle calcule (en arrière-plan) ; mode ollama, glossaire ou erreur ; card = id de user_cards
+CREATE TABLE IF NOT EXISTS tutor(id INTEGER PRIMARY KEY AUTOINCREMENT, lesson_id TEXT NOT NULL, question TEXT NOT NULL, answer TEXT, mode TEXT, at TEXT NOT NULL, card INTEGER);
 """
 
 

@@ -11,6 +11,7 @@ import Debug from './Debug'
 import Feynman from './Feynman'
 import Keys from './Keys'
 import Recall from './Recall'
+import Tutor from './Tutor'
 import { correction, explainLater, optClass } from '../qcm'
 import Confidence, { sureWrongNote } from './Confidence'
 // xterm (~300 ko) chargé seulement quand un TP ouvre le terminal : l'appli démarre plus vite sur téléphone
@@ -331,6 +332,8 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
           <button className="btn grow" onClick={() => goPage(cur + 1)}>Page suivante →</button>
         </div>
       )}
+      {/* sous chaque page : une question au tuteur sans quitter la leçon */}
+      <Tutor lessonId={les.id} pages={pages} cur={whole ? -1 : cur} />
       {(whole || cur === last) && (
         <>
           <Keys lessonId={les.id} />

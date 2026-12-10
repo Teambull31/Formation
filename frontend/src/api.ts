@@ -122,7 +122,7 @@ export interface DebugItem extends DebugEx { lesson_id: string; lesson_title: st
 export const getDebugs = () => call<DebugItem[]>('GET', '/api/debug')
 export const realTp = (tpId: string) =>
   call<{ passed: boolean; output: string }>('POST', `/api/tp/${encodeURIComponent(tpId)}/real`)
-export interface Card { id: string; lesson_id: string; kind: 'piege' | 'terme' | 'panne'; front: string; back: string; box: number | null; choices?: string[] | null }
+export interface Card { id: string; lesson_id: string; kind: 'piege' | 'terme' | 'panne' | 'question'; front: string; back: string; box: number | null; choices?: string[] | null }
 export interface Cards { cards: Card[]; boxes: number[]; total: number; unseen: number; per_day?: number; held?: number }
 export const getCards = () => call<Cards>('GET', '/api/cards')
 export const answerCard = (id: string, known: boolean) =>
@@ -195,6 +195,12 @@ export const getWeak = () => call<Weak[]>('GET', '/api/weak')
 export const setCardsPerDay = (per_day: number) => call<Ok>('POST', '/api/cards/per-day', { per_day })
 export const rephrase = (lessonId: string, text: string) => call<{ text: string }>('POST', `/api/lesson/${encodeURIComponent(lessonId)}/rephrase`, { text })
 export interface Unclear { id: number; lesson_id: string; title: string; excerpt: string; at: string }
+// tuteur : answer null tant que le modèle calcule (côté serveur, jusqu'à 1 à 2 min à froid)
+export interface TutorItem { id: number; question: string; answer: string | null; mode: 'ollama' | 'glossaire' | 'erreur' | null; card: boolean }
+export const getTutor = (lessonId: string) => call<TutorItem[]>('GET', `/api/lesson/${encodeURIComponent(lessonId)}/tutor`)
+export const askTutor = (lessonId: string, question: string, context: string) =>
+  call<{ id: number }>('POST', `/api/lesson/${encodeURIComponent(lessonId)}/tutor`, { question, context })
+export const tutorCard = (id: number) => call<{ id: string }>('POST', `/api/tutor/${id}/card`)
 export const markUnclear = (lesson_id: string, excerpt: string) => call<Ok>('POST', '/api/unclear', { lesson_id, excerpt })
 export const getUnclear = () => call<Unclear[]>('GET', '/api/unclear')
 export const clearUnclear = (id: number) => call<Ok>('DELETE', `/api/unclear/${id}`)

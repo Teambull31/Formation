@@ -5,11 +5,11 @@ import random
 import re
 import subprocess
 from dataclasses import asdict, replace
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -42,6 +42,8 @@ AWAY_DAYS = 3  # à partir de 3 jours sans séance : accueil « re-bonjour »
 REVISE_DAYS = 7  # dernière semaine avant l'examen : révisions et examen blanc, pas de nouvelles leçons
 WEAK_MAX = 5
 REPHRASE_TERMS = 6  # repli sans Ollama de « Explique autrement »
+TUTOR_HISTORY = 3  # échanges rappelés au modèle (son contexte est court) ; TUTOR_SHOWN : échanges affichés
+TUTOR_SHOWN = 20
 FEYNMAN_TERMS = 8  # repli sans Ollama : termes clés attendus dans l'explication
 AHEAD = 3  # questions proposées d'avance quand rien n'est dû
 KEYS_MAX = 6  # « À retenir » en fin de leçon
@@ -93,6 +95,11 @@ class PanneIn(BaseModel):
 class UnclearIn(BaseModel):
     lesson_id: str = Field(min_length=1, max_length=64)
     excerpt: str = Field(min_length=1, max_length=200)
+
+
+class TutorIn(BaseModel):
+    question: str = Field(min_length=3, max_length=1000)
+    context: str = Field(default="", max_length=20000)  # la page lue ; vide : le début de la leçon
 
 
 class RephraseIn(BaseModel):
@@ -520,6 +527,62 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
             return {"text": "Ollama est indisponible. Les notions de cette page, dites autrement :\n" + "\n".join(lines[:REPHRASE_TERMS]),
                     "mode": "glossaire"}
 
+    def tutor_answer(row_id: int, lesson_id: str, title: str, context: str, question: str) -> None:
+        """Calcule la réponse du tuteur après l'envoi de la question : le téléphone n'attend pas 1 à 2 minutes en ligne."""
+        db = connect(db_path, schema=False)
+        try:
+            past = db.execute("SELECT question, answer FROM tutor WHERE lesson_id = ? AND id < ? AND mode = 'ollama' "
+                              "ORDER BY id DESC LIMIT ?", (lesson_id, row_id, TUTOR_HISTORY)).fetchall()
+            try:
+                answer, mode = llm.tutor(title, context, [(q, a) for q, a in reversed(past)], question), "ollama"
+            except llm.LlmUnavailable as e:  # repli : la définition des notions du cours nommées dans la question
+                q = norm(question)
+                lines = [f"• {d['term']} : {d['sentence']}" for t, d in glossary().items()
+                         if norm(t) not in cardlib.EMPHASIS and re.search(rf"\b{re.escape(norm(t))}\b", q)]
+                answer, mode = (f"{e}\nEn attendant, ce que dit le cours :\n" + "\n".join(lines[:REPHRASE_TERMS]), "glossaire") \
+                    if lines else (str(e), "erreur")
+            db.execute("UPDATE tutor SET answer = ?, mode = ? WHERE id = ?", (answer, mode, row_id))
+            db.commit()
+        finally:
+            db.close()
+
+    @app.post("/api/lesson/{lesson_id}/tutor")
+    def tutor_ask(lesson_id: str, body: TutorIn, tasks: BackgroundTasks, db=Depends(get_db)):
+        _, _, les = find_lesson(lesson_id)
+        question = body.question.strip()
+        cur = db.execute("INSERT INTO tutor(lesson_id, question, at) VALUES (?, ?, ?)",
+                         (lesson_id, question, datetime.now().isoformat(timespec="seconds")))
+        db.commit()
+        tasks.add_task(tutor_answer, cur.lastrowid, lesson_id, les.title, body.context or les.body_md, question)
+        return {"id": cur.lastrowid}
+
+    @app.get("/api/lesson/{lesson_id}/tutor")
+    def tutor_list(lesson_id: str, db=Depends(get_db)):
+        find_lesson(lesson_id)
+        # encore sans réponse bien après le délai : le serveur a redémarré pendant le calcul, la réponse ne viendra plus
+        lost = (datetime.now() - timedelta(seconds=llm.TUTOR_TIMEOUT + 60)).isoformat(timespec="seconds")
+        rows = db.execute("SELECT id, question, answer, mode, at, card FROM tutor WHERE lesson_id = ? ORDER BY id DESC LIMIT ?",
+                          (lesson_id, TUTOR_SHOWN)).fetchall()
+        return [{"id": i, "question": q, "card": card is not None,
+                 **({"answer": "Pas de réponse : le serveur a redémarré pendant le calcul. Réessaie.", "mode": "erreur"}
+                    if a is None and at < lost else {"answer": a, "mode": m})}
+                for i, q, a, m, at, card in reversed(rows)]
+
+    @app.post("/api/tutor/{tutor_id}/card")
+    def tutor_card(tutor_id: int, db=Depends(get_db)):
+        row = db.execute("SELECT question, answer, mode, card FROM tutor WHERE id = ?", (tutor_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "Question inconnue")
+        question, answer, mode, card = row
+        if mode != "ollama":
+            raise HTTPException(409, "Pas de réponse du tuteur à garder")
+        if card is None:  # deux appuis : une seule carte
+            card = db.execute("INSERT INTO user_cards(front, back, created) VALUES (?, ?, ?)",
+                              (question, answer, date.today().isoformat())).lastrowid
+            db.execute("UPDATE tutor SET card = ? WHERE id = ?", (card, tutor_id))
+            db.commit()
+        return {"id": f"panne-{card}"}  # préfixe historique des cartes écrites par toi : les identifiants restent stables
+
     @app.get("/api/lesson/{lesson_id}/recall")
     def lesson_recall(lesson_id: str, db=Depends(get_db)):
         """Entrelacement : une question d'une leçon déjà faite, d'un autre module si possible (change chaque jour)."""
@@ -851,7 +914,8 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
 
     def studied_cards(db) -> list[cardlib.Card]:
         done = {r[0] for r in db.execute("SELECT lesson_id FROM quest_steps WHERE kind = 'lesson' AND done = 1")}
-        mine = [cardlib.Card(f"panne-{r[0]}", "", "panne", r[1], r[2]) for r in db.execute("SELECT id, front, back FROM user_cards")]
+        mine = [cardlib.Card(f"panne-{r[0]}", "", "panne" if r[1].startswith("Panne : ") else "question", r[1], r[2])
+                for r in db.execute("SELECT id, front, back FROM user_cards")]  # sans « Panne : » : gardée du tuteur
         return mine + [c for _, m in modules() for les in m.lessons if les.id in done for c in cardlib.lesson_cards(les)]
 
     @app.post("/api/cards/panne")

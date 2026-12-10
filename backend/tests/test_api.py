@@ -708,3 +708,73 @@ def test_lessons_index_marks_done_and_next(client):
     marks = flat()
     assert marks["l1"] == (True, False)
     assert [lid for lid, (_, n) in marks.items() if n] == ["l2"]  # la suivante du même module
+
+
+def test_tutor_answers_in_the_background_and_keeps_the_conversation(remote_client, monkeypatch):
+    import app.llm as llm
+    seen = []
+
+    def tutor(title, context, history, question):
+        seen.append((context, history))
+        return f"Réponse à : {question}"
+    monkeypatch.setattr(llm, "tutor", tutor)
+    c = remote_client  # depuis le téléphone : le tuteur n'est pas réservé au PC
+    assert c.get("/api/lesson/l1/tutor").json() == []
+    first = c.post("/api/lesson/l1/tutor", json={"question": "  À quoi sert un runner ?  ", "context": "Page lue"}).json()
+    items = c.get("/api/lesson/l1/tutor").json()
+    assert items == [{"id": first["id"], "question": "À quoi sert un runner ?", "answer": "Réponse à : À quoi sert un runner ?",
+                      "mode": "ollama", "card": False}]
+    c.post("/api/lesson/l1/tutor", json={"question": "Et sans runner ?"})
+    assert seen[0] == ("Page lue", [])
+    # pas de page envoyée : la leçon ; l'échange d'avant suit la question, pour « et sans… ? »
+    assert seen[1][0].startswith("#") and seen[1][1] == [("À quoi sert un runner ?", "Réponse à : À quoi sert un runner ?")]
+    assert [i["question"] for i in c.get("/api/lesson/l1/tutor").json()] == ["À quoi sert un runner ?", "Et sans runner ?"]
+    assert c.get("/api/lesson/l2/tutor").json() == []  # une conversation par leçon
+    assert c.post("/api/lesson/nope/tutor", json={"question": "Une question ?"}).status_code == 404
+    assert c.post("/api/lesson/l1/tutor", json={"question": "?"}).status_code == 422
+
+
+def test_tutor_without_ollama_falls_back_to_the_glossary_then_says_so(client, monkeypatch, tmp_path):
+    import app.llm as llm
+    calls = []
+
+    def down(title, context, history, question):
+        calls.append(history)
+        raise llm.LlmUnavailable("Ollama ne répond pas (PC éteint ?) : réessaie plus tard.")
+    monkeypatch.setattr(llm, "tutor", down)
+    md = next((tmp_path / "content").rglob("l1.md"))
+    md.write_text(md.read_text() + "\n\nUn **runner** exécute les jobs du pipeline sur une machine dédiée.\n")
+    client.post("/api/lesson/l2/tutor", json={"question": "Le Runner tourne où ?"})
+    client.post("/api/lesson/l2/tutor", json={"question": "Pourquoi le ciel est bleu ?"})
+    glossaire, erreur = client.get("/api/lesson/l2/tutor").json()
+    assert glossaire["mode"] == "glossaire" and "• runner : Un runner exécute les jobs du pipeline sur une machine dédiée." in glossaire["answer"]
+    assert glossaire["answer"].startswith("Ollama ne répond pas (PC éteint ?)")
+    assert erreur == {**erreur, "mode": "erreur", "answer": "Ollama ne répond pas (PC éteint ?) : réessaie plus tard."}
+    assert calls == [[], []]  # un repli n'est pas un échange à rappeler au modèle
+    assert client.post(f"/api/tutor/{erreur['id']}/card").status_code == 409  # pas de carte sans vraie réponse
+
+
+def test_tutor_question_left_pending_too_long_reads_as_a_failure(client, tmp_path):
+    from datetime import datetime, timedelta
+
+    from app.db import connect
+    db = connect(next(tmp_path.rglob("*.db")))
+    old = (datetime.now() - timedelta(hours=1)).isoformat(timespec="seconds")
+    db.execute("INSERT INTO tutor(lesson_id, question, at) VALUES ('l1', 'Restée sans réponse ?', ?)", (old,))
+    db.execute("INSERT INTO tutor(lesson_id, question, at) VALUES ('l1', 'En cours ?', ?)", (datetime.now().isoformat(timespec="seconds"),))
+    db.commit()
+    stale, running = client.get("/api/lesson/l1/tutor").json()
+    assert stale["mode"] == "erreur" and stale["answer"].startswith("Pas de réponse")  # serveur redémarré pendant le calcul
+    assert running["answer"] is None and running["mode"] is None
+
+
+def test_tutor_answer_becomes_a_card_once(client, monkeypatch):
+    import app.llm as llm
+    monkeypatch.setattr(llm, "tutor", lambda title, context, history, question: "Un runner exécute les jobs.")
+    tid = client.post("/api/lesson/l1/tutor", json={"question": "À quoi sert un runner ?"}).json()["id"]
+    card = client.post(f"/api/tutor/{tid}/card").json()["id"]
+    assert client.post(f"/api/tutor/{tid}/card").json()["id"] == card  # deux appuis : une seule carte
+    assert client.get("/api/lesson/l1/tutor").json()[0]["card"] is True
+    mine = [c for c in client.get("/api/cards").json()["cards"] if c["id"] == card]
+    assert mine == [{**mine[0], "kind": "question", "front": "À quoi sert un runner ?", "back": "Un runner exécute les jobs."}]
+    assert client.post("/api/tutor/999/card").status_code == 404
