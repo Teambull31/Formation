@@ -21,6 +21,8 @@ Un **Deployment** maintient le nombre de pods voulu, même quand un nœud tombe.
 
 !!Un tag latest change sans prévenir!!
 
+**À retenir :** un intitulé en gras n'est pas une notion à deviner, même devant une longue phrase.
+
 ```bash
 echo "**pas une carte**" "!!pas un piège!!"
 ```
