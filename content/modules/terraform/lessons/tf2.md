@@ -8,9 +8,12 @@ Terraform lit **tous** les fichiers `.tf` d'un dossier comme un seul ensemble : 
 
 ```
 mon-module/
-├── main.tf        ← les ressources : ce que le module fabrique
-├── variables.tf   ← les entrées : ce que l'appelant fournit
-└── outputs.tf     ← les sorties : ce que le module rend
+├── main.tf
+│     les ressources : ce que le module fabrique
+├── variables.tf
+│     les entrées : ce que l'appelant fournit
+└── outputs.tf
+      les sorties : ce que le module rend
 ```
 
 Une personne qui découvre le module lit d'abord `variables.tf` et `outputs.tf` : c'est son mode d'emploi.

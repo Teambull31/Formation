@@ -18,13 +18,21 @@ Le fichier n'a ni indentation ni sections : une ligne par réglage, `MotClé val
 
 ```
 # Fichier : /etc/ssh/sshd_config
-# Réglages de sécurité EN HAUT : la première valeur rencontrée gagne
-PermitRootLogin no              # pas de connexion directe en root
-PasswordAuthentication no       # clés SSH obligatoires
-PubkeyAuthentication yes        # …et donc acceptées
-MaxAuthTries 3                  # 3 essais par connexion
-X11Forwarding no                # pas d'affichage graphique transporté
-AllowUsers deploy               # liste blanche : les autres comptes sont refusés
+# Réglages de sécurité EN HAUT :
+# la première valeur rencontrée gagne
+
+# pas de connexion directe en root
+PermitRootLogin no
+# clés SSH obligatoires
+PasswordAuthentication no
+# …et donc acceptées
+PubkeyAuthentication yes
+# 3 essais par connexion
+MaxAuthTries 3
+# pas d'affichage graphique transporté
+X11Forwarding no
+# liste blanche : les autres comptes sont refusés
+AllowUsers deploy
 
 # Le reste de la configuration d'origine peut suivre
 ```
@@ -47,13 +55,20 @@ Après modification, testez la syntaxe **avant** de recharger : `sudo sshd -t` n
 Un pare-feu filtre les paquets entrants. La bonne politique est de tout refuser puis d'autoriser au cas par cas. Avec nftables :
 
 ```
+# table : « inet » = IPv4 et IPv6 ensemble
 table inet filter {
+  # chaîne : le trafic qui ENTRE
   chain input {
+    # 1re ligne : le réglage de la chaîne
     type filter hook input priority 0; policy drop;
+    # règle 1 : les réponses à nos connexions
     ct state established,related accept
+    # règle 2 : la boucle locale
     iif "lo" accept
+    # règle 3 : SSH et HTTPS, rien d'autre
     tcp dport { 22, 443 } accept
   }
+  # fin : tout le reste tombe sur policy drop
 }
 ```
 

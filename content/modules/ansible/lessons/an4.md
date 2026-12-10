@@ -6,13 +6,21 @@ Un playbook de 300 lignes qui fait tout est impossible à relire et à réutilis
 
 ```
 roles/nginx/
-  tasks/main.yml       les tâches (point d'entrée)
-  handlers/main.yml    les handlers
-  defaults/main.yml    les valeurs par défaut (priorité la plus faible)
-  vars/main.yml        des constantes internes (priorité forte)
-  templates/           les fichiers .j2
-  files/               les fichiers copiés tels quels
-  meta/main.yml        description, plateformes, dépendances
+  tasks/main.yml
+    les tâches (point d'entrée)
+  handlers/main.yml
+    les handlers
+  defaults/main.yml
+    les valeurs par défaut
+    (priorité la plus faible)
+  vars/main.yml
+    des constantes internes (priorité forte)
+  templates/
+    les fichiers .j2
+  files/
+    les fichiers copiés tels quels
+  meta/main.yml
+    description, plateformes, dépendances
 ```
 
 `ansible-galaxy role init roles/nginx` crée ce squelette. Seuls les dossiers utilisés sont nécessaires, mais `tasks/main.yml` est le point d'entrée.

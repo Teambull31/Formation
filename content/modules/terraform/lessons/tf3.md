@@ -71,11 +71,19 @@ Dans le fichier d'exclusion `.gitignore`, mettez `*.tfstate`, `*.tfstate.*`, `.t
 
 ```
 # Fichier : .gitignore (à la racine du dépôt)
-*.tfstate          # le state : contient les secrets en clair
-*.tfstate.*        # ses sauvegardes : terraform.tfstate.backup
-.terraform/        # le cache des providers : se recrée avec terraform init
-*.tfvars           # les valeurs propres à chaque environnement
-# .terraform.lock.hcl n'est PAS listé : il se versionne
+
+# le state : contient les secrets en clair
+*.tfstate
+# ses sauvegardes : terraform.tfstate.backup
+*.tfstate.*
+# le cache des providers :
+# se recrée avec terraform init
+.terraform/
+# les valeurs propres à chaque environnement
+*.tfvars
+
+# .terraform.lock.hcl n'est PAS listé :
+# il se versionne
 ```
 
 !!Une règle trop large comme * cache aussi votre propre code!!
