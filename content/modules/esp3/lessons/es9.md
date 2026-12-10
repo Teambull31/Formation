@@ -169,25 +169,50 @@ Conséquence pour le contrôle : le **moindre redémarrage non prévu** par le s
 
 ```text
 app_main :
-  init_relais(), init_adc(), init_nvs()                  (fournis ; le relais est éteint)
-  haut = charger_consigne()                              (étapes 2 et 8 : relire la NVS, défaut 60)
-  appliquer_consigne()                                   (étapes 6 et 8 : relais d'après la consigne RELUE)
-  wifi_connecter(), demarrer_mqtt()                      (fournis)
-  configurer_watchdog()                                  (étape 7 : reconfigure + add)
-  boucle, une fois par seconde :                         (étape 8)
-    esp_task_wdt_reset(), appliquer_consigne()
-    tous les 10 tours : publier_telemetrie()             (étape 5 : -1 hors connexion : journaliser, continuer)
+  init_relais(), init_adc(), init_nvs()
+    (fournis ; le relais est éteint)
+  haut = charger_consigne()
+    (étapes 2 et 8 : relire la NVS,
+    défaut 60)
+  appliquer_consigne()
+    (étapes 6 et 8 : relais d'après
+    la consigne RELUE)
+  wifi_connecter(), demarrer_mqtt()
+    (fournis)
+  configurer_watchdog()
+    (étape 7 : reconfigure + add)
+  boucle, une fois par seconde : (étape 8)
+    esp_task_wdt_reset(),
+    appliquer_consigne()
+    tous les 10 tours :
+      publier_telemetrie()
+      (étape 5 : -1 hors connexion :
+      journaliser, continuer)
     vTaskDelay(1 s)
 
-gestionnaire_mqtt (tâche mqtt_task, ne bloque jamais) :  (étape 4)
-  CONNECTED : s'abonner à .../command (QoS 1), À CHAQUE connexion
-  DATA      : si le sujet (avec topic_len) est .../command : traiter_commande(data, data_len)
+gestionnaire_mqtt             (étape 4)
+(tâche mqtt_task, ne bloque jamais) :
+  CONNECTED :
+    s'abonner à .../command (QoS 1),
+    À CHAQUE connexion
+  DATA :
+    si le sujet (avec topic_len)
+    est .../command :
+      traiter_commande(data, data_len)
 
-traiter_commande(data, len) :                            (étape 3)
-  copier dans msg[64] ; "high" ; strtol ; hors 10..80 : « setpoint refused: high=%ld » ; sinon haut = valeur et sauver_consigne
+traiter_commande(data, len) : (étape 3)
+  copier dans msg[64] ; "high" ; strtol
+  hors 10..80 :
+    « setpoint refused: high=%ld »
+  sinon haut = valeur
+    et sauver_consigne
 
-sauver_consigne(v) : nvs_open, nvs_set_i32, nvs_commit, nvs_close           (étape 1)
-charger_consigne() : nvs_open READONLY, nvs_get_i32, défaut si absent       (étape 2)
+sauver_consigne(v) :          (étape 1)
+  nvs_open, nvs_set_i32,
+  nvs_commit, nvs_close
+charger_consigne() :          (étape 2)
+  nvs_open READONLY, nvs_get_i32,
+  défaut si absent
 ```
 
 Le contrôle fait tourner le programme **trois fois**, en temps virtuel. Le niveau du réservoir est constant dans chaque exécution :

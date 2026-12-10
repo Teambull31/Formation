@@ -260,22 +260,38 @@ Une carte de serre publie `greenhouse/temp` et reçoit `greenhouse/fan` avec `{"
 
 ```text
 app_main :
-  init_relais(), init_adc()                     (fournis)
-  wifi_connecter()                              (fourni : Wi-Fi minimal du TP 7, bloque jusqu'à l'IP)
-  demarrer_mqtt()                               (étape 5)
-  boucle : publier_telemetrie(), puis vTaskDelay(10 s)   (étapes 2 et 6)
+  init_relais(), init_adc()       (fournis)
+  wifi_connecter()                (fourni)
+    Wi-Fi minimal du TP 7,
+    bloque jusqu'à l'IP
+  demarrer_mqtt()                 (étape 5)
+  boucle :                  (étapes 2 et 6)
+    publier_telemetrie(),
+    puis vTaskDelay(10 s)
 
-gestionnaire_mqtt (tâche mqtt_task, ne bloque jamais) :   (étape 4)
-  CONNECTED : publier "online" (QoS 1, retenu) sur .../status, s'abonner à .../command
-  DATA      : si le sujet (avec topic_len) est .../command : traiter_commande(data, data_len)
+gestionnaire_mqtt             (étape 4)
+(tâche mqtt_task, ne bloque jamais) :
+  CONNECTED :
+    publier "online" (QoS 1, retenu)
+      sur .../status,
+    s'abonner à .../command
+  DATA :
+    si le sujet (avec topic_len)
+    est .../command :
+      traiter_commande(data, data_len)
 
-traiter_commande(data, len) :                   (étape 3)
-  copier data dans msg[64] avec un NUL ; chercher "relay" puis true ou false ; sinon ignorer
-  "true" et niveau > 80 : ESP_LOGW "command refused: level=%d%%" et ne rien changer
+traiter_commande(data, len) : (étape 3)
+  copier data dans msg[64] avec un NUL ;
+  chercher "relay" puis true ou false ;
+  sinon ignorer
+  "true" et niveau > 80 :
+    ESP_LOGW "command refused: level=%d%%"
+    et ne rien changer
   sinon regler_relais(voulu)
 
-construire_json(...) :                          (étape 1)
-  snprintf "{\"level\": %.1f, \"relay\": %s}"
+construire_json(...) :        (étape 1)
+  snprintf
+  "{\"level\": %.1f, \"relay\": %s}"
 ```
 
 Le contrôle fait tourner le programme **trois fois**, en temps virtuel. Le niveau du réservoir est constant dans chaque exécution (il ne monte ni ne baisse, que le relais soit allumé ou non) :
