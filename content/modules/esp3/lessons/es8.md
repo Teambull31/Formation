@@ -284,7 +284,17 @@ Le contrôle fait tourner le programme **trois fois**, en temps virtuel. Le nive
 - **b, niveau 85,3 %** (60 s) : `{"relay": true}` à 30 s doit être refusée : le relais n'est jamais allumé et la ligne `command refused: level=85%` (ESP_LOGW, tag `mqtt`) apparaît une fois, dans la seconde qui suit la commande ;
 - **c, niveau 72,5 %, coupure du courtier** (140 s) : `{"relay": true}` à 25 s ; le courtier est coupé de 50 s à 75 s, le client se reconnecte tout seul ; `{"relay": false}` à 95 s n'est reçue que si vous vous êtes **réabonné** à la reconnexion.
 
-Ce que le contrôle vérifie, dans chaque exécution : la **télémétrie** sur exactement `home/devices/pool-ctl/telemetry` ; chaque message est un **JSON valide** avec **exactement** les clés `level` (un nombre, à 1 point près du niveau lu sur le capteur) et `relay` (`true` ou `false` sans guillemets, égal à l'état réel de la broche 5 à cet instant) ; à **chaque connexion** (la reconnexion de c comprise), dans les 5 s qui suivent : le texte exact `online` publié sur `home/devices/pool-ctl/status` **avec le drapeau retain**, et un abonnement à `home/devices/pool-ctl/command` (le filtre exact, ou un filtre avec jokers qui le couvre) ; le **testament** de chaque connexion : sujet `home/devices/pool-ctl/status`, message `offline`, drapeau retain ; la broche 5 configurée en sortie et au moins une lecture du canal 6 de l'ADC ; aucun redémarrage de la carte ; la reconnexion automatique du client (n'appelez pas `esp_mqtt_client_stop` et ne la désactivez pas) ; après la reconnexion de c, la télémétrie reprend, avec au plus 11 s entre deux messages ; le relais ne change **que** sur les commandes valides.
+Ce que le contrôle vérifie, dans chaque exécution :
+
+- La **télémétrie** sur exactement `home/devices/pool-ctl/telemetry`.
+- Chaque message est un **JSON valide** avec **exactement** les clés `level` (un nombre, à 1 point près du niveau lu sur le capteur) et `relay` (`true` ou `false` sans guillemets, égal à l'état réel de la broche 5 à cet instant).
+- À **chaque connexion** (la reconnexion de c comprise), dans les 5 s qui suivent : le texte exact `online` publié sur `home/devices/pool-ctl/status` **avec le drapeau retain**, et un abonnement à `home/devices/pool-ctl/command` (le filtre exact, ou un filtre avec jokers qui le couvre).
+- Le **testament** de chaque connexion : sujet `home/devices/pool-ctl/status`, message `offline`, drapeau retain.
+- La broche 5 configurée en sortie et au moins une lecture du canal 6 de l'ADC.
+- Aucun redémarrage de la carte.
+- La reconnexion automatique du client (n'appelez pas `esp_mqtt_client_stop` et ne la désactivez pas).
+- Après la reconnexion de c, la télémétrie reprend, avec au plus 11 s entre deux messages.
+- Le relais ne change **que** sur les commandes valides.
 
 ## Pièges
 

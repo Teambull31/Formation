@@ -196,7 +196,16 @@ Le contrôle fait tourner le programme **trois fois**, en temps virtuel. Le nive
 - **b, niveau 50 %** (100 s) : par défaut (60 %) le relais est allumé ; `{"high": 40}` à 30 s : le relais s'éteint ; **redémarrage à 60 s** : la consigne 40 est relue **avant** de piloter le relais, qui ne s'allume **jamais** (pas même un instant) ;
 - **c, niveau 85,3 %** (80 s) : `salut` (10 s) ignoré ; `{"high": 95}` (20 s) et `{"high": 5}` (40 s) refusées avec les lignes `setpoint refused: high=95` et `setpoint refused: high=5` ; `{"high": "abc"}` (50 s) ignorée en silence ; `{"high": 80}` (55 s) et `{"high": 10}` (62 s) acceptées (bornes incluses). Le relais n'est jamais allumé (85 % est au-dessus de toute consigne permise).
 
-Ce que le contrôle vérifie, dans chaque exécution : aucun `wdt_reset` ; **aucun redémarrage** autre que ceux du scénario ; à **chaque connexion** (la reconnexion et celle d'après le redémarrage comprises), un abonnement à `home/devices/pool-ctl/command` (le filtre exact, ou un filtre avec jokers qui le couvre) dans les 5 s ; les écritures NVS suivies de `nvs_commit` dans les 2 s, et aucune valeur refusée écrite ; le **relais** (broche 5, sortie, niveau lu sur le canal 6 de l'ADC) conforme à la consigne en vigueur, à 2 s près après une commande et à 5 s près après un démarrage ; la **télémétrie** sur `home/devices/pool-ctl/telemetry` : un JSON avec **exactement** les clés `level` (à 1 point près), `relay` (état réel de la broche à cet instant) et `high` (la consigne en vigueur), de 8 s à 12 s entre deux messages d'une même connexion, et reprise après chaque coupure ; les lignes de refus ; enfin, la lecture du texte de `main.cpp` pour `esp_task_wdt_add` et `esp_task_wdt_reset`.
+Ce que le contrôle vérifie, dans chaque exécution :
+
+- Aucun `wdt_reset`.
+- **Aucun redémarrage** autre que ceux du scénario.
+- À **chaque connexion** (la reconnexion et celle d'après le redémarrage comprises), un abonnement à `home/devices/pool-ctl/command` (le filtre exact, ou un filtre avec jokers qui le couvre) dans les 5 s.
+- Les écritures NVS suivies de `nvs_commit` dans les 2 s, et aucune valeur refusée écrite.
+- Le **relais** (broche 5, sortie, niveau lu sur le canal 6 de l'ADC) conforme à la consigne en vigueur, à 2 s près après une commande et à 5 s près après un démarrage.
+- La **télémétrie** sur `home/devices/pool-ctl/telemetry` : un JSON avec **exactement** les clés `level` (à 1 point près), `relay` (état réel de la broche à cet instant) et `high` (la consigne en vigueur), de 8 s à 12 s entre deux messages d'une même connexion, et reprise après chaque coupure.
+- Les lignes de refus.
+- La lecture du texte de `main.cpp` pour `esp_task_wdt_add` et `esp_task_wdt_reset`.
 
 ## Ce que le simulateur simplifie
 
