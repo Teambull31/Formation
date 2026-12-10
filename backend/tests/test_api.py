@@ -778,3 +778,15 @@ def test_tutor_answer_becomes_a_card_once(client, monkeypatch):
     mine = [c for c in client.get("/api/cards").json()["cards"] if c["id"] == card]
     assert mine == [{**mine[0], "kind": "question", "front": "À quoi sert un runner ?", "back": "Un runner exécute les jobs."}]
     assert client.post("/api/tutor/999/card").status_code == 404
+
+
+def test_parking_keeps_distracting_thoughts_until_dealt_with(remote_client):
+    c = remote_client  # noté sur le téléphone aussi
+    assert c.get("/api/parking").json() == []
+    first = c.post("/api/parking", json={"text": "  Rappeler le garage  "}).json()
+    c.post("/api/parking", json={"text": "Acheter du café"})
+    assert [p["text"] for p in c.get("/api/parking").json()] == ["Rappeler le garage", "Acheter du café"]
+    assert c.post("/api/parking", json={"text": "   "}).status_code == 422  # rien à garer
+    assert c.post("/api/parking", json={"text": "x" * 301}).status_code == 422
+    c.delete(f"/api/parking/{first['id']}")
+    assert [p["text"] for p in c.get("/api/parking").json()] == ["Acheter du café"]

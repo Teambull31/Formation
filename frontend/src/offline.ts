@@ -3,7 +3,7 @@
 const CACHE = 'hl-cache:'
 const QUEUE = 'hl-file'
 const CACHEABLE = [/^\/api\/(quest|cards|lessons|reviews|team|plan|oral|today|glossary)(\?|$)/, /^\/api\/lesson\/[^/]+(\/keys|\/recall)?$/]
-const QUEUEABLE = [/^\/api\/cards\/[^/]+$/, /^\/api\/podcast\/[^/]+\/done$/, /^\/api\/revision\/done$/, /^\/api\/quest\/step$/]
+const QUEUEABLE = [/^\/api\/parking$/, /^\/api\/cards\/[^/]+$/, /^\/api\/podcast\/[^/]+\/done$/, /^\/api\/revision\/done$/, /^\/api\/quest\/step$/]
 export interface Pending { method: string; url: string; body?: unknown }
 
 const get = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }

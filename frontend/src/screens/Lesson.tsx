@@ -10,6 +10,7 @@ import { download, ficheHtml } from '../fiche'
 import Debug from './Debug'
 import Feynman from './Feynman'
 import Keys from './Keys'
+import Parking from './Parking'
 import Recall from './Recall'
 import Tutor from './Tutor'
 import { correction, explainLater, optClass } from '../qcm'
@@ -275,6 +276,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
       {les.debug && !done.includes('lesson') && <p className="note">Objectif : à la fin, réparer « {les.debug.title} » ({les.debug.file}).</p>}
       {les.qcm.length > 0 && !done.includes('lesson') && (!kind || kind === 'lesson') && <PreQuestions qs={les.qcm} />}
       <Audio id={les.id} />
+      <Parking />
       {pages.length > 1 && (
         <div className="row between toolbar">
           <span className="stat">{whole ? `${pages.length} parties` : `Page ${cur + 1} / ${pages.length}`}{!whole && cur < last && <span className="time"> · encore ≈ {left} min</span>}</span>
@@ -338,6 +340,7 @@ export default function Lesson({ id, kind, done: initiallyDone, focus, onOpen }:
         <>
           <Keys lessonId={les.id} />
           <Recall lessonId={les.id} />
+          <Parking review />
           {!whole && cur > 0 && <button className="btn ghost" onClick={() => goPage(cur - 1)}>← Page précédente</button>}
           <button className="btn" disabled={done.includes('lesson')} onClick={() => mark('lesson')}>
             {done.includes('lesson') ? `Leçon terminée${gained.lesson ? ` · +${gained.lesson} XP` : ''}` : 'Terminer la leçon'}

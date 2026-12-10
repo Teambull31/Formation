@@ -97,6 +97,10 @@ class UnclearIn(BaseModel):
     excerpt: str = Field(min_length=1, max_length=200)
 
 
+class ParkingIn(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+
+
 class TutorIn(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
     context: str = Field(default="", max_length=20000)  # la page lue ; vide : le début de la leçon
@@ -1138,6 +1142,26 @@ def create_app(db_path: str, content_dir: Path, workspace: Path, static_dir: Pat
     @app.delete("/api/unclear/{item_id}")
     def unclear_done(item_id: int, db=Depends(get_db)):
         db.execute("DELETE FROM unclear WHERE id = ?", (item_id,))
+        db.commit()
+        return {"ok": True}
+
+    @app.get("/api/parking")
+    def parking_list(db=Depends(get_db)):
+        return [{"id": i, "text": t, "at": at} for i, t, at in db.execute("SELECT id, text, at FROM parking ORDER BY id")]
+
+    @app.post("/api/parking")
+    def parking_add(body: ParkingIn, db=Depends(get_db)):
+        # une pensée qui distrait, notée en deux gestes : la tête se libère, la lecture continue (traitée en fin de leçon)
+        text = body.text.strip()
+        if not text:
+            raise HTTPException(422, "Rien à noter")
+        cur = db.execute("INSERT INTO parking(text, at) VALUES (?, ?)", (text, date.today().isoformat()))
+        db.commit()
+        return {"ok": True, "id": cur.lastrowid}
+
+    @app.delete("/api/parking/{item_id}")
+    def parking_done(item_id: int, db=Depends(get_db)):
+        db.execute("DELETE FROM parking WHERE id = ?", (item_id,))
         db.commit()
         return {"ok": True}
 

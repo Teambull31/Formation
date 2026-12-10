@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
-import { answerCard, answerQcm, getCards } from './api'
+import { answerCard, answerQcm, getCards, parkThought } from './api'
 import { cacheable, flush, pending } from './offline'
 
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear() })
@@ -40,4 +40,10 @@ test('coupure sur une route sans repli : message clair en français, rien en fil
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   await expect(answerQcm('q1', 0)).rejects.toMatchObject({ status: 0, message: expect.stringMatching(/^Pas de réseau/) })
   expect(pending()).toEqual([])
+})
+
+test('une pensée garée hors réseau part au retour du réseau', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+  expect(await parkThought('Rappeler le garage')).toMatchObject({ ok: true, offline: true })
+  expect(pending()).toEqual([{ method: 'POST', url: '/api/parking', body: { text: 'Rappeler le garage' } }])
 })

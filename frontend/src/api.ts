@@ -201,6 +201,11 @@ export const getTutor = (lessonId: string) => call<TutorItem[]>('GET', `/api/les
 export const askTutor = (lessonId: string, question: string, context: string) =>
   call<{ id: number }>('POST', `/api/lesson/${encodeURIComponent(lessonId)}/tutor`, { question, context })
 export const tutorCard = (id: number) => call<{ id: string }>('POST', `/api/tutor/${id}/card`)
+// parking à pensées : une idée qui distrait, notée sans quitter la leçon (hors réseau : envoyée au retour)
+export interface Parked { id: number; text: string; at: string }
+export const getParking = () => call<Parked[]>('GET', '/api/parking')
+export const parkThought = (text: string) => call<{ ok: boolean; id?: number; offline?: boolean }>('POST', '/api/parking', { text })
+export const clearParked = (id: number) => call<Ok>('DELETE', `/api/parking/${id}`)
 export const markUnclear = (lesson_id: string, excerpt: string) => call<Ok>('POST', '/api/unclear', { lesson_id, excerpt })
 export const getUnclear = () => call<Unclear[]>('GET', '/api/unclear')
 export const clearUnclear = (id: number) => call<Ok>('DELETE', `/api/unclear/${id}`)
